@@ -1,0 +1,181 @@
+export type ModuleId =
+  | 'B1'
+  | 'B2'
+  | 'B3'
+  | 'B4'
+  | 'F1'
+  | 'F3'
+  | 'F2'
+  | 'W1'
+  | 'W3'
+  | 'W2'
+  | 'A1'
+  | 'G2'
+  | 'A2'
+  | 'G1'
+  | 'A3'
+  | 'A4'
+  | 'T1'
+  | 'T2'
+  | 'T3';
+
+export type TierNumber = 0 | 1 | 2 | 3 | 4 | 5;
+
+export type LabId =
+  | 'code-or-ai'
+  | 'token-temp'
+  | 'email-json'
+  | 'knowledge-compass'
+  | 'error-chain'
+  | 'multi-agent-architect'
+  | 'cfo-roi';
+
+export type MasteryStatus = 'locked' | 'open' | 'review' | 'mastered';
+
+export type CoachProvider = 'gemini' | 'openai' | 'anthropic' | 'local-rubric';
+
+export interface DrillOption {
+  id: string;
+  label: string;
+  rationale: string;
+}
+
+export interface DiagnosticDrill {
+  id: string;
+  question: string;
+  context?: string;
+  options: DrillOption[];
+  correctOptionId: string;
+  takeaway: string;
+}
+
+export interface PracticeTask {
+  title: string;
+  scenario: string;
+  prompt: string;
+  placeholder: string;
+  successCriteria: string[];
+  sampleSolution: string;
+  evaluationKeywords: string[];
+}
+
+export interface FrameworkPillar {
+  title: string;
+  description: string;
+  pmTakeaway: string;
+}
+
+export interface WorkedStep {
+  stepNumber: number;
+  title: string;
+  detail: string;
+  artifact?: string;
+}
+
+export interface AntiPattern {
+  title: string;
+  symptom: string;
+  fix: string;
+}
+
+export interface CurriculumModule {
+  id: ModuleId;
+  tier: TierNumber;
+  tierLabel: string;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  durationMinutes: number;
+  prerequisites: ModuleId[];
+  layout: {
+    x: number;
+    y: number;
+  };
+  labId?: LabId;
+  labTitle?: string;
+  plainExplanation: string[];
+  analogy: {
+    title: string;
+    description: string;
+  };
+  keyTerms: string[];
+  framework: {
+    title: string;
+    summary: string;
+    pillars: FrameworkPillar[];
+  };
+  workedExample: {
+    title: string;
+    context: string;
+    steps: WorkedStep[];
+  };
+  praxisScenario: {
+    title: string;
+    situation: string;
+    challenge: string;
+    solution: string;
+  };
+  antiPatterns: AntiPattern[];
+  drills: [DiagnosticDrill, DiagnosticDrill];
+  practiceTask: PracticeTask;
+}
+
+export interface GlossaryTerm {
+  id: string;
+  term: string;
+  letter: string;
+  category:
+    | 'Grundlagen'
+    | 'Daten & Architektur'
+    | 'Orchestrierung & Agenten'
+    | 'Governance & Sicherheit'
+    | 'Value & Transformation';
+  shortDefinition: string;
+  plainExplanation: string;
+  analogy: string;
+  moduleIds: ModuleId[];
+}
+
+export interface ModuleProgressState {
+  moduleId: ModuleId;
+  manualStatus: 'none' | 'review' | 'mastered';
+  masteredAt: string | null;
+  lastReviewedAt: string | null;
+  memoryStrength: number; // 0 - 100
+  reviewCount: number;
+  drillAnswers: Record<string, string>;
+  practiceDraft: string;
+  checkedCriteria: Record<number, boolean>;
+  lastCoachFeedback?: CoachEvaluation | null;
+}
+
+export interface UserProgressPayload {
+  schemaVersion: 1;
+  modules: Partial<Record<ModuleId, ModuleProgressState>>;
+  simulatedDaysOffset: number;
+  lastVisitedModuleId: ModuleId | null;
+  onboardingDismissed: boolean;
+  updatedAt: string;
+}
+
+export interface CoachEvaluation {
+  score: number;
+  verdict: 'Stark' | 'Solide Basis' | 'Ausbaufähig';
+  summary: string;
+  metCriteria: string[];
+  openCriteria: string[];
+  strengths: string[];
+  gaps: string[];
+  nextTip: string;
+  provider: CoachProvider;
+  modelName: string;
+  evaluatedAt: string;
+  fallbackNote?: string;
+}
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  displayName: string;
+  createdAt: string;
+}

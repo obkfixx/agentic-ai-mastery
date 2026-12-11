@@ -1,0 +1,46 @@
+{
+  "name": "agentic-ai-mastery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lernplattform Agentic AI Orchestration & AI-gestützte Transformationsführung nach The Math Academy Way",
+  "scripts": {
+    "dev:server": "tsx watch server/index.ts",
+    "dev:client": "vite",
+    "dev": "concurrently -k -n SERVER,CLIENT -c cyan,green \"npm run dev:server\" \"npm run dev:client\"",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "build:client": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build": "npm run build:client && npm run build:server",
+    "start": "node dist/server/server/index.js",
+    "verify:data": "tsx scripts/verify-data.ts",
+    "test:smoke": "tsx scripts/smoke-test.ts"
+  },
+  "dependencies": {
+    "@oddbird/popover-polyfill": "^0.7.3",
+    "@xyflow/react": "^13.1.0",
+    "express": "^5.1.0",
+    "lucide-react": "^1.90.0",
+    "motion": "^15.0.2",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

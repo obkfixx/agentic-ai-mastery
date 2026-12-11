@@ -1,0 +1,266 @@
+import { Router } from 'express';
+import { MODULES, MODULE_MAP } from '../shared/curriculum/index.js';
+import { GLOSSARY_TERMS } from '../shared/glossary.js';
+import {
+  createInitialProgress,
+  mergeProgress,
+  sanitizeProgressPayload,
+} from '../shared/mastery.js';
+import type { ModuleId } from '../shared/types.js';
+import {
+  type AuthenticatedRequest,
+  clearSessionCookie,
+  hashPassword,
+  isAccessGateRequired,
+  isAccessUnlocked,
+  requireAccessGate,
+  requireAuth,
+  setAccessCookie,
+  setSessionCookie,
+  verifyAccessCodeInput,
+  verifyPassword,
+} from './auth.js';
+import { evaluatePracticeSubmission, getConfiguredCoachProvider } from './coach.js';
+import { db } from './db.js';
+
+export function createApiRouter(): Router {
+  const router = Router();
+
+  router.get('/health', async (_req, res) => {
+    try {
+      await db.ping();
+      const coach = getConfiguredCoachProvider();
+      res.json({
+        status: 'ok',
+        storage: db.getStorageMode(),
+        coachProvider: coach.provider,
+        coachModel: coach.modelName,
+        modulesCount: MODULES.length,
+        glossaryCount: GLOSSARY_TERMS.length,
+        accessGateRequired: isAccessGateRequired(),
+        timestamp: new Date().toISOString(),
+      });
+    } catch (err) {
+      res.status(500).json({
+        status: 'error',
+        error: err instanceof Error ? err.message : 'Healthcheck fehlgeschlagen',
+      });
+    }
+  });
+
+  router.get('/auth/me', (req: AuthenticatedRequest, res) => {
+    const coach = getConfiguredCoachProvider();
+    res.json({
+      user: req.authUser ?? null,
+      accessGateRequired: isAccessGateRequired(),
+      accessUnlocked: isAccessUnlocked(req),
+      storageMode: db.getStorageMode(),
+      coachProvider: coach.provider,
+      coachModel: coach.modelName,
+    });
+  });
+
+  router.post('/auth/unlock-access', (req, res) => {
+    if (!isAccessGateRequired()) {
+      res.json({ unlocked: true });
+      return;
+    }
+    const code = typeof req.body?.code === 'string' ? req.body.code : '';
+    if (!verifyAccessCodeInput(code)) {
+      res.status(401).json({ error: 'Der Zugangscode stimmt leider nicht.' });
+      return;
+    }
+    setAccessCookie(req, res, code.trim());
+    res.json({ unlocked: true });
+  });
+
+  router.post('/auth/register', requireAccessGate, async (req, res) => {
+    try {
+      const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      const displayName =
+        typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : '';
+      const password = typeof req.body?.password === 'string' ? req.body.password : '';
+      const guestProgress = sanitizeProgressPayload(req.body?.guestProgress);
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        res.status(400).json({ error: 'Bitte gib eine gültige E-Mail-Adresse ein.' });
+        return;
+      }
+      if (!displayName || displayName.length < 2) {
+        res.status(400).json({ error: 'Bitte gib deinen Namen (mindestens 2 Zeichen) ein.' });
+        return;
+      }
+      if (password.length < 8) {
+        res
+          .status(400)
+          .json({ error: 'Das Passwort muss mindestens 8 Zeichen lang sein.' });
+        return;
+      }
+
+      const existing = await db.findUserByEmail(email);
+      if (existing) {
+        res
+          .status(409)
+          .json({ error: 'Diese E-Mail-Adresse ist bereits registriert. Bitte melde dich an.' });
+        return;
+      }
+
+      const passwordHash = await hashPassword(password);
+      const user = await db.createUser({ email, displayName, passwordHash });
+      const initialProgress = guestProgress
+        ? mergeProgress(createInitialProgress(), guestProgress)
+        : createInitialProgress();
+      const savedProgress = await db.saveUserProgress(user.id, initialProgress);
+
+      setSessionCookie(req, res, user.id);
+      res.status(201).json({
+        user: {
+          id: user.id,
+          email: user.email,
+          displayName: user.displayName,
+          createdAt: user.createdAt,
+        },
+        progress: savedProgress,
+      });
+    } catch (err) {
+      const pgCode = (err as { code?: string })?.code;
+      if (pgCode === '23505') {
+        res
+          .status(409)
+          .json({ error: 'Diese E-Mail-Adresse ist bereits registriert. Bitte melde dich an.' });
+        return;
+      }
+      console.error('[auth/register]', err);
+      res.status(500).json({ error: 'Registrierung fehlgeschlagen.' });
+    }
+  });
+
+  router.post('/auth/login', requireAccessGate, async (req, res) => {
+    try {
+      const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      const password = typeof req.body?.password === 'string' ? req.body.password : '';
+      const guestProgress = sanitizeProgressPayload(req.body?.guestProgress);
+
+      if (!email || !password) {
+        res.status(400).json({ error: 'Bitte E-Mail-Adresse und Passwort eingeben.' });
+        return;
+      }
+
+      const stored = await db.findUserByEmail(email);
+      if (!stored) {
+        res.status(401).json({ error: 'E-Mail-Adresse oder Passwort ist ungültig.' });
+        return;
+      }
+
+      const ok = await verifyPassword(password, stored.passwordHash);
+      if (!ok) {
+        res.status(401).json({ error: 'E-Mail-Adresse oder Passwort ist ungültig.' });
+        return;
+      }
+
+      const serverProgress = await db.getUserProgress(stored.id);
+      const merged = guestProgress
+        ? await db.saveUserProgress(stored.id, mergeProgress(serverProgress, guestProgress))
+        : serverProgress;
+
+      setSessionCookie(req, res, stored.id);
+      res.json({
+        user: {
+          id: stored.id,
+          email: stored.email,
+          displayName: stored.displayName,
+          createdAt: stored.createdAt,
+        },
+        progress: merged,
+      });
+    } catch (err) {
+      console.error('[auth/login]', err);
+      res.status(500).json({ error: 'Anmeldung fehlgeschlagen.' });
+    }
+  });
+
+  router.post('/auth/logout', (req, res) => {
+    clearSessionCookie(req, res);
+    res.json({ ok: true });
+  });
+
+  router.get('/progress', requireAccessGate, requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const progress = await db.getUserProgress(req.authUser!.id);
+      res.json({ progress });
+    } catch (err) {
+      console.error('[progress/get]', err);
+      res.status(500).json({ error: 'Fortschritt konnte nicht geladen werden.' });
+    }
+  });
+
+  router.put('/progress', requireAccessGate, requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const incoming = sanitizeProgressPayload(req.body?.progress ?? req.body);
+      if (!incoming) {
+        res.status(400).json({ error: 'Ungültiges Fortschritts-Format.' });
+        return;
+      }
+      const saved = await db.saveUserProgress(req.authUser!.id, incoming);
+      res.json({ progress: saved });
+    } catch (err) {
+      console.error('[progress/put]', err);
+      res.status(500).json({ error: 'Fortschritt konnte nicht gespeichert werden.' });
+    }
+  });
+
+  router.post('/coach/evaluate', requireAccessGate, async (req: AuthenticatedRequest, res) => {
+    try {
+      const moduleId = typeof req.body?.moduleId === 'string' ? req.body.moduleId.trim() : '';
+      const submission = typeof req.body?.submission === 'string' ? req.body.submission.trim() : '';
+
+      const mod = MODULE_MAP[moduleId as ModuleId];
+      if (!mod) {
+        res.status(400).json({ error: 'Unbekanntes Modul für Coach-Bewertung.' });
+        return;
+      }
+      if (submission.length < 15) {
+        res.status(400).json({
+          error:
+            'Bitte schreibe mindestens einen kurzen Entwurf (ab 15 Zeichen), damit der KI-Coach konkretes Feedback geben kann.',
+        });
+        return;
+      }
+
+      const evaluation = await evaluatePracticeSubmission(mod, submission);
+      await db.saveCoachReview({
+        userId: req.authUser?.id ?? null,
+        moduleId: mod.id,
+        submission,
+        evaluation,
+      });
+
+      res.json({ evaluation });
+    } catch (err) {
+      console.error('[coach/evaluate]', err);
+      res.status(500).json({ error: 'Coach-Auswertung fehlgeschlagen.' });
+    }
+  });
+
+  router.get(
+    '/coach/history/:moduleId',
+    requireAccessGate,
+    requireAuth,
+    async (req: AuthenticatedRequest, res) => {
+      try {
+        const moduleId = req.params.moduleId as ModuleId;
+        if (!MODULE_MAP[moduleId]) {
+          res.status(400).json({ error: 'Unbekanntes Modul.' });
+          return;
+        }
+        const reviews = await db.listCoachReviews(req.authUser!.id, moduleId);
+        res.json({ reviews });
+      } catch (err) {
+        console.error('[coach/history]', err);
+        res.status(500).json({ error: 'Historie konnte nicht geladen werden.' });
+      }
+    }
+  );
+
+  return router;
+}
