@@ -49,6 +49,7 @@ export function useLearningState() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [accessGateRequired, setAccessGateRequired] = useState(false);
   const [accessUnlocked, setAccessUnlocked] = useState(true);
+  const [allowRegistration, setAllowRegistration] = useState(true);
   const [googleSsoEnabled, setGoogleSsoEnabled] = useState(false);
   const [storageMode, setStorageMode] = useState<'postgres' | 'local-json'>('local-json');
   const [coachProvider, setCoachProvider] = useState<CoachProvider>('local-rubric');
@@ -95,6 +96,7 @@ export function useLearningState() {
       const me = await api.getMe();
       setAccessGateRequired(me.accessGateRequired);
       setAccessUnlocked(me.accessUnlocked);
+      setAllowRegistration(me.allowRegistration !== false);
       setGoogleSsoEnabled(Boolean(me.googleSsoEnabled));
       setStorageMode(me.storageMode);
       setCoachProvider(me.coachProvider);
@@ -444,6 +446,7 @@ export function useLearningState() {
       authLoading,
       accessGateRequired,
       accessUnlocked,
+      allowRegistration,
       googleSsoEnabled,
       storageMode,
       coachProvider,
@@ -478,6 +481,7 @@ export function useLearningState() {
       authLoading,
       accessGateRequired,
       accessUnlocked,
+      allowRegistration,
       googleSsoEnabled,
       storageMode,
       coachProvider,

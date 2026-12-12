@@ -85,7 +85,8 @@ async function run() {
     assert.equal(rootRes.status, 200);
     const html = await rootRes.text();
     assert.ok(html.includes('<meta name="color-scheme" content="light dark"'), 'index.html muss color-scheme Meta enthalten');
-    assert.ok(html.includes('<meta name="robots" content="noindex, nofollow"'), 'index.html muss noindex Meta enthalten');
+    assert.ok(html.includes('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet"'), 'index.html muss noindex Meta enthalten');
+    assert.ok(!html.includes('fonts.googleapis.com') && !html.includes('fonts.gstatic.com'), 'Keine externen Google-Fonts-Links erlaubt');
     assert.ok(html.includes('Agentic AI Mastery'), 'index.html Titel fehlt');
 
     // 3. Register with guestProgress migration
@@ -333,6 +334,8 @@ async function runHardAccessGateCheck() {
       DATABASE_URL: '',
       LOCAL_DB_PATH: tmpGateDb,
       APP_ACCESS_CODE: 'geheim123',
+      ALLOW_REGISTRATION: 'false',
+      ALLOWED_EMAILS: 'erlaubt@example.com',
       SESSION_SECRET: 'smoke-test-session-secret-12345',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -350,21 +353,48 @@ async function runHardAccessGateCheck() {
       await new Promise((r) => setTimeout(r, 150));
     }
 
+    // Before unlock: /api/health must return minimal 200 without leaking modules/security internals
     const hRes = await fetch(`${gateUrl}/api/health`);
     assert.equal(hRes.status, 200);
     const hJson = (await hRes.json()) as {
+      status?: string;
+      private?: boolean;
       accessGateRequired?: boolean;
-      security?: { hardAccessGate?: boolean };
+      modulesCount?: number;
     };
+    assert.equal(hJson.status, 'ok');
+    assert.equal(hJson.private, true);
     assert.equal(hJson.accessGateRequired, true);
-    assert.equal(hJson.security?.hardAccessGate, true);
+    assert.equal(hJson.modulesCount, undefined);
 
-    // Without access cookie, / must serve only the tiny HTML gate (never the SPA script bundle)
+    // Before unlock: /api/auth/me must minimize metadata
+    const lockedMeRes = await fetch(`${gateUrl}/api/auth/me`);
+    assert.equal(lockedMeRes.status, 200);
+    const lockedMeJson = (await lockedMeRes.json()) as {
+      accessGateRequired?: boolean;
+      accessUnlocked?: boolean;
+      allowRegistration?: boolean;
+      googleSsoEnabled?: boolean;
+      coachModel?: string;
+    };
+    assert.equal(lockedMeJson.accessGateRequired, true);
+    assert.equal(lockedMeJson.accessUnlocked, false);
+    assert.equal(lockedMeJson.allowRegistration, false);
+    assert.equal(lockedMeJson.googleSsoEnabled, false);
+    assert.equal(lockedMeJson.coachModel, '');
+
+    // Without access cookie, / must serve only the neutral private gate HTML (no branding, no assets, no Google Fonts)
     const lockedRootRes = await fetch(`${gateUrl}/`);
     assert.equal(lockedRootRes.status, 200);
     const gateHtml = await lockedRootRes.text();
-    assert.ok(gateHtml.includes('Geschützter Bereich'), 'Gate-HTML fehlt');
+    assert.ok(gateHtml.includes('Privater Bereich'), 'Neutrale Gate-Überschrift fehlt');
+    assert.ok(
+      gateHtml.includes('Kein öffentliches oder geschäftsmäßiges Angebot'),
+      'Privater Nicht-Öffentlich-Hinweis fehlt'
+    );
+    assert.ok(!gateHtml.includes('Agentic AI Mastery'), 'Ungeschütztes Gate darf keinen Produktnamen verraten');
     assert.ok(!gateHtml.includes('/assets/'), 'Ohne Access-Cookie dürfen keine /assets/ Bundles verlinkt sein');
+    assert.ok(!gateHtml.includes('fonts.googleapis.com'), 'Gate darf keine Google-Fonts-Links enthalten');
 
     // Static assets without cookie must return 403
     const assetRes = await fetch(`${gateUrl}/assets/test.js`);
@@ -378,7 +408,7 @@ async function runHardAccessGateCheck() {
     });
     assert.equal(badUnlockRes.status, 401);
 
-    // Correct code -> 200 + aai_access cookie -> / serves real SPA index.html
+    // Correct code -> 200 + aai_access cookie -> full health, full SPA, registration blocked
     const unlockRes = await fetch(`${gateUrl}/api/auth/unlock-access`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -387,6 +417,18 @@ async function runHardAccessGateCheck() {
     assert.equal(unlockRes.status, 200);
     const accessCookie = (unlockRes.headers.get('set-cookie') || '').split(';')[0];
     assert.ok(accessCookie.includes('aai_access='), 'aai_access Cookie fehlt nach Unlock');
+
+    const unlockedHealthRes = await fetch(`${gateUrl}/api/health`, {
+      headers: { Cookie: accessCookie },
+    });
+    assert.equal(unlockedHealthRes.status, 200);
+    const unlockedHealth = (await unlockedHealthRes.json()) as {
+      modulesCount?: number;
+      security?: { hardAccessGate?: boolean; publicRegistration?: boolean };
+    };
+    assert.equal(unlockedHealth.modulesCount, 19);
+    assert.equal(unlockedHealth.security?.hardAccessGate, true);
+    assert.equal(unlockedHealth.security?.publicRegistration, false);
 
     const unlockedRootRes = await fetch(`${gateUrl}/`, {
       headers: { Cookie: accessCookie },
@@ -397,6 +439,22 @@ async function runHardAccessGateCheck() {
       unlockedHtml.includes('Agentic AI Mastery'),
       'Mit gültigem Access-Cookie muss die echte SPA geladen werden'
     );
+    assert.ok(!unlockedHtml.includes('fonts.googleapis.com'), 'SPA HTML darf keine Google-Fonts-Links enthalten');
+
+    // Registration must return 403 when ALLOW_REGISTRATION=false
+    const blockedRegRes = await fetch(`${gateUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: accessCookie,
+      },
+      body: JSON.stringify({
+        email: 'erlaubt@example.com',
+        displayName: 'Test User',
+        password: 'SicheresPasswort123!',
+      }),
+    });
+    assert.equal(blockedRegRes.status, 403, 'Registrierung muss bei ALLOW_REGISTRATION=false mit 403 blockiert sein');
   } finally {
     child.kill('SIGTERM');
     await new Promise((r) => setTimeout(r, 250));

@@ -183,7 +183,7 @@ export default function App() {
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-4 text-xs text-[var(--text-muted)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
           <span>
-            Agentic AI Orchestration &amp; Transformationsführung · 19 Module · 7 Mini-Labs · Math Academy Way (FIRe &amp; ZPD)
+            Privater Lernbereich · Agentic AI Orchestration &amp; Transformationsführung · 19 Module · 7 Mini-Labs · Math Academy Way (FIRe &amp; ZPD)
           </span>
           <span>
             <button
@@ -253,6 +253,7 @@ export default function App() {
         user={state.user}
         accessGateRequired={state.accessGateRequired}
         accessUnlocked={state.accessUnlocked}
+        allowRegistration={state.allowRegistration}
         googleSsoEnabled={state.googleSsoEnabled}
         storageMode={state.storageMode}
         coachProvider={state.coachProvider}

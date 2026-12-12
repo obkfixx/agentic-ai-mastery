@@ -30,6 +30,7 @@ import {
   createPkcePair,
   exchangeGoogleCodeAndFetchProfile,
   getGoogleCallbackUrl,
+  isEmailAllowed,
   isEmailAllowedForGoogleSso,
   isGoogleSsoConfigured,
 } from './google-oauth.js';
@@ -37,14 +38,24 @@ import {
   authRateLimiter,
   coachRateLimiter,
   getSecuritySummary,
+  isPublicRegistrationAllowed,
 } from './security.js';
 
 export function createApiRouter(): Router {
   const router = Router();
 
-  router.get('/health', async (_req, res) => {
+  router.get('/health', async (req, res) => {
     try {
       await db.ping();
+      if (isAccessGateRequired() && !isAccessUnlocked(req)) {
+        res.json({
+          status: 'ok',
+          private: true,
+          accessGateRequired: true,
+          timestamp: new Date().toISOString(),
+        });
+        return;
+      }
       const coach = getConfiguredCoachProvider();
       res.json({
         status: 'ok',
@@ -67,11 +78,26 @@ export function createApiRouter(): Router {
   });
 
   router.get('/auth/me', (req: AuthenticatedRequest, res) => {
+    if (isAccessGateRequired() && !isAccessUnlocked(req)) {
+      res.json({
+        user: null,
+        accessGateRequired: true,
+        accessUnlocked: false,
+        allowRegistration: false,
+        googleSsoEnabled: false,
+        storageMode: 'local-json',
+        coachProvider: 'local-rubric',
+        coachModel: '',
+      });
+      return;
+    }
+
     const coach = getConfiguredCoachProvider();
     res.json({
       user: req.authUser ?? null,
       accessGateRequired: isAccessGateRequired(),
       accessUnlocked: isAccessUnlocked(req),
+      allowRegistration: isPublicRegistrationAllowed(),
       googleSsoEnabled: isGoogleSsoConfigured(),
       storageMode: db.getStorageMode(),
       coachProvider: coach.provider,
@@ -95,6 +121,13 @@ export function createApiRouter(): Router {
 
   router.post('/auth/register', authRateLimiter, requireAccessGate, async (req, res) => {
     try {
+      if (!isPublicRegistrationAllowed()) {
+        res.status(403).json({
+          error: 'Die Registrierung neuer Konten ist in diesem privaten Bereich deaktiviert.',
+        });
+        return;
+      }
+
       const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
       const displayName =
         typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : '';
@@ -103,6 +136,12 @@ export function createApiRouter(): Router {
 
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         res.status(400).json({ error: 'Bitte gib eine gültige E-Mail-Adresse ein.' });
+        return;
+      }
+      if (!isEmailAllowed(email)) {
+        res.status(403).json({
+          error: 'Diese E-Mail-Adresse ist für diesen privaten Bereich nicht freigeschaltet.',
+        });
         return;
       }
       if (!displayName || displayName.length < 2) {

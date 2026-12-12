@@ -10,6 +10,7 @@ export interface AuthMeResponse {
   user: AuthUser | null;
   accessGateRequired: boolean;
   accessUnlocked: boolean;
+  allowRegistration?: boolean;
   googleSsoEnabled: boolean;
   storageMode: 'postgres' | 'local-json';
   coachProvider: CoachProvider;

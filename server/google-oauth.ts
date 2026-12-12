@@ -29,7 +29,8 @@ export function getGoogleCallbackUrl(req: Request): string {
 }
 
 export function isEmailAllowedForGoogleSso(email: string): boolean {
-  const raw = process.env.GOOGLE_ALLOWED_EMAILS?.trim();
+  const raw =
+    process.env.ALLOWED_EMAILS?.trim() || process.env.GOOGLE_ALLOWED_EMAILS?.trim();
   if (!raw) return true;
 
   const normalized = email.trim().toLowerCase();
@@ -47,6 +48,8 @@ export function isEmailAllowedForGoogleSso(email: string): boolean {
     return normalized === rule;
   });
 }
+
+export const isEmailAllowed = isEmailAllowedForGoogleSso;
 
 export function createPkcePair(): {
   state: string;

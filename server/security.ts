@@ -238,6 +238,10 @@ const GATE_BYPASS_PATHS = new Set([
   '/api/auth/google/callback',
 ]);
 
+export function isPublicRegistrationAllowed(): boolean {
+  return process.env.ALLOW_REGISTRATION?.trim().toLowerCase() !== 'false';
+}
+
 function renderHardAccessGateHtml(): string {
   return `<!doctype html>
 <html lang="de">
@@ -245,8 +249,8 @@ function renderHardAccessGateHtml(): string {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="robots" content="noindex, nofollow, noarchive" />
-    <title>Zugang geschützt | Agentic AI Mastery</title>
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <title>Privater Bereich</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -340,8 +344,8 @@ function renderHardAccessGateHtml(): string {
   </head>
   <body>
     <main class="gate-card">
-      <h1>Geschützter Bereich</h1>
-      <p>Bitte gib den Zugangscode ein, um die Lernplattform zu laden.</p>
+      <h1>Privater Bereich</h1>
+      <p>Ausschließlich privater, nicht-öffentlicher Zugang. Kein öffentliches oder geschäftsmäßiges Angebot.</p>
       <form id="gate-form">
         <label for="access-code">Zugangscode</label>
         <input id="access-code" name="code" type="password" required autofocus autocomplete="current-password" />
@@ -426,6 +430,7 @@ export function getSecuritySummary(): {
   blockedCountries: string[];
   hardAccessGate: boolean;
   rateLimiting: boolean;
+  publicRegistration: boolean;
 } {
   const geo = getGeoConfig();
   return {
@@ -437,5 +442,6 @@ export function getSecuritySummary(): {
       isAccessGateRequired() &&
       process.env.HARD_ACCESS_GATE?.trim().toLowerCase() !== 'false',
     rateLimiting: !shouldSkipRateLimit(),
+    publicRegistration: isPublicRegistrationAllowed(),
   };
 }
