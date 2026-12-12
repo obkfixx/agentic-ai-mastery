@@ -87,3 +87,14 @@ npm run test:smoke     # E2E-Smoke-Test gegen den gebauten Produktions-Server
 3. Unter **Autorisierte Weiterleitungs-URIs** exakt deine Railway-Callback-URL eintragen:
    - `https://<deine-domain>.up.railway.app/api/auth/google/callback`
 4. Die erzeugten Werte in Railway bei deinem App-Service unter **Variables** als `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET` speichern — ab dem Redeploy erscheint im Konto-Dialog der Button **„Mit Google / Gmail anmelden“**.
+
+---
+
+## Sicherheits-Schutzschichten (direkt auf Railway aktiv)
+
+Die Plattform schützt sich serverseitig ohne zusätzliche Proxy-Infrastruktur:
+
+- **Crawler- & Scanner-Schutz:** `robots.txt` (`Disallow: /`), `X-Robots-Tag: noindex, nofollow, noarchive` sowie direkte `403`-Sperre für KI-Scraper (`GPTBot`, `CCBot`, `Bytespider`, `ClaudeBot` u. a.) und Schwachstellen-Scanner (`/.env`, `/.git`, `/wp-login`, `/phpmyadmin`). Deaktivierbar via `BLOCK_BOTS=false`.
+- **Geo-IP-Ländersperre (`geoip-country`):** Blockiert standardmäßig Anfragen aus `CN,IR,IQ,KP,RU,BY,SY` (`BLOCKED_COUNTRIES`). Mit `ALLOWED_COUNTRIES=DE,AT,CH` lässt sich der Zugang auf eine strikte Länder-Allowlist (z. B. nur DACH) einschränken; `BLOCKED_COUNTRIES=off` deaktiviert den Filter. `/api/health` und `/robots.txt` bleiben für Railway-Healthchecks immer erreichbar.
+- **Rate-Limiting (`express-rate-limit`):** Begrenzt globale Anfragen (300/15 Min.), Code-/Login-Versuche (15/15 Min.) und KI-Coach-Aufrufe (25/15 Min.) je IP.
+- **Harte Eingangs-Sperre bei `APP_ACCESS_CODE`:** Solange `APP_ACCESS_CODE` gesetzt ist (und `HARD_ACCESS_GATE` nicht auf `false` steht), liefert der Server ohne gültiges Cookie statt des Frontend-Bundles nur eine schlanke Passwort-Maske aus — Kursinhalte und JS-Assets bleiben komplett geschützt.

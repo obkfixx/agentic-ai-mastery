@@ -204,10 +204,49 @@ async function run() {
     assert.ok(coachJson.evaluation.metCriteria.length >= 1);
     assert.ok(coachJson.evaluation.nextTip.length > 10);
 
+    // 7. Bot & Scanner Blocker checks
+    const botRootRes = await fetch(`${BASE_URL}/`, {
+      headers: { 'User-Agent': 'GPTBot/1.0' },
+    });
+    assert.equal(botRootRes.status, 403, 'GPTBot muss auf / mit 403 geblockt werden');
+
+    const botHealthRes = await fetch(`${BASE_URL}/api/health`, {
+      headers: { 'User-Agent': 'GPTBot/1.0' },
+    });
+    assert.equal(botHealthRes.status, 200, '/api/health muss auch für Healthchecks offen bleiben');
+
+    const botRobotsRes = await fetch(`${BASE_URL}/robots.txt`, {
+      headers: { 'User-Agent': 'GPTBot/1.0' },
+    });
+    assert.equal(botRobotsRes.status, 200, '/robots.txt muss lesbar bleiben');
+
+    const scannerEnvRes = await fetch(`${BASE_URL}/.env`);
+    assert.equal(scannerEnvRes.status, 403, '/.env Scanner-Pfad muss 403 liefern');
+
+    const scannerWpRes = await fetch(`${BASE_URL}/wp-login.php`);
+    assert.equal(scannerWpRes.status, 403, '/wp-login.php Scanner-Pfad muss 403 liefern');
+
+    // 8. Geo-IP filter checks (X-Forwarded-For with trust proxy = 1)
+    const cnBlockedRes = await fetch(`${BASE_URL}/`, {
+      headers: { 'X-Forwarded-For': '1.2.4.8' },
+    });
+    assert.equal(cnBlockedRes.status, 403, 'CN IP 1.2.4.8 muss auf / mit 403 geblockt werden');
+
+    const cnHealthRes = await fetch(`${BASE_URL}/api/health`, {
+      headers: { 'X-Forwarded-For': '1.2.4.8' },
+    });
+    assert.equal(cnHealthRes.status, 200, '/api/health muss trotz Geo-IP erreichbar bleiben');
+
+    const deAllowedRes = await fetch(`${BASE_URL}/`, {
+      headers: { 'X-Forwarded-For': '46.114.0.1' },
+    });
+    assert.equal(deAllowedRes.status, 200, 'DE IP 46.114.0.1 muss auf / durchgelassen werden');
+
     await runGoogleSsoRedirectCheck();
+    await runHardAccessGateCheck();
 
     console.log(
-      '[smoke-test] OK: /api/health, /, Register + Gast-Migration, /api/auth/me, Progress-Sync, /api/coach/evaluate und Google SSO PKCE Redirect erfolgreich verifiziert.'
+      '[smoke-test] OK: /api/health, /, Register + Gast-Migration, /api/auth/me, Progress-Sync, /api/coach/evaluate, Google SSO PKCE, Bot-Blocker, Geo-IP & Hard-Access-Gate erfolgreich verifiziert.'
     );
   } catch (err) {
     console.error('[smoke-test] Server stderr:', stderr);
@@ -276,6 +315,92 @@ async function runGoogleSsoRedirectCheck() {
     child.kill('SIGTERM');
     await new Promise((r) => setTimeout(r, 250));
     await fs.rm(tmpSsoDb, { force: true });
+  }
+}
+
+async function runHardAccessGateCheck() {
+  const gatePort = 4321;
+  const gateUrl = `http://127.0.0.1:${gatePort}`;
+  const tmpGateDb = `/tmp/agentic-ai-smoke-gate-${process.pid}.json`;
+  await fs.rm(tmpGateDb, { force: true });
+
+  const serverEntry = path.resolve(process.cwd(), 'dist/server/server/index.js');
+  const child = spawn(process.execPath, [serverEntry], {
+    env: {
+      ...process.env,
+      PORT: String(gatePort),
+      NODE_ENV: 'test',
+      DATABASE_URL: '',
+      LOCAL_DB_PATH: tmpGateDb,
+      APP_ACCESS_CODE: 'geheim123',
+      SESSION_SECRET: 'smoke-test-session-secret-12345',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  try {
+    const start = Date.now();
+    while (Date.now() - start < 10_000) {
+      try {
+        const res = await fetch(`${gateUrl}/api/health`);
+        if (res.ok) break;
+      } catch {
+        // retry
+      }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+
+    const hRes = await fetch(`${gateUrl}/api/health`);
+    assert.equal(hRes.status, 200);
+    const hJson = (await hRes.json()) as {
+      accessGateRequired?: boolean;
+      security?: { hardAccessGate?: boolean };
+    };
+    assert.equal(hJson.accessGateRequired, true);
+    assert.equal(hJson.security?.hardAccessGate, true);
+
+    // Without access cookie, / must serve only the tiny HTML gate (never the SPA script bundle)
+    const lockedRootRes = await fetch(`${gateUrl}/`);
+    assert.equal(lockedRootRes.status, 200);
+    const gateHtml = await lockedRootRes.text();
+    assert.ok(gateHtml.includes('Geschützter Bereich'), 'Gate-HTML fehlt');
+    assert.ok(!gateHtml.includes('/assets/'), 'Ohne Access-Cookie dürfen keine /assets/ Bundles verlinkt sein');
+
+    // Static assets without cookie must return 403
+    const assetRes = await fetch(`${gateUrl}/assets/test.js`);
+    assert.equal(assetRes.status, 403, 'Ungeschützter Asset-Abruf muss 403 liefern');
+
+    // Wrong code -> 401
+    const badUnlockRes = await fetch(`${gateUrl}/api/auth/unlock-access`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: 'falsch' }),
+    });
+    assert.equal(badUnlockRes.status, 401);
+
+    // Correct code -> 200 + aai_access cookie -> / serves real SPA index.html
+    const unlockRes = await fetch(`${gateUrl}/api/auth/unlock-access`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: 'geheim123' }),
+    });
+    assert.equal(unlockRes.status, 200);
+    const accessCookie = (unlockRes.headers.get('set-cookie') || '').split(';')[0];
+    assert.ok(accessCookie.includes('aai_access='), 'aai_access Cookie fehlt nach Unlock');
+
+    const unlockedRootRes = await fetch(`${gateUrl}/`, {
+      headers: { Cookie: accessCookie },
+    });
+    assert.equal(unlockedRootRes.status, 200);
+    const unlockedHtml = await unlockedRootRes.text();
+    assert.ok(
+      unlockedHtml.includes('Agentic AI Mastery'),
+      'Mit gültigem Access-Cookie muss die echte SPA geladen werden'
+    );
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 250));
+    await fs.rm(tmpGateDb, { force: true });
   }
 }
 

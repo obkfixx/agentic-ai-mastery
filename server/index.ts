@@ -4,6 +4,12 @@ import express from 'express';
 import { attachAuth } from './auth.js';
 import { db } from './db.js';
 import { createApiRouter } from './routes.js';
+import {
+  botAndScannerBlocker,
+  geoIpFilter,
+  globalRateLimiter,
+  hardAccessGateMiddleware,
+} from './security.js';
 
 function resolveClientDistDir(): string | null {
   const candidates = [
@@ -36,9 +42,13 @@ async function startServer() {
     res.type('text/plain').send('User-agent: *\nDisallow: /\n');
   });
 
+  app.use(botAndScannerBlocker);
+  app.use(geoIpFilter);
+  app.use(globalRateLimiter);
   app.use(express.json({ limit: '1mb' }));
   app.use(attachAuth);
   app.use('/api', createApiRouter());
+  app.use(hardAccessGateMiddleware);
 
   const clientDistDir = resolveClientDistDir();
   if (clientDistDir) {

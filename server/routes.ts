@@ -33,6 +33,11 @@ import {
   isEmailAllowedForGoogleSso,
   isGoogleSsoConfigured,
 } from './google-oauth.js';
+import {
+  authRateLimiter,
+  coachRateLimiter,
+  getSecuritySummary,
+} from './security.js';
 
 export function createApiRouter(): Router {
   const router = Router();
@@ -50,6 +55,7 @@ export function createApiRouter(): Router {
         glossaryCount: GLOSSARY_TERMS.length,
         accessGateRequired: isAccessGateRequired(),
         googleSsoEnabled: isGoogleSsoConfigured(),
+        security: getSecuritySummary(),
         timestamp: new Date().toISOString(),
       });
     } catch (err) {
@@ -73,7 +79,7 @@ export function createApiRouter(): Router {
     });
   });
 
-  router.post('/auth/unlock-access', (req, res) => {
+  router.post('/auth/unlock-access', authRateLimiter, (req, res) => {
     if (!isAccessGateRequired()) {
       res.json({ unlocked: true });
       return;
@@ -87,7 +93,7 @@ export function createApiRouter(): Router {
     res.json({ unlocked: true });
   });
 
-  router.post('/auth/register', requireAccessGate, async (req, res) => {
+  router.post('/auth/register', authRateLimiter, requireAccessGate, async (req, res) => {
     try {
       const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
       const displayName =
@@ -150,7 +156,7 @@ export function createApiRouter(): Router {
     }
   });
 
-  router.post('/auth/login', requireAccessGate, async (req, res) => {
+  router.post('/auth/login', authRateLimiter, requireAccessGate, async (req, res) => {
     try {
       const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
       const password = typeof req.body?.password === 'string' ? req.body.password : '';
@@ -204,7 +210,7 @@ export function createApiRouter(): Router {
     }
   });
 
-  router.get('/auth/google/start', requireAccessGate, (req, res) => {
+  router.get('/auth/google/start', authRateLimiter, requireAccessGate, (req, res) => {
     if (!isGoogleSsoConfigured()) {
       res.redirect(302, '/?auth_error=google_not_configured');
       return;
@@ -312,7 +318,7 @@ export function createApiRouter(): Router {
     }
   });
 
-  router.post('/coach/evaluate', requireAccessGate, async (req: AuthenticatedRequest, res) => {
+  router.post('/coach/evaluate', coachRateLimiter, requireAccessGate, async (req: AuthenticatedRequest, res) => {
     try {
       const moduleId = typeof req.body?.moduleId === 'string' ? req.body.moduleId.trim() : '';
       const submission = typeof req.body?.submission === 'string' ? req.body.submission.trim() : '';

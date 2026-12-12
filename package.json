@@ -20,6 +20,8 @@
     "@oddbird/popover-polyfill": "^0.7.3",
     "@xyflow/react": "^13.1.0",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "geoip-country": "^5.0.202612121227",
     "lucide-react": "^1.90.0",
     "motion": "^15.0.2",
     "pg": "^8.23.1",
@@ -29,6 +31,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/express": "^5.0.6",
+    "@types/geoip-country": "^5.0.0",
     "@types/node": "^22.15.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
