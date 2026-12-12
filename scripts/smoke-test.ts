@@ -71,11 +71,21 @@ async function run() {
       '/?auth_error=google_not_configured'
     );
 
-    // 2. Built frontend HTML + SPA fallback
+    // 2. Built frontend HTML + SPA fallback + robots.txt
+    const robotsRes = await fetch(`${BASE_URL}/robots.txt`);
+    assert.equal(robotsRes.status, 200);
+    assert.ok(
+      (robotsRes.headers.get('x-robots-tag') || '').includes('noindex'),
+      'X-Robots-Tag Header fehlt'
+    );
+    const robotsTxt = await robotsRes.text();
+    assert.ok(robotsTxt.includes('Disallow: /'), 'robots.txt muss Disallow: / enthalten');
+
     const rootRes = await fetch(`${BASE_URL}/`);
     assert.equal(rootRes.status, 200);
     const html = await rootRes.text();
     assert.ok(html.includes('<meta name="color-scheme" content="light dark"'), 'index.html muss color-scheme Meta enthalten');
+    assert.ok(html.includes('<meta name="robots" content="noindex, nofollow"'), 'index.html muss noindex Meta enthalten');
     assert.ok(html.includes('Agentic AI Mastery'), 'index.html Titel fehlt');
 
     // 3. Register with guestProgress migration
