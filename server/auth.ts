@@ -5,7 +5,9 @@ import type { AuthUser } from '../shared/types.js';
 
 export const SESSION_COOKIE_NAME = 'aai_session';
 export const ACCESS_COOKIE_NAME = 'aai_access';
+export const OAUTH_STATE_COOKIE_NAME = 'aai_oauth_state';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+const OAUTH_STATE_TTL_SECONDS = 60 * 10; // 10 minutes
 
 const RUNTIME_FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
 let warnedMissingSecret = false;
@@ -150,6 +152,53 @@ export function setAccessCookie(req: Request, res: Response, code: string): void
   });
 }
 
+export function setOAuthStateCookie(
+  req: Request,
+  res: Response,
+  payload: { state: string; codeVerifier: string; redirectUri: string }
+): void {
+  const token = signToken({
+    ...payload,
+    exp: Date.now() + OAUTH_STATE_TTL_SECONDS * 1000,
+  });
+  res.cookie(OAUTH_STATE_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isSecureRequest(req),
+    maxAge: OAUTH_STATE_TTL_SECONDS * 1000,
+    path: '/',
+  });
+}
+
+export function readAndClearOAuthStateCookie(
+  req: Request,
+  res: Response
+): { state: string; codeVerifier: string; redirectUri: string } | null {
+  const cookies = parseCookies(req);
+  const raw = cookies[OAUTH_STATE_COOKIE_NAME];
+  res.clearCookie(OAUTH_STATE_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isSecureRequest(req),
+    path: '/',
+  });
+
+  const parsed = verifyToken<{
+    state?: string;
+    codeVerifier?: string;
+    redirectUri?: string;
+  }>(raw);
+
+  if (!parsed?.state || !parsed.codeVerifier || !parsed.redirectUri) {
+    return null;
+  }
+  return {
+    state: parsed.state,
+    codeVerifier: parsed.codeVerifier,
+    redirectUri: parsed.redirectUri,
+  };
+}
+
 export function isAccessGateRequired(): boolean {
   return Boolean(process.env.APP_ACCESS_CODE?.trim());
 }
@@ -199,6 +248,8 @@ export async function attachAuth(
       id: stored.id,
       email: stored.email,
       displayName: stored.displayName,
+      authProvider: stored.authProvider,
+      avatarUrl: stored.avatarUrl,
       createdAt: stored.createdAt,
     };
     next();

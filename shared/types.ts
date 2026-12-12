@@ -155,6 +155,7 @@ export interface UserProgressPayload {
   simulatedDaysOffset: number;
   lastVisitedModuleId: ModuleId | null;
   onboardingDismissed: boolean;
+  isDemoMode?: boolean;
   updatedAt: string;
 }
 
@@ -177,5 +178,7 @@ export interface AuthUser {
   id: number;
   email: string;
   displayName: string;
+  authProvider?: 'local' | 'google';
+  avatarUrl?: string | null;
   createdAt: string;
 }

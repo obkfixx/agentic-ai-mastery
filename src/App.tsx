@@ -90,6 +90,27 @@ export default function App() {
         tabIndex={-1}
         className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-5 focus:outline-none"
       >
+        {activeView === 'graph' && state.progress.isDemoMode && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--status-review)] bg-[var(--status-review-soft)] px-4 py-3 text-xs sm:text-sm"
+          >
+            <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
+              <Info className="h-4 w-4 shrink-0 text-[var(--status-review)]" aria-hidden="true" />
+              <span>
+                <strong>Demo-Stand aktiv:</strong> Die angezeigten 8 Module sind Beispieldaten zum Ausprobieren von FIRe &amp; Review-Session.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={state.resetAllProgress}
+              className="rounded-lg border border-[var(--status-review)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+            >
+              Auf 0/19 zurücksetzen
+            </button>
+          </div>
+        )}
+
         {activeView === 'graph' && !state.progress.onboardingDismissed && (
           <StarterBanner
             masteredCount={stats.mastered}
@@ -232,6 +253,7 @@ export default function App() {
         user={state.user}
         accessGateRequired={state.accessGateRequired}
         accessUnlocked={state.accessUnlocked}
+        googleSsoEnabled={state.googleSsoEnabled}
         storageMode={state.storageMode}
         coachProvider={state.coachProvider}
         onClose={() => setAccountOpen(false)}

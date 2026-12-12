@@ -59,6 +59,17 @@ async function run() {
     assert.ok(Number(health.glossaryCount) >= 28);
     assert.equal(health.storage, 'local-json');
     assert.equal(health.coachProvider, 'local-rubric');
+    assert.equal(health.googleSsoEnabled, false);
+
+    // 1b. Google SSO start redirects to not configured when unset
+    const ssoUnsetRes = await fetch(`${BASE_URL}/api/auth/google/start`, {
+      redirect: 'manual',
+    });
+    assert.equal(ssoUnsetRes.status, 302);
+    assert.equal(
+      ssoUnsetRes.headers.get('location'),
+      '/?auth_error=google_not_configured'
+    );
 
     // 2. Built frontend HTML + SPA fallback
     const rootRes = await fetch(`${BASE_URL}/`);
@@ -108,8 +119,12 @@ async function run() {
       headers: { Cookie: cookieHeader },
     });
     assert.equal(meRes.status, 200);
-    const meJson = (await meRes.json()) as { user: { displayName: string } | null };
+    const meJson = (await meRes.json()) as {
+      user: { displayName: string } | null;
+      googleSsoEnabled: boolean;
+    };
     assert.equal(meJson.user?.displayName, 'Lena PM');
+    assert.equal(meJson.googleSsoEnabled, false);
 
     // 5. PUT + GET progress sync
     const updatedProgress = {
@@ -179,8 +194,10 @@ async function run() {
     assert.ok(coachJson.evaluation.metCriteria.length >= 1);
     assert.ok(coachJson.evaluation.nextTip.length > 10);
 
+    await runGoogleSsoRedirectCheck();
+
     console.log(
-      '[smoke-test] OK: /api/health, /, Register + Gast-Migration, /api/auth/me, Progress-Sync und /api/coach/evaluate erfolgreich verifiziert.'
+      '[smoke-test] OK: /api/health, /, Register + Gast-Migration, /api/auth/me, Progress-Sync, /api/coach/evaluate und Google SSO PKCE Redirect erfolgreich verifiziert.'
     );
   } catch (err) {
     console.error('[smoke-test] Server stderr:', stderr);
@@ -189,6 +206,66 @@ async function run() {
     child.kill('SIGTERM');
     await new Promise((r) => setTimeout(r, 300));
     await fs.rm(TMP_DB_PATH, { force: true });
+  }
+}
+
+async function runGoogleSsoRedirectCheck() {
+  const ssoPort = 4320;
+  const ssoUrl = `http://127.0.0.1:${ssoPort}`;
+  const tmpSsoDb = `/tmp/agentic-ai-smoke-sso-${process.pid}.json`;
+  await fs.rm(tmpSsoDb, { force: true });
+
+  const serverEntry = path.resolve(process.cwd(), 'dist/server/server/index.js');
+  const child = spawn(process.execPath, [serverEntry], {
+    env: {
+      ...process.env,
+      PORT: String(ssoPort),
+      NODE_ENV: 'test',
+      DATABASE_URL: '',
+      LOCAL_DB_PATH: tmpSsoDb,
+      APP_ACCESS_CODE: '',
+      GOOGLE_CLIENT_ID: 'test-cid',
+      GOOGLE_CLIENT_SECRET: 'test-secret',
+      SESSION_SECRET: 'smoke-test-session-secret-12345',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  try {
+    const start = Date.now();
+    while (Date.now() - start < 10_000) {
+      try {
+        const res = await fetch(`${ssoUrl}/api/health`);
+        if (res.ok) break;
+      } catch {
+        // retry
+      }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+
+    const hRes = await fetch(`${ssoUrl}/api/health`);
+    const hJson = (await hRes.json()) as { googleSsoEnabled?: boolean };
+    assert.equal(hJson.googleSsoEnabled, true, 'googleSsoEnabled muss bei gesetzten Credentials true sein');
+
+    const startRes = await fetch(`${ssoUrl}/api/auth/google/start`, {
+      redirect: 'manual',
+    });
+    assert.equal(startRes.status, 302);
+    const loc = startRes.headers.get('location') || '';
+    assert.ok(
+      loc.startsWith('https://accounts.google.com/o/oauth2/v2/auth?'),
+      `Unerwartete Redirect-URL: ${loc}`
+    );
+    assert.ok(loc.includes('code_challenge_method=S256'), 'PKCE S256 fehlt');
+    assert.ok(loc.includes('client_id=test-cid'), 'client_id fehlt in Authorize URL');
+
+    const setCookie = startRes.headers.get('set-cookie') || '';
+    assert.ok(setCookie.includes('aai_oauth_state='), 'aai_oauth_state Cookie fehlt');
+    assert.ok(setCookie.toLowerCase().includes('httponly'), 'aai_oauth_state muss HttpOnly sein');
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise((r) => setTimeout(r, 250));
+    await fs.rm(tmpSsoDb, { force: true });
   }
 }
 

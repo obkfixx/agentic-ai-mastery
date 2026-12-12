@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
@@ -11,6 +12,9 @@ export interface StoredUser {
   email: string;
   displayName: string;
   passwordHash: string;
+  googleSub: string | null;
+  authProvider: 'local' | 'google';
+  avatarUrl: string | null;
   createdAt: string;
 }
 
@@ -42,6 +46,28 @@ function shouldUseSsl(connectionString: string): boolean | { rejectUnauthorized:
     return false;
   }
   return { rejectUnauthorized: false };
+}
+
+function normalizeUserRow(r: Record<string, unknown>): StoredUser {
+  return {
+    id: Number(r.id),
+    email: String(r.email),
+    displayName: String(r.display_name),
+    passwordHash: String(r.password_hash),
+    googleSub: typeof r.google_sub === 'string' ? r.google_sub : null,
+    authProvider: r.auth_provider === 'google' ? 'google' : 'local',
+    avatarUrl: typeof r.avatar_url === 'string' ? r.avatar_url : null,
+    createdAt: new Date(String(r.created_at)).toISOString(),
+  };
+}
+
+function normalizeLocalUser(u: StoredUser): StoredUser {
+  return {
+    ...u,
+    googleSub: u.googleSub ?? null,
+    authProvider: u.authProvider === 'google' ? 'google' : 'local',
+    avatarUrl: u.avatarUrl ?? null,
+  };
 }
 
 class DatabaseStore {
@@ -77,8 +103,23 @@ class DatabaseStore {
           email TEXT UNIQUE NOT NULL,
           display_name TEXT NOT NULL,
           password_hash TEXT NOT NULL,
+          google_sub TEXT,
+          auth_provider TEXT NOT NULL DEFAULT 'local',
+          avatar_url TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+      `);
+
+      // Idempotent migrations for existing installations
+      await this.pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub TEXT;`);
+      await this.pool.query(
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider TEXT NOT NULL DEFAULT 'local';`
+      );
+      await this.pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;`);
+      await this.pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub_unique
+        ON users (google_sub)
+        WHERE google_sub IS NOT NULL;
       `);
 
       await this.pool.query(`
@@ -139,7 +180,7 @@ class DatabaseStore {
       return {
         nextUserId: parsed.nextUserId ?? 1,
         nextReviewId: parsed.nextReviewId ?? 1,
-        users: Array.isArray(parsed.users) ? parsed.users : [],
+        users: Array.isArray(parsed.users) ? parsed.users.map(normalizeLocalUser) : [],
         progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
         coachReviews: Array.isArray(parsed.coachReviews) ? parsed.coachReviews : [],
       };
@@ -175,19 +216,12 @@ class DatabaseStore {
     const normalized = email.trim().toLowerCase();
     if (this.pool) {
       const res = await this.pool.query(
-        `SELECT id, email, display_name, password_hash, created_at
+        `SELECT id, email, display_name, password_hash, google_sub, auth_provider, avatar_url, created_at
          FROM users WHERE LOWER(email) = $1 LIMIT 1`,
         [normalized]
       );
       if (res.rows.length === 0) return null;
-      const r = res.rows[0];
-      return {
-        id: r.id,
-        email: r.email,
-        displayName: r.display_name,
-        passwordHash: r.password_hash,
-        createdAt: new Date(r.created_at).toISOString(),
-      };
+      return normalizeUserRow(res.rows[0]);
     }
 
     const db = await this.readLocalDb();
@@ -197,19 +231,12 @@ class DatabaseStore {
   async findUserById(id: number): Promise<StoredUser | null> {
     if (this.pool) {
       const res = await this.pool.query(
-        `SELECT id, email, display_name, password_hash, created_at
+        `SELECT id, email, display_name, password_hash, google_sub, auth_provider, avatar_url, created_at
          FROM users WHERE id = $1 LIMIT 1`,
         [id]
       );
       if (res.rows.length === 0) return null;
-      const r = res.rows[0];
-      return {
-        id: r.id,
-        email: r.email,
-        displayName: r.display_name,
-        passwordHash: r.password_hash,
-        createdAt: new Date(r.created_at).toISOString(),
-      };
+      return normalizeUserRow(res.rows[0]);
     }
 
     const db = await this.readLocalDb();
@@ -226,19 +253,12 @@ class DatabaseStore {
 
     if (this.pool) {
       const res = await this.pool.query(
-        `INSERT INTO users (email, display_name, password_hash)
-         VALUES ($1, $2, $3)
-         RETURNING id, email, display_name, password_hash, created_at`,
+        `INSERT INTO users (email, display_name, password_hash, auth_provider)
+         VALUES ($1, $2, $3, 'local')
+         RETURNING id, email, display_name, password_hash, google_sub, auth_provider, avatar_url, created_at`,
         [email, displayName, params.passwordHash]
       );
-      const r = res.rows[0];
-      return {
-        id: r.id,
-        email: r.email,
-        displayName: r.display_name,
-        passwordHash: r.password_hash,
-        createdAt: new Date(r.created_at).toISOString(),
-      };
+      return normalizeUserRow(res.rows[0]);
     }
 
     return this.runLocalSerialized(async () => {
@@ -253,11 +273,104 @@ class DatabaseStore {
         email,
         displayName,
         passwordHash: params.passwordHash,
+        googleSub: null,
+        authProvider: 'local',
+        avatarUrl: null,
         createdAt: new Date().toISOString(),
       };
       db.users.push(user);
       await this.writeLocalDb(db);
       return user;
+    });
+  }
+
+  async findOrCreateGoogleUser(params: {
+    googleSub: string;
+    email: string;
+    displayName: string;
+    avatarUrl: string | null;
+  }): Promise<StoredUser> {
+    const email = params.email.trim().toLowerCase();
+    const displayName = params.displayName.trim();
+
+    if (this.pool) {
+      const bySub = await this.pool.query(
+        `SELECT id, email, display_name, password_hash, google_sub, auth_provider, avatar_url, created_at
+         FROM users WHERE google_sub = $1 LIMIT 1`,
+        [params.googleSub]
+      );
+      if (bySub.rows.length > 0) {
+        const updated = await this.pool.query(
+          `UPDATE users
+           SET email = $1, display_name = $2, avatar_url = $3
+           WHERE id = $4
+           RETURNING id, email, display_name, password_hash, google_sub, auth_provider, avatar_url, created_at`,
+          [email, displayName, params.avatarUrl, bySub.rows[0].id]
+        );
+        return normalizeUserRow(updated.rows[0]);
+      }
+
+      const byEmail = await this.pool.query(
+        `SELECT id, email, display_name, password_hash, google_sub, auth_provider, avatar_url, created_at
+         FROM users WHERE LOWER(email) = $1 LIMIT 1`,
+        [email]
+      );
+      if (byEmail.rows.length > 0) {
+        const linked = await this.pool.query(
+          `UPDATE users
+           SET google_sub = $1,
+               avatar_url = COALESCE($2, avatar_url),
+               display_name = COALESCE(NULLIF(display_name, ''), $3)
+           WHERE id = $4
+           RETURNING id, email, display_name, password_hash, google_sub, auth_provider, avatar_url, created_at`,
+          [params.googleSub, params.avatarUrl, displayName, byEmail.rows[0].id]
+        );
+        return normalizeUserRow(linked.rows[0]);
+      }
+
+      const placeholderHash = `oauth:google:${crypto.randomBytes(32).toString('hex')}`;
+      const inserted = await this.pool.query(
+        `INSERT INTO users (email, display_name, password_hash, google_sub, auth_provider, avatar_url)
+         VALUES ($1, $2, $3, $4, 'google', $5)
+         RETURNING id, email, display_name, password_hash, google_sub, auth_provider, avatar_url, created_at`,
+        [email, displayName, placeholderHash, params.googleSub, params.avatarUrl]
+      );
+      return normalizeUserRow(inserted.rows[0]);
+    }
+
+    return this.runLocalSerialized(async () => {
+      const db = await this.readLocalDb();
+      const bySub = db.users.find((u) => u.googleSub === params.googleSub);
+      if (bySub) {
+        bySub.email = email;
+        bySub.displayName = displayName;
+        bySub.avatarUrl = params.avatarUrl;
+        await this.writeLocalDb(db);
+        return bySub;
+      }
+
+      const byEmail = db.users.find((u) => u.email.toLowerCase() === email);
+      if (byEmail) {
+        byEmail.googleSub = params.googleSub;
+        byEmail.avatarUrl = params.avatarUrl ?? byEmail.avatarUrl;
+        if (!byEmail.displayName) byEmail.displayName = displayName;
+        await this.writeLocalDb(db);
+        return byEmail;
+      }
+
+      const created: StoredUser = {
+        id: db.nextUserId++,
+        email,
+        displayName,
+        passwordHash: `oauth:google:${crypto.randomBytes(32).toString('hex')}`,
+        googleSub: params.googleSub,
+        authProvider: 'google',
+        avatarUrl: params.avatarUrl,
+        createdAt: new Date().toISOString(),
+      };
+      db.users.push(created);
+      await this.writeLocalDb(db);
+      return created;
     });
   }
 

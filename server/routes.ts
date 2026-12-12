@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { MODULES, MODULE_MAP } from '../shared/curriculum/index.js';
 import { GLOSSARY_TERMS } from '../shared/glossary.js';
@@ -13,15 +14,25 @@ import {
   hashPassword,
   isAccessGateRequired,
   isAccessUnlocked,
+  readAndClearOAuthStateCookie,
   requireAccessGate,
   requireAuth,
   setAccessCookie,
+  setOAuthStateCookie,
   setSessionCookie,
   verifyAccessCodeInput,
   verifyPassword,
 } from './auth.js';
 import { evaluatePracticeSubmission, getConfiguredCoachProvider } from './coach.js';
 import { db } from './db.js';
+import {
+  buildGoogleAuthorizeUrl,
+  createPkcePair,
+  exchangeGoogleCodeAndFetchProfile,
+  getGoogleCallbackUrl,
+  isEmailAllowedForGoogleSso,
+  isGoogleSsoConfigured,
+} from './google-oauth.js';
 
 export function createApiRouter(): Router {
   const router = Router();
@@ -38,6 +49,7 @@ export function createApiRouter(): Router {
         modulesCount: MODULES.length,
         glossaryCount: GLOSSARY_TERMS.length,
         accessGateRequired: isAccessGateRequired(),
+        googleSsoEnabled: isGoogleSsoConfigured(),
         timestamp: new Date().toISOString(),
       });
     } catch (err) {
@@ -54,6 +66,7 @@ export function createApiRouter(): Router {
       user: req.authUser ?? null,
       accessGateRequired: isAccessGateRequired(),
       accessUnlocked: isAccessUnlocked(req),
+      googleSsoEnabled: isGoogleSsoConfigured(),
       storageMode: db.getStorageMode(),
       coachProvider: coach.provider,
       coachModel: coach.modelName,
@@ -118,6 +131,8 @@ export function createApiRouter(): Router {
           id: user.id,
           email: user.email,
           displayName: user.displayName,
+          authProvider: user.authProvider,
+          avatarUrl: user.avatarUrl,
           createdAt: user.createdAt,
         },
         progress: savedProgress,
@@ -152,6 +167,14 @@ export function createApiRouter(): Router {
         return;
       }
 
+      if (stored.passwordHash.startsWith('oauth:')) {
+        res.status(400).json({
+          error:
+            'Dieses Konto nutzt Google-SSO. Bitte melde dich über „Mit Google / Gmail anmelden“ an.',
+        });
+        return;
+      }
+
       const ok = await verifyPassword(password, stored.passwordHash);
       if (!ok) {
         res.status(401).json({ error: 'E-Mail-Adresse oder Passwort ist ungültig.' });
@@ -169,6 +192,8 @@ export function createApiRouter(): Router {
           id: stored.id,
           email: stored.email,
           displayName: stored.displayName,
+          authProvider: stored.authProvider,
+          avatarUrl: stored.avatarUrl,
           createdAt: stored.createdAt,
         },
         progress: merged,
@@ -176,6 +201,84 @@ export function createApiRouter(): Router {
     } catch (err) {
       console.error('[auth/login]', err);
       res.status(500).json({ error: 'Anmeldung fehlgeschlagen.' });
+    }
+  });
+
+  router.get('/auth/google/start', requireAccessGate, (req, res) => {
+    if (!isGoogleSsoConfigured()) {
+      res.redirect(302, '/?auth_error=google_not_configured');
+      return;
+    }
+
+    const { state, codeVerifier, codeChallenge } = createPkcePair();
+    const redirectUri = getGoogleCallbackUrl(req);
+    setOAuthStateCookie(req, res, { state, codeVerifier, redirectUri });
+
+    const authorizeUrl = buildGoogleAuthorizeUrl({
+      redirectUri,
+      state,
+      codeChallenge,
+    });
+    res.redirect(302, authorizeUrl);
+  });
+
+  router.get('/auth/google/callback', async (req, res) => {
+    try {
+      if (!isGoogleSsoConfigured()) {
+        res.redirect(302, '/?auth_error=google_not_configured');
+        return;
+      }
+
+      if (typeof req.query.error === 'string' && req.query.error) {
+        res.redirect(302, '/?auth_error=google_cancelled');
+        return;
+      }
+
+      const oauthCookie = readAndClearOAuthStateCookie(req, res);
+      const state = typeof req.query.state === 'string' ? req.query.state : '';
+      const code = typeof req.query.code === 'string' ? req.query.code : '';
+
+      if (!oauthCookie || !state || !code) {
+        res.redirect(302, '/?auth_error=google_state_invalid');
+        return;
+      }
+
+      const expectedBuf = Buffer.from(oauthCookie.state, 'utf8');
+      const actualBuf = Buffer.from(state, 'utf8');
+      if (
+        expectedBuf.length !== actualBuf.length ||
+        !crypto.timingSafeEqual(expectedBuf, actualBuf)
+      ) {
+        res.redirect(302, '/?auth_error=google_state_invalid');
+        return;
+      }
+
+      const profile = await exchangeGoogleCodeAndFetchProfile({
+        code,
+        codeVerifier: oauthCookie.codeVerifier,
+        redirectUri: oauthCookie.redirectUri,
+      });
+
+      if (!isEmailAllowedForGoogleSso(profile.email)) {
+        res.redirect(302, '/?auth_error=google_not_allowed');
+        return;
+      }
+
+      const user = await db.findOrCreateGoogleUser({
+        googleSub: profile.sub,
+        email: profile.email,
+        displayName: profile.name,
+        avatarUrl: profile.picture,
+      });
+
+      // Ensure user_progress row exists in DB
+      await db.getUserProgress(user.id);
+
+      setSessionCookie(req, res, user.id);
+      res.redirect(302, '/?auth_sso=google_ok');
+    } catch (err) {
+      console.error('[auth/google/callback]', err);
+      res.redirect(302, '/?auth_error=google_failed');
     }
   });
 

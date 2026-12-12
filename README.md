@@ -67,10 +67,23 @@ npm run test:smoke     # E2E-Smoke-Test gegen den gebauten Produktions-Server
      - `SESSION_SECRET`: Ein langes, zufälliges Secret setzen (mind. 32 Zeichen).
      - Optional `APP_ACCESS_CODE`: Wenn gesetzt, verlangt die Plattform beim ersten Öffnen diesen Team-Zugangscode.
      - Optional **KI-Coach API-Key** (genau einer reicht, Priorität: Gemini → OpenAI → Anthropic; ohne Key greift der lokale Rubrik-Coach):
-       - `GEMINI_API_KEY` (optional `GEMINI_MODEL=gemini-2.5-flash`)
+       - `GEMINI_API_KEY` (optional `GEMINI_MODEL=gemini-3.5-flash-lite`)
        - `OPENAI_API_KEY` (optional `OPENAI_MODEL=gpt-4o-mini`)
        - `ANTHROPIC_API_KEY` (optional `ANTHROPIC_MODEL=claude-3-5-haiku-latest`)
+     - Optional **Google / Gmail SSO (OAuth 2.0 + PKCE)**:
+       - `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET`
+       - Optional `GOOGLE_ALLOWED_EMAILS` (kommagetrennte Liste, z. B. `du@gmail.com,@deinefirma.de`)
 
 3. **Deployen & Live-Check prüfen**
    - Nach dem Build stellt Railway deine Public Domain bereit.
    - Prüfe `https://<deine-domain>.up.railway.app/api/health` → liefert `"status": "ok"`, `"storage": "postgres"` und den aktiven `coachProvider`.
+
+---
+
+## Google / Gmail SSO einrichten (4 Schritte)
+
+1. Öffne die [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → **APIs & Dienste → OAuth-Zustimmungsbildschirm** (*Extern* wählen, App-Name vergeben; im *Test*-Modus unter *Testnutzer* deine eigene Gmail-Adresse hinzufügen oder App veröffentlichen).
+2. Unter **Anmeldedaten → + Anmeldedaten erstellen → OAuth-Client-ID** den Anwendungstyp **Webanwendung** wählen.
+3. Unter **Autorisierte Weiterleitungs-URIs** exakt deine Railway-Callback-URL eintragen:
+   - `https://<deine-domain>.up.railway.app/api/auth/google/callback`
+4. Die erzeugten Werte in Railway bei deinem App-Service unter **Variables** als `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET` speichern — ab dem Redeploy erscheint im Konto-Dialog der Button **„Mit Google / Gmail anmelden“**.

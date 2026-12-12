@@ -32,6 +32,7 @@ export function createInitialProgress(): UserProgressPayload {
     simulatedDaysOffset: 0,
     lastVisitedModuleId: null,
     onboardingDismissed: false,
+    isDemoMode: false,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -446,6 +447,7 @@ export function createDemoProgress(): UserProgressPayload {
     simulatedDaysOffset: 0,
     lastVisitedModuleId: 'W3',
     onboardingDismissed: true,
+    isDemoMode: true,
     updatedAt: new Date(now).toISOString(),
   };
 }
@@ -510,6 +512,7 @@ export function sanitizeProgressPayload(raw: unknown): UserProgressPayload | nul
         : 0,
     lastVisitedModuleId: lastVisited,
     onboardingDismissed: Boolean(obj.onboardingDismissed),
+    isDemoMode: Boolean(obj.isDemoMode),
     updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : new Date().toISOString(),
   };
 }
@@ -567,6 +570,7 @@ export function mergeProgress(
     ),
     lastVisitedModuleId: serverProg.lastVisitedModuleId ?? guestProg.lastVisitedModuleId,
     onboardingDismissed: serverProg.onboardingDismissed || guestProg.onboardingDismissed,
+    isDemoMode: Boolean(serverProg.isDemoMode && guestProg.isDemoMode),
     updatedAt: new Date().toISOString(),
   };
 }

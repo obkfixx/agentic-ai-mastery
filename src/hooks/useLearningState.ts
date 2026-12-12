@@ -8,6 +8,7 @@ import {
   createTier0KnownProgress,
   getModuleState,
   markModuleNeedsReview,
+  mergeProgress,
   resetDecaySimulation,
   simulateDecayDays,
 } from '../../shared/mastery.ts';
@@ -35,11 +36,20 @@ export interface ToastNotice {
   tone: 'info' | 'success' | 'warning';
 }
 
+const SSO_ERROR_MESSAGES: Record<string, string> = {
+  google_cancelled: 'Google-Anmeldung wurde abgebrochen.',
+  google_not_configured: 'Google-SSO ist noch nicht konfiguriert (Client-ID/Secret fehlen).',
+  google_not_allowed: 'Diese Google-E-Mail-Adresse ist für diese Plattform nicht freigeschaltet.',
+  google_state_invalid: 'Sicherheitstoken abgelaufen oder ungültig. Bitte versuche es erneut.',
+  google_failed: 'Google-Anmeldung fehlgeschlagen. Bitte prüfe Redirect-URI und Logs.',
+};
+
 export function useLearningState() {
   const [progress, setProgress] = useState<UserProgressPayload>(() => loadGuestProgress());
   const [user, setUser] = useState<AuthUser | null>(null);
   const [accessGateRequired, setAccessGateRequired] = useState(false);
   const [accessUnlocked, setAccessUnlocked] = useState(true);
+  const [googleSsoEnabled, setGoogleSsoEnabled] = useState(false);
   const [storageMode, setStorageMode] = useState<'postgres' | 'local-json'>('local-json');
   const [coachProvider, setCoachProvider] = useState<CoachProvider>('local-rubric');
   const [coachModel, setCoachModel] = useState('Local Rubric Coach v1');
@@ -70,10 +80,22 @@ export function useLearningState() {
   }, []);
 
   const refreshSession = useCallback(async () => {
+    const params = new URLSearchParams(window.location.search);
+    const ssoResult = params.get('auth_sso');
+    const ssoError = params.get('auth_error');
+    if (ssoResult || ssoError) {
+      params.delete('auth_sso');
+      params.delete('auth_error');
+      const nextSearch = params.toString();
+      const cleanUrl = window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
     try {
       const me = await api.getMe();
       setAccessGateRequired(me.accessGateRequired);
       setAccessUnlocked(me.accessUnlocked);
+      setGoogleSsoEnabled(Boolean(me.googleSsoEnabled));
       setStorageMode(me.storageMode);
       setCoachProvider(me.coachProvider);
       setCoachModel(me.coachModel);
@@ -82,20 +104,44 @@ export function useLearningState() {
         setUser(me.user);
         if (me.accessUnlocked) {
           const { progress: serverProgress } = await api.getProgress();
-          setProgress(serverProgress);
-          saveGuestProgress(serverProgress);
+          let resolvedProgress = serverProgress;
+
+          if (ssoResult === 'google_ok') {
+            const localGuest = loadGuestProgress();
+            if (!localGuest.isDemoMode && Object.keys(localGuest.modules).length > 0) {
+              const merged = mergeProgress(serverProgress, localGuest);
+              const saved = await api.saveProgress(merged);
+              resolvedProgress = saved.progress;
+            }
+            showToast(
+              `Willkommen via Google SSO, ${me.user.displayName}!`,
+              'Dein Lernstand wird jetzt automatisch in deinem Konto synchronisiert.',
+              'success'
+            );
+          }
+
+          setProgress(resolvedProgress);
+          saveGuestProgress(resolvedProgress);
           setSyncStatus('synced');
         }
       } else {
         setUser(null);
         setSyncStatus('guest');
       }
+
+      if (ssoError) {
+        showToast(
+          'Google-Anmeldung nicht abgeschlossen',
+          SSO_ERROR_MESSAGES[ssoError] || 'Bitte versuche es erneut.',
+          'warning'
+        );
+      }
     } catch {
       setSyncStatus(userRef.current ? 'error' : 'guest');
     } finally {
       setAuthLoading(false);
     }
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     void refreshSession();
@@ -398,6 +444,7 @@ export function useLearningState() {
       authLoading,
       accessGateRequired,
       accessUnlocked,
+      googleSsoEnabled,
       storageMode,
       coachProvider,
       coachModel,
@@ -431,6 +478,7 @@ export function useLearningState() {
       authLoading,
       accessGateRequired,
       accessUnlocked,
+      googleSsoEnabled,
       storageMode,
       coachProvider,
       coachModel,
