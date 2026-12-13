@@ -13,7 +13,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     layout: { x: 110, y: 1165 },
     plainExplanation: [
       'Ein reines Sprachmodell sitzt gewissermaßen in einem fensterlosen Raum: Es kann formulieren, aber weder eine Kundennummer im CRM nachschlagen noch ein Jira-Ticket anlegen. Erst durch Tool-Use (Werkzeug-Nutzung) darf die KI definierte Funktionen aufrufen.',
-      'Früher musste jedes KI-Projekt für jedes Modell und jede Firmensoftware eine eigene Spezial-Schnittstelle programmieren. Das Model Context Protocol (MCP) löst dieses Chaos wie ein USB-C-Standard: Ein einziger, offener Anschluss verbindet KI-Anwendungen standardisiert mit Werkzeugen, Datenquellen und Vorlagen.',
+      'Früher musste jedes KI-Projekt für jedes Modell und jede Firmensoftware eine eigene Spezial-Schnittstelle programmieren. Das Model Context Protocol (MCP) löst dieses Chaos wie ein USB-C-Standard für die Verbindung von Agent ↔ Werkzeugen/Daten, während A2A (Agent-to-Agent) die sichere Zusammenarbeit von Agent ↔ Agent über Systemgrenzen hinweg regelt. Und wo möglich gilt immer: Strukturierte APIs/MCP vor UI-Klick-Agenten (Computer Use) — letztere dienen nur als Notbrücke für alte Legacy-Software ohne Schnittstelle.',
       'Gerade weil Werkzeuge reale Änderungen auslösen können, gilt strikt Least Privilege (minimale Rechte): Ein Lese-Agent darf niemals Daten löschen, und jede schreibende Aktion (z. B. Storno oder Überweisung) läuft durch klare Rollenrechte, Parameterprüfung und bei hohem Risiko durch eine menschliche Freigabe.',
     ],
     analogy: {
@@ -21,7 +21,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'MCP ist die einheitliche USB-C-Buchse, damit nicht jedes Gerät ein eigenes Spezialkabel braucht. Least Privilege ist der Besucherausweis: Er öffnet nur genau den einen Besprechungsraum, nicht das Lager oder den Tresor.',
     },
-    keyTerms: ['mcp', 'api', 'least-privilege', 'acl-rbac', 'io-kontrakt'],
+    keyTerms: ['mcp', 'a2a', 'api', 'least-privilege', 'acl-rbac', 'io-kontrakt'],
     framework: {
       title: 'Das 4-Schichten-Modell für sichere KI-Tools',
       summary: 'So genehmigst du Tool-Anbindungen gegenüber IT-Security und Architektur-Board ohne Reibungsverlust.',
@@ -42,9 +42,9 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
           pmTakeaway: 'Kein Super-Admin-Token im KI-Backend!',
         },
         {
-          title: '4. Standardisierung via MCP',
-          description: 'Wiederverwendbare MCP-Server (z. B. für Confluence, Jira, CRM) statt Wegwerf-Skripte in jedem Projekt.',
-          pmTakeaway: 'Einmal sicher bauen, unternehmensweit mehrfach nutzen.',
+          title: '4. Standardisierung via MCP & A2A (statt UI-Klickerei)',
+          description: 'Wiederverwendbare MCP-Server (Agent ↔ Tools) und A2A für Agent-Übergaben bevorzugen; Browser-/Computer-Use-Agenten nur bei Legacy-Software ohne API einsetzen.',
+          pmTakeaway: 'Einmal per MCP sauber anbinden statt zerbrechliche Oberflächen-Bots zu warten.',
         },
       ],
     },
@@ -183,7 +183,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Eine Bäckerei rechnet nicht „Wir backen bestimmt viel“ — sie prüft exakt Mehl-, Strom- und Personalkosten pro Brötchen (Unit Economics) plus Ofen-Investition und wie viele Brötchen real über die Theke gehen (Adoption).',
     },
-    keyTerms: ['baseline', 'unit-economics', 'token', 'evals'],
+    keyTerms: ['baseline', 'unit-economics', 'token', 'prompt-caching', 'reasoning-modelle', 'evals'],
     framework: {
       title: 'Die 4 Gleichungen für den Vorstand & CFO',
       summary: 'So präsentierst du KI-Investitionen konservativ, überprüfbar und glaubwürdig.',
@@ -194,9 +194,9 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
           pmTakeaway: 'Konservativ rechnen schafft Vertrauen beim Controlling.',
         },
         {
-          title: '2. Gesamte Unit Cost einpreisen',
-          description: 'Nicht nur Token-Cent rechnen! Hosting, Observability, Eval-Pflege, Support und die menschliche Prüfzeit (HITL) mit einbeziehen.',
-          pmTakeaway: 'Manchmal kostet das LLM 2 Cent, aber der Mensch zur Nachprüfung 3 €.',
+          title: '2. Gesamte Unit Cost einpreisen (inkl. Model-Routing & Caching)',
+          description: 'Tokens + Prompt Caching + Model-Routing (günstiges Fast-Modell für Routine, teureres Reasoning nur für Sonderfälle), Hosting, Observability, Eval-Pflege und menschliche Prüfzeit (HITL) zusammenrechnen.',
+          pmTakeaway: 'Manchmal kostet das LLM 2 Cent, aber der Mensch zur Nachprüfung 3 € — und Routing + Caching senken API-Kosten massiv.',
         },
         {
           title: '3. Baseline + Nachmessung nach 60 Tagen',
@@ -247,7 +247,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     },
     antiPatterns: [
       {
-        title: '„100 % Gehaltserparnis“-Fantasie',
+        title: '„100 % Gehaltsersparnis“-Fantasie',
         symptom: 'Business Cases rechnen mit Entlassungs-Theorie statt realer Kapazitäts- oder Margenwirkung.',
         fix: 'Mit vermiedenen Fremdkosten, schnellerer Durchlaufzeit (Conversion), weniger Fehlern oder Kapazität für Wachstum rechnen.',
       },
@@ -336,14 +336,14 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     plainExplanation: [
       'Manche Aufgaben sind wie ein Rezept mit fester Reihenfolge („Erst E-Mail lesen, dann JSON speichern“). Dafür brauchst du gar keinen echten Agenten, sondern einen festen Workflow. Ein Single-Agent wird erst dann gebraucht, wenn der genaue Weg vorab nicht feststeht — etwa bei einer Recherche, bei der sich Schritt 2 erst aus dem Ergebnis von Schritt 1 ergibt.',
       'Solche Agenten arbeiten in Loops (Schleifen): Beim ReAct-Muster denkt der Agent kurz nach, ruft ein Tool auf, liest die Antwort und entscheidet neu. Beim Plan-Execute-Muster entwirft er erst eine schrittweise Aufgabenliste und arbeitet sie kontrolliert ab.',
-      'Ohne klares State Management (Zwischenstand-Speicher), sauberes Memory und harte Stop-Rules laufen autonome Schleifen jedoch schnell aus dem Ruder: Sie rufen dasselbe Tool fünfmal auf, vergessen Zwischenergebnisse oder verbrennen Budget. Darum bestimmt immer das steuernde Programm — nicht nur das LLM — über Abbruch und Eskalation.',
+      'Ohne klares State Management und harte Stop-Rules laufen autonome Schleifen schnell aus dem Ruder: Sie rufen dasselbe Tool fünfmal auf oder verbrennen Budget. Wichtig ist zudem die saubere Trennung zwischen Short-Term State (kurzfristiger Zwischenstand innerhalb einer einzigen Aufgabe) und Long-Term Memory (dauerhaftes Nutzer- oder Fakten-Gedächtnis über mehrere Sitzungen hinweg — das strikte Mandantentrennung, Schutz vor veralteten Infos und DSGVO-Löschbarkeit braucht).',
     ],
     analogy: {
       title: 'Projekt-Detektiv mit Checkliste & Uhr',
       description:
         'Ein Agent ist wie ein Sonderermittler mit Notizblock (State), Handakte (Memory) und strikter Uhr (Stop-Rule): Nach maximal 5 Anrufen oder 30 Minuten muss er entweder einen klaren Befund abliefern oder den Fall sauber an die Leitung übergeben.',
     },
-    keyTerms: ['agent-loop', 'stop-rule', 'circuit-breaker', 'mcp'],
+    keyTerms: ['agent-loop', 'stop-rule', 'circuit-breaker', 'mcp', 'context-window'],
     framework: {
       title: 'Wann fester Workflow vs. Single-Agent Loop?',
       summary: 'Die wichtigste PM-Regel: So deterministisch wie möglich, so agentisch wie nötig.',
@@ -359,9 +359,9 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
           pmTakeaway: 'Plan-Execute erlaubt Menschen, den Plan vor Start abzusegnen!',
         },
         {
-          title: '3. Expliziter State statt endlosem Chat-Verlauf',
-          description: 'Aktuelle Fakten, offene Teilfragen und Schritt-Zähler in einem strukturierten Status-Objekt speichern — nicht als rohe 40-Nachrichten-Historie.',
-          pmTakeaway: 'Strukturierter State schützt das Kontextfenster vor Übermüllung.',
+          title: '3. Short-Term State vs. Long-Term Memory sauber trennen',
+          description: 'Laufende Zwischenstände gehören in einen kompakten State statt in einen endlosen Chat-Verlauf; dauerhaftes Long-Term Memory speichert nur geprüfte Präferenzen/Fakten strikt pro Nutzer mit Ablauf- & DSGVO-Löschfrist.',
+          pmTakeaway: 'Langzeit-Gedächtnis niemals über Abteilungsgrenzen teilen und Verfallsdatum vorsehen.',
         },
         {
           title: '4. Harte Stop-Rules & Eskalation',
@@ -495,7 +495,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     layout: { x: 430, y: 1330 },
     plainExplanation: [
       'Im europäischen Raum scheitern KI-Projekte selten an fehlenden Ideen, sondern oft auf den letzten Metern an einem späten „Stopp!“ von Datenschutz, IT-Security oder Betriebsrat. Kluge Transformationsführung holt diese Stakeholder von Tag 1 als Ermöglicher an den Tisch — nicht erst drei Tage vor Go-Live.',
-      'Der EU AI Act ordnet KI-Anwendungen nach Schadenrisiko ein: Verbotene Praktiken (z. B. verdecktes Social Scoring) sind tabu; Hochrisiko-Systeme (z. B. automatisierte Recruiting-Filter, Leistungsbewertung, Kreditwürdigkeit) unterliegen strengen Dokumentations-, Prüf- und Menschenaufsichtspflichten; alltägliche Support- oder Textassistenten erfordern vor allem Transparenz und saubere DSGVO-Verträge.',
+      'Der EU AI Act ordnet KI-Anwendungen nach Schadenrisiko ein — mit gestaffelten Pflichtfristen: Verbotene Praktiken (z. B. Social Scoring) und die Pflicht zur KI-Kompetenz im Team (Art. 4 AI Literacy) gelten bereits seit Februar 2025, Transparenz- und GPAI-Regeln seit August 2025 und strenge Pflichten für Hochrisiko-Systeme nach Anhang III (z. B. Recruiting-Filter, Leistungsbewertung, Kreditscoring) ab August 2026.',
       'In Deutschland kommt zentral das Thema Betriebsrat (§ 87 Abs. 1 Nr. 6 BetrVG) hinzu, sobald KI-Systeme potenziell Leistungs- oder Verhaltenskontrolle ermöglichen. Und schließlich gilt für Shadow AI: Verbote allein helfen nicht — Mitarbeitende nutzen private Bots heimlich weiter, solange kein sicheres, leicht bedienbares Firmen-Tool bereitsteht.',
     ],
     analogy: {
@@ -503,20 +503,20 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Der EU AI Act verbietet nicht das Autofahren, sondern stuft nach Risiko ab: Für ein Fahrrad reicht das Licht; ein Gefahrgut-LKW braucht Fahrtenschreiber, Spezialschein und jährliche Hauptuntersuchung.',
     },
-    keyTerms: ['eu-ai-act', 'shadow-ai', 'acl-rbac', 'hitl-hotl', 'defense-in-depth'],
+    keyTerms: ['eu-ai-act', 'ai-literacy', 'zero-data-retention', 'open-weight', 'shadow-ai', 'acl-rbac', 'defense-in-depth'],
     framework: {
       title: 'DACH Governance-Fast-Track für Transformation Leads',
       summary: 'Recht, Mitbestimmung und Geschwindigkeit verbinden statt gegeneinander auszuspielen.',
       pillars: [
         {
-          title: '1. EU AI Act Schnell-Triage am Tag 1',
-          description: 'Use Case einordnen: Verboten? Hochrisiko (HR/Kredit/Sicherheit)? Transparenzpflicht (Chatbot/Deepfake)? Minimal?',
+          title: '1. EU AI Act Schnell-Triage & Art. 4 AI Literacy',
+          description: 'Use Case ab Tag 1 einstufen (Verboten? Hochrisiko? Transparenz?) und die seit 2025 verpflichtende KI-Kompetenzschulung (AI Literacy) dokumentiert nachweisen.',
           pmTakeaway: 'Wave-1-Fokus auf begrenztes/minimales Risiko spart Monate Audit-Vorlauf.',
         },
         {
-          title: '2. DSGVO & Auftragsverarbeitung (AVV)',
-          description: 'EU-Datenresidenz, vertraglicher Ausschluss von Modelltraining mit Firmendaten, Datenminimierung und Löschfristen.',
-          pmTakeaway: 'Keine personenbezogenen Daten in kostenlose Consumer-Konten!',
+          title: '2. DSGVO, Zero Data Retention (ZDR) & IP/Urheberrecht',
+          description: 'EU-Datenresidenz, AVV mit vertraglichem ZDR (kein Training mit Firmendaten) oder Open-Weight/On-Prem für strengste Daten — plus Prüfung auf Marken-/Urheberrechte vor Einsatz in Kunden-Deliverables.',
+          pmTakeaway: 'Keine personenbezogenen Daten oder geheimen Quellcodes in Consumer-Konten!',
         },
         {
           title: '3. Betriebsrat proaktiv einbinden',
@@ -665,7 +665,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Am Empfang sortiert die Triage-Stelle (Routing) den Fall. Blutbild und EKG laufen zeitgleich (Parallelization). Bei einem komplexen Befund koordiniert der Oberarzt Fachärzte (Orchestrator-Worker) und überträgt den Befund sauber im standardisierten Übergabebericht (Handoff).',
     },
-    keyTerms: ['multi-agent-patterns', 'handoff', 'fehlerkette', 'evals', 'stop-rule'],
+    keyTerms: ['multi-agent-patterns', 'handoff', 'a2a', 'reasoning-modelle', 'llm-as-a-judge', 'fehlerkette', 'evals', 'stop-rule'],
     framework: {
       title: 'Die 5 Patterns im direkten Entscheidungsvergleich',
       summary: 'Immer das einfachste Pattern wählen, das das Fachproblem sauber löst.',

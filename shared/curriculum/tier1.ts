@@ -175,7 +175,7 @@ export const TIER_1_MODULES: CurriculumModule[] = [
     layout: { x: 510, y: 500 },
     plainExplanation: [
       'Viele RAG-Piloten scheitern nicht am Sprachmodell, sondern an chaotischen Quell-Dokumenten: Fünf Versionen derselben Richtlinie auf SharePoint, eingescannte PDFs ohne echten Text oder Tabellen, die beim Zerschneiden auseinandergerissen werden.',
-      'Context Engineering sorgt dafür, dass das Sprachmodell genau die sauber aufbereiteten, aktuellen und klar abgegrenzten Textbausteine bekommt, die zur Frage gehören — samt Metadaten wie Abteilung, Gültigkeitsdatum und Dokumenttitel.',
+      'Context Engineering sorgt dafür, dass das Sprachmodell genau die sauber aufbereiteten, aktuellen und klar abgegrenzten Textbausteine bekommt, die zur Frage gehören — samt Metadaten wie Abteilung, Gültigkeitsdatum und Dokumenttitel. Für hohe Treffsicherheit kombiniert man semantische Embeddings (Vektorsuche für Bedeutung & Synonyme) mit klassischer Stichwortsuche (Hybrid Search) plus Reranking — denn reine Vektorsuche übersieht oft exakte Vertrags-, Fehler- oder Artikelnummern.',
       'Im Unternehmen kommt eine Pflichtschicht hinzu: RBAC und ACLs (Rollen- und Dokument-Zugriffsrechte). Ein Assistent darf einer Praktikantin im Vertrieb niemals Auszüge aus einer vertraulichen Restrukturierungs-Präsentation zitieren, nur weil beide im selben Suchindex liegen.',
     ],
     analogy: {
@@ -183,7 +183,7 @@ export const TIER_1_MODULES: CurriculumModule[] = [
       description:
         'Enterprise-RAG ist keine offene Wühlkiste, sondern ein gut sortiertes Firmenarchiv: Jede Akte hat einen Stempel mit Datum und Zuständigkeit — und der Pförtner gibt dem Assistenten nur Akten heraus, für die der anfragende Mitarbeitende eine Freigabe besitzt.',
     },
-    keyTerms: ['context-engineering', 'rag', 'acl-rbac', 'context-window'],
+    keyTerms: ['context-engineering', 'rag', 'embeddings-hybrid-search', 'acl-rbac', 'context-window'],
     framework: {
       title: 'Die 4 Säulen von Enterprise Data Readiness',
       summary: 'Ohne diese vier Grundlagen wird aus einem glänzenden RAG-Prototyp ein Sicherheits- oder Qualitätsproblem.',
@@ -194,9 +194,9 @@ export const TIER_1_MODULES: CurriculumModule[] = [
           pmTakeaway: 'Vor Projektstart 20 % Zeit für Dokumenten-Bereinigung einplanen.',
         },
         {
-          title: '2. Sinnvolles Chunking & Metadaten',
-          description: 'Dokumente an Überschriften und kompletten Tabellen trennen; Titel, Stand und Gültigkeitsbereich an jedem Textblock speichern.',
-          pmTakeaway: 'Tabellen und Anhänge früh mit echten Testfragen prüfen.',
+          title: '2. Sinnvolles Chunking, Hybrid Search & Reranking',
+          description: 'Dokumente an Überschriften und Tabellen sauber trennen, Metadaten anfügen und Vektor-Embeddings mit Keyword-Suche (Hybrid Search + Reranking) kombinieren.',
+          pmTakeaway: 'Reine Vektorsuche scheitert bei Teilenummern — Hybrid Search gehört in jeden Enterprise-Standard.',
         },
         {
           title: '3. Durchgängige Rechteprüfung (ACL/RBAC)',
@@ -337,13 +337,14 @@ export const TIER_1_MODULES: CurriculumModule[] = [
       '„Lies diese 40-seitige Ausschreibung, bewerte alle Risiken, prüfe die Kalkulation und schreib das fertige Angebot“ — ein einziger riesiger Prompt für alles scheitert regelmäßig an Unschärfe, vergessenen Kriterien und nicht prüfbaren Textwänden.',
       'Task-Dekomposition bedeutet das gleiche Prinzip wie gute Projektarbeit: Du zerlegst die Gesamtaufgabe in wenige, fachlich sauber getrennte Einzelschritte — z. B. erst Anforderungen extrahieren, dann gegen Pflichtkriterien abgleichen, danach einen strukturierten Entwurf für die Fachabteilung bauen.',
       'Jeder Schritt bekommt einen klaren I/O-Kontrakt (Input/Output-Vertrag): Was exakt geht hinein? Welches exakte JSON-Schema mit Typen, Pflichtfeldern und Fehlercodes kommt heraus? So lassen sich einzelne Schritte unabhängig testen, austauschen und im Fehlerfall sofort reparieren.',
+      'Für maximale Stabilität kombiniert man drei Techniken: saubere Rollentrennung (System-Anweisung vs. Nutzer-/Dokumenten-Input vs. Tool-Ergebnis), 2–4 präzise Few-Shot-Beispiele für knifflige Grenzfälle statt endloser Prosa-Regeln (Zero-Shot) sowie native Structured Outputs auf API-Ebene, die das JSON-Schema technisch erzwingen.',
     ],
     analogy: {
       title: 'Standardisierte Baupläne statt Zuruf auf der Baustelle',
       description:
         'Du rufst nicht „Baut mir ein Haus!“, sondern vergibst getrennte Gewerke mit klaren Übergabeprotokollen: Fundament nach DIN-Maß, dann Rohbau, dann Abnahme — erst bei grünem Häkchen startet das nächste Gewerk.',
     },
-    keyTerms: ['io-kontrakt', 'json', 'context-engineering', 'fehlerkette'],
+    keyTerms: ['io-kontrakt', 'structured-outputs', 'few-shot', 'json', 'context-engineering', 'fehlerkette'],
     framework: {
       title: 'Die 3 Regeln sauberer Dekomposition',
       summary: 'So schneidest du Aufgaben weder zu groß (Mega-Prompt) noch zu kleinteilig (Fehlerketten-Falle).',
@@ -430,7 +431,7 @@ export const TIER_1_MODULES: CurriculumModule[] = [
           {
             id: 'c',
             label: 'Um mehr API-Aufrufe zu erzeugen.',
-            rationale: 'Das Gegenteil ist der Fall — man teilt nur dort, wo Qualitätsgewinn und Prüf barkeit den Zusatzschritt rechtfertigen.',
+            rationale: 'Das Gegenteil ist der Fall — man teilt nur dort, wo Qualitätsgewinn und Prüfbarkeit den Zusatzschritt rechtfertigen.',
           },
         ],
         correctOptionId: 'b',

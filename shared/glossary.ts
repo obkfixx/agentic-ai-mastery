@@ -2,6 +2,17 @@ import type { GlossaryTerm } from './types.js';
 
 export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
+    id: 'a2a',
+    term: 'A2A (Agent-to-Agent-Protokoll)',
+    letter: 'A',
+    category: 'Orchestrierung & Agenten',
+    shortDefinition: 'Offener Standard für die sichere Zusammenarbeit und Delegation zwischen autonomen Agenten.',
+    plainExplanation:
+      'Während MCP einen Agenten standardisiert mit Werkzeugen und Daten verbindet, ermöglicht das Agent-to-Agent-Protokoll (A2A), dass spezialisierte Agenten verschiedener Systeme sicher Aufgaben austauschen, Fähigkeiten aushandeln und Status-Updates teilen.',
+    analogy: 'MCP ist der USB-C-Anschluss zum Werkzeug; A2A ist das standardisierte Dienstgespräch zwischen zwei Abteilungsleitern verschiedener Firmen.',
+    moduleIds: ['A1', 'A3'],
+  },
+  {
     id: 'acl-rbac',
     term: 'ACL / RBAC (Zugriffsrechte)',
     letter: 'A',
@@ -22,6 +33,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Anders als eine einmalige Chat-Antwort arbeitet ein Agent in Zyklen: Denken (Reason), Handeln per Tool-Aufruf (Act), Beobachten des Ergebnisses (Observe) und Entscheiden, ob das Ziel erreicht ist oder ein nächster Schritt nötig ist.',
     analogy: 'Wie ein Projektmitarbeiter, der erst im CRM nachschlägt, dann eine fehlende Rechnung per E-Mail anfragt und erst meldet „Erledigt“, wenn alle Zahlen vorliegen.',
     moduleIds: ['A2', 'A3'],
+  },
+  {
+    id: 'ai-literacy',
+    term: 'AI Literacy (KI-Kompetenzpflicht, Art. 4 EU AI Act)',
+    letter: 'A',
+    category: 'Governance & Sicherheit',
+    shortDefinition: 'Seit Februar 2025 verbindliche EU-Pflicht, Mitarbeitende rollengerecht im sicheren KI-Einsatz zu schulen.',
+    plainExplanation:
+      'Artikel 4 des EU AI Act verpflichtet Unternehmen, die KI einsetzen oder bereitstellen, für ein ausreichendes Maß an KI-Kompetenz bei ihren Teams und Betreibern zu sorgen — angepasst an Vorwissen, Rolle und Risiko des jeweiligen Einsatzbereichs.',
+    analogy: 'Der betriebliche Sicherheitsführerschein, bevor neue Werkzeuge oder Flurförderzeuge im Alltag bedient werden dürfen.',
+    moduleIds: ['G1', 'T2'],
   },
   {
     id: 'api',
@@ -112,6 +134,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     moduleIds: ['B1', 'F1'],
   },
   {
+    id: 'embeddings-hybrid-search',
+    term: 'Embeddings, Vektorsuche & Hybrid Search',
+    letter: 'E',
+    category: 'Daten & Architektur',
+    shortDefinition: 'Bedeutungs-Vektoren für sinngemäße Suche kombiniert mit klassischer Stichwortsuche (Hybrid Search) & Reranking.',
+    plainExplanation:
+      'Embeddings übersetzen Textabschnitte in Zahlen-Koordinaten, sodass eine Vektorsuche auch Synonyme findet („Urlaubsgeld“ findet „Erholungsbeihilfe“). Weil reine Vektorsuche aber exakte Artikel- oder Vertragsnummern oft überliest, kombiniert Enterprise-RAG sie mit klassischer Stichwortsuche (BM25/Keyword) und einem Reranking-Schritt.',
+    analogy: 'Erst schlägt die Bibliothekarin thematisch passende Bücher (Vektor) UND das exakte Stichwortregister (Keyword) auf und legt die besten 5 Seiten obenauf (Reranking).',
+    moduleIds: ['B4', 'F3'],
+  },
+  {
     id: 'eu-ai-act',
     term: 'EU AI Act Risikoklassen',
     letter: 'E',
@@ -143,6 +176,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Wenn ein einzelner KI-Schritt zu 95 % zuverlässig ist, erreichen 10 unkontrollierte Schritte hintereinander nur noch 0,95¹⁰ ≈ 59,9 % Gesamtzuverlässigkeit. Darum braucht man Dekomposition, Validierung und klassische Code-Prüfungen zwischen den Schritten.',
     analogy: 'Stille Post über zehn Tische: Selbst wenn jeder einzelne zu 95 % genau zuhört, kommt am Ende oft etwas ganz anderes an.',
     moduleIds: ['F1', 'F2', 'A3'],
+  },
+  {
+    id: 'few-shot',
+    term: 'Zero-Shot vs. Few-Shot Prompting',
+    letter: 'F',
+    category: 'Daten & Architektur',
+    shortDefinition: 'Reine Aufgabenbeschreibung (Zero-Shot) vs. 2–5 gezielte Beispiele inkl. Grenzfällen (Few-Shot).',
+    plainExplanation:
+      'Bei Zero-Shot beschreibt man die Aufgabe nur in Worten. Beim Few-Shot Prompting gibt man 2–5 echte Eingabe/Ausgabe-Beispiele samt schwieriger Ausnahmefälle mit — das stabilisiert Tonalität, Klassifikation und Struktur erheblich stärker als lange Prosa-Verbote.',
+    analogy: 'Einem neuen Mitarbeiter nicht nur zehn Verhaltensregeln vortragen, sondern drei sauber ausgefüllte Musterfälle auf den Schreibtisch legen.',
+    moduleIds: ['B4', 'F2'],
   },
   {
     id: 'fine-tuning',
@@ -244,6 +288,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     moduleIds: ['B3', 'F2', 'A1'],
   },
   {
+    id: 'klassisches-ml',
+    term: 'Klassisches ML (Predictive AI) vs. Generative AI',
+    letter: 'K',
+    category: 'Grundlagen',
+    shortDefinition: 'Statistische/baum-basierte Modelle für Zahlenprognosen auf Tabellen vs. Generative AI (LLMs) für Sprache & Medien.',
+    plainExplanation:
+      'Für strukturierte Tabellendaten wie Absatzprognosen, Abwanderungsrisiko (Churn) oder Betrugserkennung ist klassisches Machine Learning (Predictive AI) deutlich günstiger, genauer und erklärbarer als ein LLM. Generative AI übernimmt überall dort, wo unstrukturierte Texte, Dokumente oder Audio verarbeitet werden.',
+    analogy: 'Der Prognose-Rechner für Wetter- und Verkaufszahlen vs. der sprachgewandte Redakteur für Verträge und E-Mails.',
+    moduleIds: ['B1', 'W1'],
+  },
+  {
     id: 'least-privilege',
     term: 'Least Privilege (Minimale Rechte)',
     letter: 'L',
@@ -264,6 +319,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Ein LLM ist keine Wissensdatenbank und kein klassischer Logik-Chip, sondern eine hochkomplexe Muster- und Sprachvorhersagemaschine. Es glänzt bei Zusammenfassungen, Strukturierung, Übersetzung und Bewertung unscharfer Texte.',
     analogy: 'Ein extrem belesener Sprachprofi, der Sätze sekundenschnell fortführt — aber für harte Zahlen lieber einen Taschenrechner nutzt.',
     moduleIds: ['B1', 'B2', 'B4'],
+  },
+  {
+    id: 'llm-as-a-judge',
+    term: 'LLM-as-a-Judge',
+    letter: 'L',
+    category: 'Value & Transformation',
+    shortDefinition: 'Einsatz eines starken Prüf-LLM mit klarer Bewertungsrubrik für skalierbare Evals.',
+    plainExplanation:
+      'Wo klassische Code-Checks (Schema, Zahlen, Keywords) nicht ausreichen, bewertet ein spezialisiertes Prüf-Modell Antworten anhand strenger Kriterien. Wichtig: Vorab gegen Längen- und Positions-Bias an echten Fachexperten-Urteilen kalibrieren.',
+    analogy: 'Ein trainierter Korrektur-Assistent, der nach festem Bewertungsbogen arbeitet — aber regelmäßig vom Prüfungsleiter stichprobenartig geeicht wird.',
+    moduleIds: ['W3', 'A3'],
   },
   {
     id: 'mcp',
@@ -299,6 +365,28 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     moduleIds: ['A4', 'W3'],
   },
   {
+    id: 'open-weight',
+    term: 'Open-Weight vs. Proprietäre Modelle (Sovereign AI)',
+    letter: 'O',
+    category: 'Daten & Architektur',
+    shortDefinition: 'Kommerzielle Cloud-APIs mit Spitzenleistung vs. offen verfügbare Gewichte (z. B. Mistral, Llama, Qwen) für EU-/On-Prem-Betrieb.',
+    plainExplanation:
+      'Proprietäre Modelle (z. B. Gemini, Claude, GPT) bieten schnellste Time-to-Value über fertige Cloud-APIs ohne eigene GPU-Wartung. Open-Weight-Modelle lassen sich hingegen selbst oder in souveränen EU-Rechenzentren betreiben — ideal bei strengsten Geheimhaltungs- oder Unabhängigkeitsanforderungen.',
+    analogy: 'Strom komfortabel aus der Steckdose beziehen vs. ein eigenes Blockheizwerk auf dem Firmengelände betreiben.',
+    moduleIds: ['W1', 'G1'],
+  },
+  {
+    id: 'prompt-caching',
+    term: 'Prompt Caching',
+    letter: 'P',
+    category: 'Daten & Architektur',
+    shortDefinition: 'Zwischenspeichern wiederkehrender langer Kontextblöcke beim Modellanbieter für 50–90 % geringere Input-Kosten.',
+    plainExplanation:
+      'Wenn tausende Anfragen denselben langen System-Prompt, dasselbe Handbuch oder dieselben Tool-Definitionen mitgeben, speichert Prompt Caching dieses Präfix temporär im Arbeitsspeicher des Anbieters — das spart massiv Input-Token-Kosten und reduziert die Antwortzeit spürbar.',
+    analogy: 'Der Buchhalter schlägt nicht vor jeder einzelnen Rechnung das gesamte Gesetzbuch neu auf Seite 1 auf, sondern lässt den aufgeschlagenen Ordner griffbereit liegen.',
+    moduleIds: ['B2', 'G2'],
+  },
+  {
     id: 'prompt-injection',
     term: 'Prompt Injection',
     letter: 'P',
@@ -321,6 +409,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     moduleIds: ['B4', 'F3'],
   },
   {
+    id: 'reasoning-modelle',
+    term: 'Reasoning- / Thinking-Modelle & Model-Routing',
+    letter: 'R',
+    category: 'Grundlagen',
+    shortDefinition: 'Modelle mit interner Denkphase für komplexe Logik, gezielt kombiniert mit schnellen Standard-Modellen.',
+    plainExplanation:
+      'Reasoning-Modelle (Thinking-Modelle) investieren vor der eigentlichen Antwort zusätzliche Rechenzeit („Test-Time Compute“), um komplexe Aufgaben Schritt für Schritt zu durchdenken. Weil sie mehr Output-Tokens und Zeit kosten, routet man einfache Aufgaben zu günstigen Fast-/Flash-Modellen und schaltet Reasoning gezielt für harte Analyse-Fälle hinzu.',
+    analogy: 'Man holt nicht für jedes Briefmarken-Kleben die Senior-Justiziarin — einfache Fälle löst der Schnellschalter, knifflige Sonderfälle das Strategieteam.',
+    moduleIds: ['B2', 'G2', 'A3'],
+  },
+  {
     id: 'shadow-ai',
     term: 'Shadow AI',
     letter: 'S',
@@ -341,6 +440,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Ohne Stop-Rules drehen Agenten bei widersprüchlichen API-Antworten endlos Schleifen und verbrennen Geld. Beispiele: max. 5 Schritte, max. 0,15 € Budget pro Fall, oder sofortige Eskalation bei zwei identischen Tool-Fehlern.',
     analogy: 'Die klare Regel im Kundenservice: Nach zwei fehlgeschlagenen Zustellversuchen geht das Paket zurück an die Disposition.',
     moduleIds: ['A2', 'A4'],
+  },
+  {
+    id: 'structured-outputs',
+    term: 'Structured Outputs (Schema-Enforcement)',
+    letter: 'S',
+    category: 'Daten & Architektur',
+    shortDefinition: 'Technische Erzwingung eines festen JSON-Schemas direkt beim Generieren durch die Modell-API.',
+    plainExplanation:
+      'Statt im Prompt nur höflich um gültiges JSON zu bitten, schränkt native Schema-Validierung (Structured Outputs) die Token-Auswahl des Modells technisch auf das vereinbarte Daten-Gerüst ein. Pflichtfelder, Datentypen und feste Auswahlwerte werden dadurch verlässlich eingehalten.',
+    analogy: 'Wie eine gedruckte Schablone auf dem Formular: Der Stift kann gar nicht neben die Kästchen schreiben.',
+    moduleIds: ['B3', 'F2'],
   },
   {
     id: 'system-prompt',
@@ -385,6 +495,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Unit Economics setzen KI-Betriebskosten (Tokens, Embeddings, Vektor-DB, Human-Review-Minuten) direkt ins Verhältnis zum Netto-Nutzen pro bearbeitetem Fall — inklusive Skaleneffekt und Wartungskosten.',
     analogy: 'Die Deckungsbeitragsrechnung für ein einzelnes Produktstück, bevor man 100.000 Stück produziert.',
     moduleIds: ['G2', 'T2'],
+  },
+  {
+    id: 'zero-data-retention',
+    term: 'Zero Data Retention (ZDR)',
+    letter: 'Z',
+    category: 'Governance & Sicherheit',
+    shortDefinition: 'Vertraglich-technische Zusage, dass ein KI-Anbieter Eingaben weder speichert noch zum Training nutzt.',
+    plainExplanation:
+      'Bei Zero Data Retention werden Prompts und Antworten nach der Verarbeitung nicht dauerhaft beim Anbieter abgelegt und fließen niemals in das Nachtraining künftiger Modelle. Für DSGVO-konforme Firmenportale ist ZDR in Kombination mit EU-Datenresidenz ein zentraler Standard.',
+    analogy: 'Ein vertrauliches Gespräch im schalldichten Raum ohne Protokoll-Mitschnitt — nach dem Termin bleibt nichts zurück.',
+    moduleIds: ['G1', 'A4'],
   },
   {
     id: 'zpd',

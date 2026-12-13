@@ -17,16 +17,17 @@ export const TIER_0_MODULES: CurriculumModule[] = [
       'Klassische Unternehmenssoftware (wie Buchhaltung, Urlaubsantrag oder Tabellenkalkulation) folgt festen Wenn-Dann-Regeln. Gibt man exakt dieselben Zahlen ein, kommt an jedem Wochentag zu jeder Uhrzeit auf die Nachkommastelle dasselbe Ergebnis heraus. Fachleute nennen das deterministisch.',
       'Moderne Sprachmodelle (Large Language Models, kurz LLMs) funktionieren grundlegend anders: Sie rechnen keine festen Formeln nach, sondern schätzen anhand von Milliarden gelesener Texte, welche Fortsetzung am wahrscheinlichsten sinnvoll klingt. Sie arbeiten probabilistisch — also wahrscheinlichkeitsbasiert.',
       'Für Projektmanagerinnen und Transformation Leads ist genau diese Trennlinie der wichtigste Hebel: Alles, was sich eindeutig berechnen, prüfen oder buchen lässt, gehört in klassischen Code. Alles, was unstrukturierte Sprache verstehen, zusammenfassen oder einordnen muss, gehört zur KI — eingerahmt von klaren Kontrollen.',
+      'Ebenso wichtig ist die grobe KI-Landkarte selbst: Nicht jede KI ist ein Sprachmodell. Für reine Zahlenprognosen, Kündigungs-Scores oder Betrugserkennung auf strukturierten Tabellendaten ist klassisches Machine Learning (Predictive AI) meist viel günstiger, genauer und erklärbarer als ein LLM. Deep Learning und multimodale Modelle erschließen zusätzlich Bilder, Scans, Audio und Video, während Agentic AI Werkzeuge über mehrere Schritte steuert.',
     ],
     analogy: {
       title: 'Taschenrechner vs. erfahrene Redakteurin',
       description:
         'Ein Taschenrechner (deterministisch) liefert bei 1.250 × 1,19 immer exakt 1.487,50. Eine Redakteurin (probabilistisch) fasst einen unordentlichen Kundenbrief glänzend zusammen — formuliert den Brief aber beim zweiten Versuch leicht anders und muss bei Beträgen selbst nachrechnen.',
     },
-    keyTerms: ['deterministisch', 'llm', 'fire-spaced-repetition', 'zpd'],
+    keyTerms: ['deterministisch', 'klassisches-ml', 'llm', 'halluzination'],
     framework: {
-      title: 'Die 3-Fragen-Weiche: Code, KI oder Hybrid?',
-      summary: 'Bevor ein KI-Projekt genehmigt wird, trennt ein kurzes Screening harte Geschäftslogik von Spracharbeit.',
+      title: 'Die 4-Fragen-Weiche: Code, Klassisches ML, LLM oder Hybrid?',
+      summary: 'Bevor ein KI-Projekt genehmigt wird, trennt ein kurzes Screening feste Regeln, Zahlenprognosen und Spracharbeit.',
       pillars: [
         {
           title: '1. Ist die Regel vollständig aufschreibbar?',
@@ -34,12 +35,17 @@ export const TIER_0_MODULES: CurriculumModule[] = [
           pmTakeaway: 'Niemals ein LLM einsetzen, um feste Geschäftsregeln zu „erraten“.',
         },
         {
-          title: '2. Ist der Input unscharf und sprachlich?',
-          description: 'Bei freien E-Mails, PDF-Angeboten, Gesprächsnotizen oder Support-Tickets versagen starre Regeln. Hier erzeugt ein LLM echten Zeitgewinn durch Strukturierung.',
-          pmTakeaway: 'KI genau dort platzieren, wo menschliche Sprache in Struktur übersetzt wird.',
+          title: '2. Geht es um Zahlenprognosen auf Tabellendaten?',
+          description: 'Bei Absatzplanung, Kundenabwanderung (Churn) oder Betrugs-Scores auf strukturierten Tabellen schlägt klassisches Machine Learning (Predictive AI) jedes Sprachmodell bei Kosten und Genauigkeit.',
+          pmTakeaway: 'Für strukturierte Zahlen-Vorhersagen klassisches ML wählen — kein LLM.',
         },
         {
-          title: '3. Hybrid-Sandwich bauen',
+          title: '3. Ist der Input unscharf, sprachlich oder multimodal?',
+          description: 'Bei freien E-Mails, PDF-Angeboten, Gesprächsnotizen, Scans oder Audio-Transkripten erzeugt Generative AI bzw. ein LLM echten Zeitgewinn durch Strukturierung.',
+          pmTakeaway: 'GenAI genau dort platzieren, wo unstrukturierte Sprache oder Dokumente in Struktur übersetzt werden.',
+        },
+        {
+          title: '4. Hybrid-Sandwich bauen',
           description: 'Vor und nach der KI prüft klassischer Code Pflichtfelder, Summen und Berechtigungen. Die KI arbeitet als Sprachübersetzer in der Mitte, nicht als alleiniger Entscheider.',
           pmTakeaway: 'Deterministische Leitplanken sichern probabilistische KI-Schritte ab.',
         },
@@ -189,16 +195,17 @@ export const TIER_0_MODULES: CurriculumModule[] = [
       'Ein Sprachmodell liest keine ganzen Sätze auf einen Schlag wie ein Mensch und speichert keine Fakten wie ein Lexikon. Es zerlegt jeden Text in kleine Bausteine namens Tokens (oft Wortteile oder Silben). Danach berechnet es Baustein für Baustein, welches Token als Nächstes statistisch am besten passt.',
       'Alles, was das Modell gleichzeitig im Blick behalten kann — deine Anweisung, beigelegte Dokumente und seine eigene Antwort — muss in das sogenannte Kontextfenster passen. Ist dieses Arbeitsgedächtnis zu voll, verliert das Modell leichter Details aus der Mitte.',
       'Mit der Temperatur stellt man ein, wie mutig oder konservativ die Wortwahl ist: Niedrige Werte (0,0–0,2) halten das Modell eng an der wahrscheinlichsten Antwort, hohe Werte (0,8+) fördern kreative Formulierungen. Und weil ein LLM auf Plausibilität trainiert ist, entstehen Halluzinationen immer dann, wenn ihm verlässliche Fakten im Kontext fehlen.',
+      'Hinzu kommen zwei wichtige Steuerhebel für Leistung und Budget: Moderne Reasoning-/Thinking-Modelle nehmen sich vor der Antwort explizit interne Denkzeit (Test-Time Compute) für komplexe Logik — kosten dadurch aber mehr Output-Tokens und Latenz, weshalb kluge Systeme per Model-Routing leichte Aufgaben an schnelle Standard-Modelle leiten. Gleichzeitig senkt Prompt Caching Kosten und Wartezeit um 50–90 %, indem wiederkehrende System-Prompts oder Regelwerke beim Anbieter zwischengespeichert werden.',
     ],
     analogy: {
       title: 'Schreibtischgröße & Kreativitäts-Regler',
       description:
         'Das Kontextfenster ist die Fläche deines Schreibtischs: Liegen 300 Seiten Akten darauf, übersiehst du schnell den wichtigen Absatz auf Seite 142. Die Temperatur entscheidet, ob am Tisch ein strenger Revisor (0,1) oder ein Brainstorming-Coach (0,9) sitzt.',
     },
-    keyTerms: ['token', 'context-window', 'temperatur', 'halluzination'],
+    keyTerms: ['token', 'context-window', 'temperatur', 'halluzination', 'reasoning-modelle', 'prompt-caching'],
     framework: {
-      title: 'Die 4 Stellhebel für verlässliche LLM-Ergebnisse',
-      summary: 'Wer Tokens, Kontext, Temperatur und Faktenbasis aktiv steuert, vermeidet 80 % typischer Qualitätsprobleme.',
+      title: 'Die 5 Stellhebel für verlässliche & wirtschaftliche LLM-Ergebnisse',
+      summary: 'Wer Tokens, Kontext, Temperatur, Faktenbasis und Modellwahl aktiv steuert, vermeidet 80 % typischer Qualitäts- und Kostenprobleme.',
       pillars: [
         {
           title: 'Tokens steuern direkt Kosten & Tempo',
@@ -219,6 +226,11 @@ export const TIER_0_MODULES: CurriculumModule[] = [
           title: 'Halluzinationen nicht wegwünschen, sondern absichern',
           description: 'Das Modell braucht eine Erlaubnis zum „Ich weiß es nicht“ plus echte Quellen — nie blindes Vertrauen.',
           pmTakeaway: 'Quellenpflicht und Negativ-Option („Falls unklar: null melden“) verankern.',
+        },
+        {
+          title: 'Modellklasse (Fast vs. Reasoning) & Prompt Caching wählen',
+          description: 'Routine-Klassifikation auf günstigen Fast-Modellen fahren, Reasoning-Modelle nur für harte Logik zuschalten und wiederkehrenden System-Kontext cachen.',
+          pmTakeaway: 'Model-Routing + Caching halbieren oft die laufende API-Rechnung ohne Qualitätsverlust.',
         },
       ],
     },
@@ -350,14 +362,14 @@ export const TIER_0_MODULES: CurriculumModule[] = [
     plainExplanation: [
       'Ein Mensch versteht eine E-Mail wie „Hallo, die Muster GmbH braucht dringend bis Freitag 15 Lizenzen — bitte Rechnung an Einkauf!“ sofort. Ein ERP- oder Ticket-System kann damit aber nichts anfangen, solange die Infos nicht in beschrifteten Feldern stehen.',
       'Genau dafür nutzt die Softwarewelt JSON: Stell dir JSON einfach als einen digitalen Steckbrief vor. Jede Information bekommt ein klares Etikett (Schlüssel) und einen eindeutigen Inhalt (Wert), zum Beispiel `"kunde": "Muster GmbH"` oder `"anzahl": 15`.',
-      'Eine API (Programmierschnittstelle) ist der standardisierte Bestellschalter zwischen zwei Systemen. Sobald das Sprachmodell aus einer chaotischen E-Mail einen sauberen digitalen Steckbrief gemacht hat, kann eine API diesen Steckbrief direkt und fehlertolerant im CRM, Jira oder ERP abliefern.',
+      'Eine API (Programmierschnittstelle) ist der standardisierte Bestellschalter zwischen zwei Systemen. Sobald das Sprachmodell über sogenannte Structured Outputs (technisch erzwungene Schema-Vorgaben statt bloßer Bitte im Text) einen garantiert gültigen digitalen Steckbrief erzeugt hat, kann die API ihn fehlertolerant im CRM, Jira oder ERP abliefern.',
     ],
     analogy: {
       title: 'Steckbrief am Bestellschalter',
       description:
         'JSON ist das sauber ausgefüllte Bestellformular mit Kästchen („Name“, „Menge“, „Dringlichkeit“). Die API ist die Durchreiche zur Küche, die nur komplett ausgefüllte Zettel annimmt und sofort eine Bestellnummer zurückgibt.',
     },
-    keyTerms: ['json', 'api', 'io-kontrakt'],
+    keyTerms: ['json', 'api', 'io-kontrakt', 'structured-outputs'],
     framework: {
       title: 'Vom Freitext zur System-Aktion in 3 Schritten',
       summary: 'Warum strukturierte Daten der eigentliche Schlüssel für messbare Automatisierung sind.',
@@ -507,7 +519,7 @@ export const TIER_0_MODULES: CurriculumModule[] = [
     labTitle: 'Mini-Lab: Prüfungs-Kompass (Prompt vs. RAG vs. Fine-Tuning)',
     plainExplanation: [
       'Ein öffentliches Sprachmodell weiß viel über die allgemeine Welt, kennt aber weder eure aktuellen Preislisten noch eure Betriebsvereinbarung oder Produkt-Updates von gestern. Für den Zugriff auf internes Firmenwissen gibt es genau drei Wege.',
-      'Erstens der System-Prompt („Spickzettel“): Kurze, stabile Regeln wie Tonalität, Antwortstruktur oder zehn FAQ-Punkte werden direkt bei jeder Anfrage mitgeschickt. Zweitens RAG — Retrieval-Augmented Generation („Open-Book-Prüfung“): Vor der Antwort sucht das System gezielt in aktuellen Unternehmensdokumenten und legt nur die passenden Textabschnitte auf den Tisch.',
+      'Erstens der System-Prompt („Spickzettel“): Kurze, stabile Regeln wie Tonalität, Output-Format und wenige gute Beispiele (Few-Shot statt nur Zero-Shot-Anweisung) werden bei jeder Anfrage mitgeschickt. Zweitens RAG — Retrieval-Augmented Generation („Open-Book-Prüfung“): Dokumente werden vorab als Bedeutungs-Koordinaten (Embeddings) in einer Vektorsuche abgelegt, sodass die Suche auch bei Synonymen genau die passenden Textabschnitte findet und aktuell auf den Tisch legt.',
       'Drittens Fine-Tuning („Fachstudium“): Man trainiert das Modell auf tausenden Beispielen nach, damit es einen speziellen Tonfall, eine Branchen-Klassifikation oder ein knappes Format verinnerlicht. Für sich ändernde Fakten ist Fine-Tuning allerdings teuer und träge.',
     ],
     analogy: {
@@ -515,7 +527,7 @@ export const TIER_0_MODULES: CurriculumModule[] = [
       description:
         'System-Prompt ist ein einseitiger Spickzettel. RAG ist die Open-Book-Prüfung, bei der du im aktuellen Ordner nachschlägst und mit Seitenzahl zitierst. Fine-Tuning ist ein mehrmonatiges Studium: Es prägt Stil und Denkmuster, ersetzt aber keine aktuelle Akte.',
     },
-    keyTerms: ['system-prompt', 'rag', 'fine-tuning', 'context-window', 'halluzination'],
+    keyTerms: ['system-prompt', 'rag', 'embeddings-hybrid-search', 'few-shot', 'fine-tuning', 'context-window'],
     framework: {
       title: 'Entscheidungskompass für Firmenwissen',
       summary: 'Immer in der einfachsten Stufe starten, bevor man Infrastruktur oder Trainingskosten aufbaut.',

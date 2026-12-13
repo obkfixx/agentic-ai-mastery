@@ -174,14 +174,14 @@ export const TIER_5_MODULES: CurriculumModule[] = [
     plainExplanation: [
       'Nach zwei erfolgreichen Pilotprojekten taucht in fast jedem Unternehmen die nächste Hürde auf: Jede Abteilung will plötzlich eigene KI-Tools bauen oder einkaufen. Zentralisiert man alles in einem einzigen Elfenbeinturm-Team, entsteht ein monatelanger Flaschenhals. Lässt man alle völlig frei laufen, entstehen Wildwuchs, Sicherheitslücken und zehnfache Kosten.',
       'Die bewährte Antwort heißt Hub-and-Spoke Center of Excellence (CoE): Ein schlanker zentraler Hub liefert gemeinsame Bausteine — sichere Modell-Gateways, MCP-Konnektoren, Eval-Infrastruktur, Governance-Templates und FinOps. Die dezentralen Spokes in den Fachbereichen kennen die echten Geschäftsprozesse und treiben Use Cases eigenverantwortlich.',
-      'Flankiert wird dieses Betriebsmodell von einem 3-Stufen-Enablement: Stufe 1 „Breite AI Literacy“ für alle Mitarbeitenden, Stufe 2 „Workflow- & Prompt-/Eval-Practitioner“ für Power-User und PMs, Stufe 3 „Deep Builders & Governance“ für Architekten und Legal/Security.',
+      'Flankiert wird dieses Betriebsmodell von einem 3-Stufen-Enablement: Stufe 1 „Breite AI Literacy“ für alle Mitarbeitenden, Stufe 2 „Workflow- & Prompt-/Eval-Practitioner“ für Power-User und PMs, Stufe 3 „Deep Builders & Governance“ für Architekten und Legal/Security. Damit erfüllt das Programm gleichzeitig die seit Februar 2025 verbindliche KI-Kompetenzpflicht nach Artikel 4 des EU AI Act.',
     ],
     analogy: {
       title: 'Flughafen-Infrastruktur & spezialisierte Airlines',
       description:
         'Der Hub betreibt Landebahn, Sicherheitskontrolle, Tower und Tankstellen (Plattform, Security, Standards). Die Spokes sind die Fach-Teams, die ihre eigenen Routen fliegen — schnell, nah am Kunden, aber immer auf sicherer gemeinsamer Infrastruktur.',
     },
-    keyTerms: ['hub-and-spoke-coe', 'eu-ai-act', 'unit-economics', 'mcp'],
+    keyTerms: ['hub-and-spoke-coe', 'ai-literacy', 'eu-ai-act', 'unit-economics', 'mcp'],
     framework: {
       title: 'Aufgabenteilung im Hub-and-Spoke-CoE + 3-Stufen-Enablement',
       summary: 'Klare Rollen zwischen Zentral-Plattform und Fachbereich verhindern sowohl Bottlenecks als auch Chaos.',
@@ -202,9 +202,9 @@ export const TIER_5_MODULES: CurriculumModule[] = [
           pmTakeaway: 'Standardisierte Fast-Tracks für risikoarme Fälle beschleunigen massiv.',
         },
         {
-          title: '3-Stufen-Enablement-Pyramide',
-          description: 'Stufe 1: Alle (Sicherheit, Grenzen, Alltagsnutzen); Stufe 2: PMs & Champions (Dekomposition, Evals, Workflow); Stufe 3: Tech/Gov.',
-          pmTakeaway: 'Schulungen immer nach konkreten Rollen schneiden statt „Einheits-Seminar für alle“.',
+          title: '3-Stufen-Enablement & Art. 4 EU AI Act (AI Literacy)',
+          description: 'Stufe 1: Alle (Pflichtschulung zu Chancen, Grenzen, Sicherheit); Stufe 2: PMs & Champions (Dekomposition, Evals, Workflow); Stufe 3: Tech/Gov.',
+          pmTakeaway: 'Rollenbezogenes Enablement liefert Business-Adoption und rechtlichen Kompetenznachweis in einem.',
         },
       ],
     },

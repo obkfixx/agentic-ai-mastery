@@ -23,7 +23,7 @@ Produktionsreife Full-Stack-Lernplattform für **Digital Project Manager** und *
 - **Didaktik nach „The Math Academy Way“:**
   - **3-stufiges Lernstudio:** (1) Verstehen & Mini-Lab mit Quick-Define-Chips, (2) 2 Diagnostic Drills + reale Praxis-Aufgabe mit Autosave, KI-Coach & Musterlösung, (3) Ehrliche Checkliste & Mastery-Gate mit ZPD-Navigation.
   - **FIRe-Spaced-Repetition:** Meistern eines Aufbau-Moduls gibt beherrschten Voraussetzungen **+20 % Erinnerungskredit**. Inkl. **+7 Tage Decay-Simulation** und interaktiver **5-Minuten-Review-Session**.
-  - **Durchsuchbares A–Z-Glossar:** 36 Begriffe mit einfacher Erklärung, Alltagsbild und direktem Modul-Sprung sowie globaler **`⌘K` / `Ctrl+K`-Schnellsuche**.
+  - **Durchsuchbares A–Z-Glossar:** 47 Begriffe mit einfacher Erklärung, Alltagsbild und direktem Modul-Sprung sowie globaler **`⌘K` / `Ctrl+K`-Schnellsuche**.
 - **Gastmodus + PostgreSQL-Sync + KI-Coach:**
   - Sofortiges Lernen im Browser (`localStorage`) inkl. automatischer Übernahme beim Registrieren/Anmelden (`crypto.scrypt` + HMAC-HttpOnly-Cookies), optionalem `APP_ACCESS_CODE` sowie JSON-Export/-Import.
   - `POST /api/coach/evaluate` unterstützt `GEMINI_API_KEY`, `OPENAI_API_KEY` oder `ANTHROPIC_API_KEY` nativ via `fetch` — mit intelligentem lokalem Rubrik-Fallback ohne API-Key.
@@ -47,7 +47,7 @@ npm run dev
 
 ```bash
 npm run typecheck      # TypeScript Client + Server prüfen
-npm run verify:data    # 19 Module, 36 Glossarbegriffe, 7 Labs & DAG-Integrität prüfen
+npm run verify:data    # 19 Module, 47 Glossarbegriffe, 7 Labs & DAG-Integrität prüfen
 npm run build          # Client (dist/client) & Server (dist/server) bauen
 npm run test:smoke     # E2E-Smoke-Test gegen den gebauten Produktions-Server
 ```

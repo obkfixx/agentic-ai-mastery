@@ -14,14 +14,14 @@ export const TIER_2_MODULES: CurriculumModule[] = [
     plainExplanation: [
       'Viele KI-Initiativen verpuffen als „Lösung auf der Suche nach einem Problem“: Teams sparen 3 Minuten beim E-Mail-Schreiben, während Kundenaufträge weiter drei Tage in der manuellen Prüfung liegen bleiben.',
       'Professionelle Use-Case-Discovery startet beim echten Geschäfts-Engpass (Bottleneck): Wo kostet ein Vorgang richtig Geld, blockiert Durchlaufzeit oder verursacht teure Fehler? Erst wenn Volumen, Ausgangslage (Baseline), Datenverfügbarkeit und Fehlerkosten klar sind, wird priorisiert.',
-      'Danach folgt die strategische Architektur-Entscheidung Build, Buy oder Orchestrate: Standard-Produktivität (Meeting-Notizen, Office-Copilot) kauft man ein („Buy“). Kernprozesse über mehrere eigene Systeme verbindet man mit bestehenden Modellen („Orchestrate“). Eigenes Modelltraining („Build“) lohnt sich fast nie.',
+      'Danach folgt die strategische Architektur-Entscheidung Build, Buy oder Orchestrate: Standard-Produktivität (Meeting-Notizen, Office-Copilot) kauft man ein („Buy“). Kernprozesse über mehrere eigene Systeme verbindet man über fertige oder Open-Weight-Modelle im EU-/On-Prem-Hosting („Orchestrate“). Eigenes Basismodell-Training („Build“) lohnt sich fast nie — und für reine Zahlenprognosen oder Scoring auf Tabellendaten ist oft klassisches Machine Learning günstiger und präziser als jedes LLM.',
     ],
     analogy: {
       title: 'Autobahn-Engpass vs. schnellerer Scheibenwischer',
       description:
         'Wenn vor einer Mautstelle ein 5-Kilometer-Stau steht, hilft kein schnelleres Autoradio (nette Einzel-KI). Entweder man löst genau diese Mautstelle (echter Bottleneck), oder die Durchlaufzeit des Gesamtprozesses bewegt sich um keine Sekunde.',
     },
-    keyTerms: ['baseline', 'rag', 'unit-economics', 'eu-ai-act'],
+    keyTerms: ['baseline', 'klassisches-ml', 'open-weight', 'unit-economics', 'eu-ai-act'],
     framework: {
       title: 'Die 4-Filter-Discovery-Matrix + Build/Buy/Orchestrate',
       summary: 'Nur Use Cases mit echtem Business-Hebel, prüfbaren Daten und passender Lieferstrategie bekommen Budget.',
@@ -32,9 +32,9 @@ export const TIER_2_MODULES: CurriculumModule[] = [
           pmTakeaway: 'Kleine Nischen-Wünsche ohne Volumen direkt zurückstellen.',
         },
         {
-          title: 'Filter 2: Daten- & Prozess-Reife',
-          description: 'Liegen digitale Inputs und klare Erfolgskriterien vor — oder stehen Informationen nur in Köpfen und Papierordnern?',
-          pmTakeaway: 'Ohne digitale Datenbasis ist der erste Schritt Digitalisierung, nicht KI.',
+          title: 'Filter 2: Daten-, Tabellar- & Prozess-Reife',
+          description: 'Liegen digitale Texte vor (LLM) oder strukturierte Zahlenhistorien für Prognosen/Scoring (klassisches ML / Predictive AI) — oder stehen Infos noch auf Papier?',
+          pmTakeaway: 'Tabellen-Vorhersagen gehören ins klassische ML; Spracharbeit ans LLM.',
         },
         {
           title: 'Filter 3: Fehler-Asymmetrie & Risiko',
@@ -42,9 +42,9 @@ export const TIER_2_MODULES: CurriculumModule[] = [
           pmTakeaway: 'Starte Wave 1 mit hohem Hebel bei beherrschbarem Fehlerrisiko.',
         },
         {
-          title: 'Entscheidung: Buy vs. Orchestrate vs. Build',
-          description: 'Buy = SaaS von der Stange; Orchestrate = API/Workflows über eigene Systeme (Differenzierung); Build = eigenes Basismodell (meist unnötig).',
-          pmTakeaway: '80 % Buy/Configure, 20 % gezielt Orchestrate an Kernprozessen.',
+          title: 'Entscheidung: Buy vs. Orchestrate (Cloud vs. Open-Weight) vs. Build',
+          description: 'Buy = SaaS von der Stange; Orchestrate = API/Workflows über eigene Systeme (wahlweise Cloud-API mit EU/ZDR oder Open-Weight wie Mistral/Llama für volle Datenhoheit / Sovereign AI); Build = eigenes Basismodell.',
+          pmTakeaway: '80 % Buy/Configure, 20 % gezielt Orchestrate — mit sauberer Cloud- vs. Open-Weight-Wahl.',
         },
       ],
     },
@@ -174,14 +174,14 @@ export const TIER_2_MODULES: CurriculumModule[] = [
     plainExplanation: [
       'In fast jedem ersten KI-Projekt passiert derselbe Fehler: Das Team tippt fünf nette Testfragen in den Chat, nickt zufrieden („Sieht gut aus!“) und gibt das System frei. Fachleute nennen das „Vibe-Checking“ — im Live-Betrieb folgt oft ein böses Erwachen.',
       'Professionelle KI-Steuerung nutzt Evals (systematische Evaluationen) auf Basis eines Golden Datasets: Das ist eine Sammlung von 40 bis 150 echten Fällen aus dem Alltag — inklusive schwieriger Randfälle — für die Fachleute genau festgelegt haben, was ein korrektes Ergebnis ist.',
-      'Entscheidend dabei sind asymmetrische Fehlerkosten: Nicht jeder Fehler wiegt gleich schwer. Übersieht ein Vertrags-Tool eine teure Strafklausel (falsch negativ), kostet das vielleicht 50.000 €. Markiert es hingegen eine harmlose Klausel einmal zu viel zur Prüfung (falsch positiv), kostet das nur 2 Minuten Lesezeit.',
+      'Entscheidend dabei sind asymmetrische Fehlerkosten: Nicht jeder Fehler wiegt gleich schwer. Übersieht ein Vertrags-Tool eine teure Strafklausel (falsch negativ), kostet das vielleicht 50.000 €. Markiert es hingegen eine harmlose Klausel einmal zu viel zur Prüfung (falsch positiv), kostet das nur 2 Minuten Lesezeit. Bei größeren Testmengen prüft Code zuerst harte Fakten und Formate, bevor ein kalibrierter LLM-as-a-Judge die inhaltliche Qualität bewertet.',
     ],
     analogy: {
       title: 'Feuerwehr-Melder statt Münzwurf',
       description:
         'Ein Rauchmelder hat asymmetrische Fehlerkosten: Ein Fehlalarm (False Positive) nervt kurz beim Kochen; ein verpasster echter Brand (False Negative) ist katastrophal. Deshalb misst man nicht nur eine pauschale Trefferquote, sondern prüft gezielt beide Fehlerarten getrennt.',
     },
-    keyTerms: ['evals', 'golden-dataset', 'halluzination', 'observability'],
+    keyTerms: ['evals', 'golden-dataset', 'llm-as-a-judge', 'halluzination', 'observability'],
     framework: {
       title: 'Der 4-Schritte-Eval-Zyklus für PMs',
       summary: 'Wie Fachbereich und Engineering Qualität gemeinsam messbar machen — ohne Code schreiben zu müssen.',
@@ -197,9 +197,9 @@ export const TIER_2_MODULES: CurriculumModule[] = [
           pmTakeaway: '„90 % Accuracy“ ist wertlos ohne Blick auf die schlimmsten 10 %.',
         },
         {
-          title: '3. Mehrstufig messen (Code + Fachurteil)',
-          description: 'Format- & Rechenchecks laufen vollautomatisch; inhaltliche Nuancen bewertet ein kalibrierter LLM-Richter plus Stichprobe durch Menschen.',
-          pmTakeaway: 'Jede Prompt- oder Modelländerung muss gegen dasselbe Set laufen.',
+          title: '3. Mehrstufig messen (Code-Checks + kalibrierter LLM-as-a-Judge)',
+          description: 'Format- & Rechenchecks laufen zuerst deterministisch im Code; für Sprache nutzt ein LLM-as-a-Judge feste Rubriken und wird gegen Längen-, Positions- und Selbstbevorzugungs-Bias an Menschen-Urteilen geeicht.',
+          pmTakeaway: 'LLM-Richter ersetzen keine echte Stichprobe, sondern skalieren geprüfte Maßstäbe.',
         },
         {
           title: '4. Release-Gate vor Produktivgang',
