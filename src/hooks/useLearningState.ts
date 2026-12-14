@@ -17,6 +17,7 @@ import type {
   CoachEvaluation,
   CoachProvider,
   ModuleId,
+  SocraticCheckRecord,
   UserProgressPayload,
 } from '../../shared/types.ts';
 import { api } from '../lib/api.ts';
@@ -287,6 +288,26 @@ export function useLearningState() {
     [updateProgress]
   );
 
+  const saveSocraticCheck = useCallback(
+    (moduleId: ModuleId, record: SocraticCheckRecord) => {
+      updateProgress((prev) => {
+        const cur = getModuleState(prev, moduleId);
+        return {
+          ...prev,
+          modules: {
+            ...prev.modules,
+            [moduleId]: {
+              ...cur,
+              lastSocraticCheck: record,
+            },
+          },
+          updatedAt: new Date().toISOString(),
+        };
+      });
+    },
+    [updateProgress]
+  );
+
   const completeModule = useCallback(
     (moduleId: ModuleId) => {
       let credited: ModuleId[] = [];
@@ -460,6 +481,7 @@ export function useLearningState() {
       updatePracticeDraft,
       toggleCriterion,
       saveCoachEvaluation,
+      saveSocraticCheck,
       completeModule,
       markNeedsReview,
       applyReviewResult,
@@ -495,6 +517,7 @@ export function useLearningState() {
       updatePracticeDraft,
       toggleCriterion,
       saveCoachEvaluation,
+      saveSocraticCheck,
       completeModule,
       markNeedsReview,
       applyReviewDrillResult,

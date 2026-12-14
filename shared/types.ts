@@ -147,6 +147,7 @@ export interface ModuleProgressState {
   practiceDraft: string;
   checkedCriteria: Record<number, boolean>;
   lastCoachFeedback?: CoachEvaluation | null;
+  lastSocraticCheck?: SocraticCheckRecord | null;
 }
 
 export interface UserProgressPayload {
@@ -157,6 +158,36 @@ export interface UserProgressPayload {
   onboardingDismissed: boolean;
   isDemoMode?: boolean;
   updatedAt: string;
+}
+
+export interface SocraticMessage {
+  role: 'tutor' | 'user';
+  content: string;
+}
+
+export type SocraticStatus = 'in_progress' | 'passed' | 'needs_review';
+
+export interface SocraticTurnResponse {
+  reply: string;
+  status: SocraticStatus;
+  round: number;
+  maxRounds: number;
+  coveredConcepts: string[];
+  openGaps: string[];
+  masterySummary?: string;
+  provider: CoachProvider;
+  modelName: string;
+  fallbackNote?: string;
+}
+
+export interface SocraticCheckRecord {
+  status: 'passed' | 'needs_review';
+  roundsUsed: number;
+  summary: string;
+  coveredConcepts: string[];
+  provider: CoachProvider;
+  modelName: string;
+  completedAt: string;
 }
 
 export interface CoachEvaluation {

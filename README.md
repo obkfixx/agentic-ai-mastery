@@ -21,12 +21,12 @@ Produktionsreife Full-Stack-Lernplattform für **Digital Project Manager** und *
   6. **A3:** Interaktiver Multi-Agent- & Workflow-Architekt (3 Enterprise-Fälle inkl. Anti-Pattern-Warnung)
   7. **G2:** CFO Business-Case- & Unit-Economics-Rechner (Monatshebel & Payback)
 - **Didaktik nach „The Math Academy Way“:**
-  - **3-stufiges Lernstudio:** (1) Verstehen & Mini-Lab mit Quick-Define-Chips, (2) 2 Diagnostic Drills + reale Praxis-Aufgabe mit Autosave, KI-Coach & Musterlösung, (3) Ehrliche Checkliste & Mastery-Gate mit ZPD-Navigation.
+  - **3-stufiges Lernstudio:** (1) Verstehen & Mini-Lab mit Quick-Define-Chips, (2) 2 Diagnostic Drills + reale Praxis-Aufgabe mit Autosave, KI-Coach & Musterlösung, (3) Sokratischer Mastery-Check (Maieutik-Gegenfragen-Dialog mit Stop-Rules), ehrliche Checkliste & Mastery-Gate mit ZPD-Navigation.
   - **FIRe-Spaced-Repetition:** Meistern eines Aufbau-Moduls gibt beherrschten Voraussetzungen **+20 % Erinnerungskredit**. Inkl. **+7 Tage Decay-Simulation** und interaktiver **5-Minuten-Review-Session**.
   - **Durchsuchbares A–Z-Glossar:** 47 Begriffe mit einfacher Erklärung, Alltagsbild und direktem Modul-Sprung sowie globaler **`⌘K` / `Ctrl+K`-Schnellsuche**.
-- **Gastmodus + PostgreSQL-Sync + KI-Coach:**
+- **Gastmodus + PostgreSQL-Sync + KI-Coach & Sokratik-Tutor:**
   - Sofortiges Lernen im Browser (`localStorage`) inkl. automatischer Übernahme beim Registrieren/Anmelden (`crypto.scrypt` + HMAC-HttpOnly-Cookies), optionalem `APP_ACCESS_CODE` sowie JSON-Export/-Import.
-  - `POST /api/coach/evaluate` unterstützt `GEMINI_API_KEY`, `OPENAI_API_KEY` oder `ANTHROPIC_API_KEY` nativ via `fetch` — mit intelligentem lokalem Rubrik-Fallback ohne API-Key.
+  - `POST /api/coach/evaluate` und `POST /api/tutor/socratic` unterstützen `GEMINI_API_KEY`, `OPENAI_API_KEY` oder `ANTHROPIC_API_KEY` nativ via `fetch` — mit intelligentem lokalem Rubrik-/Sokratik-Fallback ohne API-Key.
 
 ---
 

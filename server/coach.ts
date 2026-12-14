@@ -167,7 +167,8 @@ async function callGemini(
   });
 
   if (!res.ok) {
-    throw new Error(`Gemini HTTP ${res.status}`);
+    const errSnippet = (await res.text().catch(() => '')).slice(0, 200);
+    throw new Error(`Gemini HTTP ${res.status}${errSnippet ? `: ${errSnippet}` : ''}`);
   }
   const data = (await res.json()) as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
@@ -203,7 +204,8 @@ async function callOpenAI(
   });
 
   if (!res.ok) {
-    throw new Error(`OpenAI HTTP ${res.status}`);
+    const errSnippet = (await res.text().catch(() => '')).slice(0, 200);
+    throw new Error(`OpenAI HTTP ${res.status}${errSnippet ? `: ${errSnippet}` : ''}`);
   }
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
@@ -238,7 +240,8 @@ async function callAnthropic(
   });
 
   if (!res.ok) {
-    throw new Error(`Anthropic HTTP ${res.status}`);
+    const errSnippet = (await res.text().catch(() => '')).slice(0, 200);
+    throw new Error(`Anthropic HTTP ${res.status}${errSnippet ? `: ${errSnippet}` : ''}`);
   }
   const data = (await res.json()) as {
     content?: Array<{ type?: string; text?: string }>;

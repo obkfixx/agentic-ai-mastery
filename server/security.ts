@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { lookup as lookupGeoIp } from 'geoip-country';
 import { isAccessGateRequired, isAccessUnlocked } from './auth.js';
 
@@ -227,6 +227,19 @@ export const coachRateLimiter = rateLimit({
   message: {
     error: 'Zu viele KI-Coach-Anfragen in kurzer Zeit. Bitte kurz warten.',
     code: 'COACH_RATE_LIMITED',
+  },
+});
+
+export const tutorRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  validate: { trustProxy: false, xForwardedForHeader: false },
+  skip: () => shouldSkipRateLimit(),
+  message: {
+    error: 'Zu viele Socratic-Tutor-Anfragen in kurzer Zeit. Bitte kurz warten.',
+    code: 'TUTOR_RATE_LIMITED',
   },
 });
 

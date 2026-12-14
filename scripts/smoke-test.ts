@@ -205,6 +205,65 @@ async function run() {
     assert.ok(coachJson.evaluation.metCriteria.length >= 1);
     assert.ok(coachJson.evaluation.nextTip.length > 10);
 
+    // 6b. Socratic Mastery Check endpoint (initial question, follow-up, and 8-round stop rule)
+    const socInitRes = await fetch(`${BASE_URL}/api/tutor/socratic`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleId: 'B1', messages: [] }),
+    });
+    assert.equal(socInitRes.status, 200);
+    const socInit = (await socInitRes.json()) as {
+      turn: { round: number; maxRounds: number; status: string; reply: string };
+    };
+    assert.equal(socInit.turn.round, 1);
+    assert.equal(socInit.turn.maxRounds, 8);
+    assert.equal(socInit.turn.status, 'in_progress');
+    assert.ok(socInit.turn.reply.includes('?'), 'Socratic Einstieg muss eine Frage enthalten');
+
+    const socFollowRes = await fetch(`${BASE_URL}/api/tutor/socratic`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        moduleId: 'B1',
+        messages: [
+          { role: 'tutor', content: socInit.turn.reply },
+          {
+            role: 'user',
+            content:
+              'Ein LLM arbeitet probabilistisch und eignet sich für unstrukturierte E-Mails, während feste Rabattregeln deterministisch im Code laufen.',
+          },
+        ],
+      }),
+    });
+    assert.equal(socFollowRes.status, 200);
+    const socFollow = (await socFollowRes.json()) as {
+      turn: { round: number; status: string; reply: string };
+    };
+    assert.equal(socFollow.turn.round, 2);
+    assert.equal(socFollow.turn.status, 'in_progress');
+
+    const eightUserTurns = Array.from({ length: 8 }, (_, idx) => ({
+      role: 'user' as const,
+      content: `Antwort ${idx + 1}: Deterministisch bedeutet feste Regeln im Code, probabilistisch ist Sprachschätzung mit Risiko und Prüfung.`,
+    }));
+    const socStopRes = await fetch(`${BASE_URL}/api/tutor/socratic`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleId: 'B1', messages: eightUserTurns }),
+    });
+    assert.equal(socStopRes.status, 200);
+    const socStop = (await socStopRes.json()) as {
+      turn: { status: string; masterySummary?: string };
+    };
+    assert.ok(
+      socStop.turn.status === 'passed' || socStop.turn.status === 'needs_review',
+      'Nach 8 Runden muss die Stop-Rule das Sokratik-Gespräch beenden'
+    );
+    assert.ok(
+      typeof socStop.turn.masterySummary === 'string' && socStop.turn.masterySummary.length > 10,
+      'Abschluss-Summary fehlt'
+    );
+
     // 7. Bot & Scanner Blocker checks
     const botRootRes = await fetch(`${BASE_URL}/`, {
       headers: { 'User-Agent': 'GPTBot/1.0' },
@@ -243,11 +302,16 @@ async function run() {
     });
     assert.equal(deAllowedRes.status, 200, 'DE IP 46.114.0.1 muss auf / durchgelassen werden');
 
+    assert.ok(
+      !stderr.includes('WRN_ERL_DEPRECATED_DEFAULT_EXPORT'),
+      `Unerwartete DeprecationWarning im Server-Log: ${stderr}`
+    );
+
     await runGoogleSsoRedirectCheck();
     await runHardAccessGateCheck();
 
     console.log(
-      '[smoke-test] OK: /api/health, /, Register + Gast-Migration, /api/auth/me, Progress-Sync, /api/coach/evaluate, Google SSO PKCE, Bot-Blocker, Geo-IP & Hard-Access-Gate erfolgreich verifiziert.'
+      '[smoke-test] OK: /api/health, /, Register + Gast-Migration, /api/auth/me, Progress-Sync, /api/coach/evaluate, /api/tutor/socratic, Google SSO PKCE, Bot-Blocker, Geo-IP & Hard-Access-Gate erfolgreich verifiziert.'
     );
   } catch (err) {
     console.error('[smoke-test] Server stderr:', stderr);
@@ -396,9 +460,16 @@ async function runHardAccessGateCheck() {
     assert.ok(!gateHtml.includes('/assets/'), 'Ohne Access-Cookie dürfen keine /assets/ Bundles verlinkt sein');
     assert.ok(!gateHtml.includes('fonts.googleapis.com'), 'Gate darf keine Google-Fonts-Links enthalten');
 
-    // Static assets without cookie must return 403
+    // Static assets and Socratic tutor without cookie must return 403
     const assetRes = await fetch(`${gateUrl}/assets/test.js`);
     assert.equal(assetRes.status, 403, 'Ungeschützter Asset-Abruf muss 403 liefern');
+
+    const lockedTutorRes = await fetch(`${gateUrl}/api/tutor/socratic`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleId: 'B1', messages: [] }),
+    });
+    assert.equal(lockedTutorRes.status, 403, 'Ungeschützter Socratic-Tutor-Aufruf muss 403 liefern');
 
     // Wrong code -> 401
     const badUnlockRes = await fetch(`${gateUrl}/api/auth/unlock-access`, {

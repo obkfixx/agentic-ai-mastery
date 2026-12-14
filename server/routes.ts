@@ -39,7 +39,9 @@ import {
   coachRateLimiter,
   getSecuritySummary,
   isPublicRegistrationAllowed,
+  tutorRateLimiter,
 } from './security.js';
+import { runSocraticTutorTurn } from './tutor.js';
 
 export function createApiRouter(): Router {
   const router = Router();
@@ -406,6 +408,56 @@ export function createApiRouter(): Router {
       } catch (err) {
         console.error('[coach/history]', err);
         res.status(500).json({ error: 'Historie konnte nicht geladen werden.' });
+      }
+    }
+  );
+
+  router.post(
+    '/tutor/socratic',
+    tutorRateLimiter,
+    requireAccessGate,
+    async (req: AuthenticatedRequest, res) => {
+      try {
+        const moduleId =
+          typeof req.body?.moduleId === 'string' ? req.body.moduleId.trim() : '';
+        const mod = MODULE_MAP[moduleId as ModuleId];
+        if (!mod) {
+          res.status(400).json({ error: 'Unbekanntes Modul für den Sokratischen Check.' });
+          return;
+        }
+
+        const rawMessages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+        const messages = rawMessages
+          .slice(0, 24)
+          .filter(
+            (m: unknown): m is { role: 'tutor' | 'user'; content: string } =>
+              Boolean(m) &&
+              typeof m === 'object' &&
+              ((m as { role?: unknown }).role === 'tutor' ||
+                (m as { role?: unknown }).role === 'user') &&
+              typeof (m as { content?: unknown }).content === 'string'
+          )
+          .map((m: { role: 'tutor' | 'user'; content: string }) => ({
+            role: m.role,
+            content: m.content.trim().slice(0, 2000),
+          }))
+          .filter((m: { role: 'tutor' | 'user'; content: string }) => m.content.length > 0);
+
+        const practiceDraft =
+          typeof req.body?.practiceDraft === 'string'
+            ? req.body.practiceDraft.trim().slice(0, 3000)
+            : '';
+
+        const turn = await runSocraticTutorTurn({
+          module: mod,
+          messages,
+          practiceDraft,
+        });
+
+        res.json({ turn });
+      } catch (err) {
+        console.error('[tutor/socratic]', err);
+        res.status(500).json({ error: 'Sokratischer Tutor konnte nicht antworten.' });
       }
     }
   );

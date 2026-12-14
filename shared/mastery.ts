@@ -3,6 +3,7 @@ import type {
   MasteryStatus,
   ModuleId,
   ModuleProgressState,
+  SocraticCheckRecord,
   UserProgressPayload,
 } from './types.js';
 
@@ -22,6 +23,7 @@ export function createDefaultModuleState(moduleId: ModuleId): ModuleProgressStat
     practiceDraft: '',
     checkedCriteria: {},
     lastCoachFeedback: null,
+    lastSocraticCheck: null,
   };
 }
 
@@ -494,6 +496,38 @@ export function sanitizeProgressPayload(raw: unknown): UserProgressPayload | nul
         e.lastCoachFeedback && typeof e.lastCoachFeedback === 'object'
           ? (e.lastCoachFeedback as ModuleProgressState['lastCoachFeedback'])
           : null,
+      lastSocraticCheck: (() => {
+        const rawRec = e.lastSocraticCheck;
+        if (!rawRec || typeof rawRec !== 'object') return null;
+        const r = rawRec as Record<string, unknown>;
+        if (r.status !== 'passed' && r.status !== 'needs_review') return null;
+        const validProvider =
+          r.provider === 'gemini' ||
+          r.provider === 'openai' ||
+          r.provider === 'anthropic' ||
+          r.provider === 'local-rubric'
+            ? r.provider
+            : 'local-rubric';
+        return {
+          status: r.status,
+          roundsUsed:
+            typeof r.roundsUsed === 'number' && Number.isFinite(r.roundsUsed)
+              ? Math.max(1, Math.min(20, Math.floor(r.roundsUsed)))
+              : 1,
+          summary: typeof r.summary === 'string' ? r.summary.slice(0, 1500) : '',
+          coveredConcepts: Array.isArray(r.coveredConcepts)
+            ? r.coveredConcepts
+                .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+                .map((x) => x.trim().slice(0, 160))
+                .slice(0, 12)
+            : [],
+          provider: validProvider,
+          modelName:
+            typeof r.modelName === 'string' ? r.modelName.slice(0, 120) : 'Local Tutor',
+          completedAt:
+            typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString(),
+        } satisfies SocraticCheckRecord;
+      })(),
     };
   }
 
@@ -543,6 +577,20 @@ export function mergeProgress(
       (g.masteredAt && !s.masteredAt) ||
       (g.memoryStrength > s.memoryStrength && g.manualStatus === 'mastered');
 
+    const sSoc = s.lastSocraticCheck ?? null;
+    const gSoc = g.lastSocraticCheck ?? null;
+    const mergedSocratic = !sSoc
+      ? gSoc
+      : !gSoc
+        ? sSoc
+        : gSoc.status === 'passed' && sSoc.status !== 'passed'
+          ? gSoc
+          : sSoc.status === 'passed' && gSoc.status !== 'passed'
+            ? sSoc
+            : (gSoc.completedAt || '') > (sSoc.completedAt || '')
+              ? gSoc
+              : sSoc;
+
     mergedModules[id] = {
       moduleId: id,
       manualStatus: useGuestMastery ? g.manualStatus : s.manualStatus,
@@ -558,6 +606,7 @@ export function mergeProgress(
         g.practiceDraft.length > s.practiceDraft.length ? g.practiceDraft : s.practiceDraft,
       checkedCriteria: { ...g.checkedCriteria, ...s.checkedCriteria },
       lastCoachFeedback: s.lastCoachFeedback ?? g.lastCoachFeedback ?? null,
+      lastSocraticCheck: mergedSocratic,
     };
   }
 

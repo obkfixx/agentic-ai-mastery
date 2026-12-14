@@ -16,7 +16,7 @@ import {
   Unlock,
   XCircle,
 } from 'lucide-react';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { MODULES, MODULE_MAP } from '../../shared/curriculum/index.ts';
 import { GLOSSARY_MAP } from '../../shared/glossary.ts';
 import {
@@ -30,10 +30,12 @@ import type {
   CoachEvaluation,
   CoachProvider,
   ModuleId,
+  SocraticCheckRecord,
   UserProgressPayload,
 } from '../../shared/types.ts';
 import { api } from '../lib/api.ts';
 import { MiniLabHost } from './labs/MiniLabHost.tsx';
+import { SocraticMasteryCheck } from './SocraticMasteryCheck.tsx';
 
 type StudioStep = 1 | 2 | 3;
 
@@ -47,6 +49,7 @@ interface LessonStudioProps {
   onRecordDrill: (moduleId: ModuleId, drillId: string, optionId: string) => void;
   onUpdateDraft: (moduleId: ModuleId, draft: string) => void;
   onSaveCoachFeedback: (moduleId: ModuleId, evaluation: CoachEvaluation) => void;
+  onSaveSocraticCheck: (moduleId: ModuleId, record: SocraticCheckRecord) => void;
   onToggleCriterion: (moduleId: ModuleId, index: number, checked: boolean) => void;
   onCompleteMastery: (moduleId: ModuleId) => ModuleId[];
   onMarkNeedsReview: (moduleId: ModuleId) => void;
@@ -63,6 +66,7 @@ export function LessonStudio({
   onRecordDrill,
   onUpdateDraft,
   onSaveCoachFeedback,
+  onSaveSocraticCheck,
   onToggleCriterion,
   onCompleteMastery,
   onMarkNeedsReview,
@@ -90,6 +94,18 @@ export function LessonStudio({
     (_, idx) => Boolean(modState.checkedCriteria[idx])
   ).length;
   const hasDraft = modState.practiceDraft.trim().length >= 15;
+
+  const goToStep = (next: StudioStep) => {
+    setStep(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    setStep(1);
+    setCreditedBanner(null);
+    setCoachError(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [moduleId]);
 
   const handleModuleChange = (nextId: ModuleId) => {
     setCreditedBanner(null);
@@ -126,6 +142,16 @@ export function LessonStudio({
     if (isLocked) return;
     const credited = onCompleteMastery(mod.id);
     setCreditedBanner(credited);
+  };
+
+  const handleAcceptSocraticAndMaster = () => {
+    if (isLocked) return;
+    mod.practiceTask.successCriteria.forEach((_, idx) => {
+      if (!modState.checkedCriteria[idx]) {
+        onToggleCriterion(mod.id, idx, true);
+      }
+    });
+    handleComplete();
   };
 
   const statusBadge =
@@ -247,7 +273,7 @@ export function LessonStudio({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setStep(tab.id)}
+                    onClick={() => goToStep(tab.id)}
                     className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium transition-colors rounded-t-lg ${
                       active
                         ? 'text-[var(--accent)] font-semibold'
@@ -491,7 +517,7 @@ export function LessonStudio({
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => setStep(2)}
+              onClick={() => goToStep(2)}
               className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]"
             >
               Weiter zu Schritt 2: Drills &amp; Praxis
@@ -749,7 +775,7 @@ export function LessonStudio({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => goToStep(1)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -757,7 +783,7 @@ export function LessonStudio({
             </button>
             <button
               type="button"
-              onClick={() => setStep(3)}
+              onClick={() => goToStep(3)}
               className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]"
             >
               Weiter zu Schritt 3: Selbst-Check &amp; Mastery
@@ -793,7 +819,7 @@ export function LessonStudio({
             </div>
 
             {/* Readiness summary */}
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
                 <div className="text-[var(--text-muted)]">Diagnostic Drills</div>
                 <div className="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">
@@ -807,12 +833,41 @@ export function LessonStudio({
                 </div>
               </div>
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
+                <div className="text-[var(--text-muted)]">Sokratik-Check</div>
+                <div
+                  className={`mt-1 font-mono text-base font-semibold ${
+                    modState.lastSocraticCheck?.status === 'passed'
+                      ? 'text-[var(--status-mastered)]'
+                      : modState.lastSocraticCheck?.status === 'needs_review'
+                        ? 'text-[var(--status-review)]'
+                        : 'text-[var(--text-primary)]'
+                  }`}
+                >
+                  {modState.lastSocraticCheck?.status === 'passed'
+                    ? 'Bestanden'
+                    : modState.lastSocraticCheck?.status === 'needs_review'
+                      ? 'Vertiefen'
+                      : 'Optional'}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
                 <div className="text-[var(--text-muted)]">Checkliste</div>
                 <div className="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">
                   {checkedCount}/{criteriaCount} geprüft
                 </div>
               </div>
             </div>
+
+            <SocraticMasteryCheck
+              module={mod}
+              practiceDraft={modState.practiceDraft}
+              savedRecord={modState.lastSocraticCheck}
+              coachProvider={coachProvider}
+              isLocked={isLocked}
+              onSaveRecord={(record) => onSaveSocraticCheck(mod.id, record)}
+              onAcceptAndMaster={handleAcceptSocraticAndMaster}
+              onMarkNeedsReview={() => onMarkNeedsReview(mod.id)}
+            />
 
             {/* Checklist */}
             <div className="space-y-2.5">
@@ -923,7 +978,7 @@ export function LessonStudio({
           <div className="flex justify-start">
             <button
               type="button"
-              onClick={() => setStep(2)}
+              onClick={() => goToStep(2)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />

@@ -155,6 +155,7 @@ export default function App() {
             onRecordDrill={state.recordDrillAnswer}
             onUpdateDraft={state.updatePracticeDraft}
             onSaveCoachFeedback={state.saveCoachEvaluation}
+            onSaveSocraticCheck={state.saveSocraticCheck}
             onToggleCriterion={state.toggleCriterion}
             onCompleteMastery={state.completeModule}
             onMarkNeedsReview={state.markNeedsReview}

@@ -3,6 +3,8 @@ import type {
   CoachEvaluation,
   CoachProvider,
   ModuleId,
+  SocraticMessage,
+  SocraticTurnResponse,
   UserProgressPayload,
 } from '../../shared/types.ts';
 
@@ -91,6 +93,17 @@ export const api = {
     return requestJson('/api/coach/evaluate', {
       method: 'POST',
       body: JSON.stringify({ moduleId, submission }),
+    });
+  },
+
+  socraticTurn(payload: {
+    moduleId: ModuleId;
+    messages: SocraticMessage[];
+    practiceDraft?: string;
+  }): Promise<{ turn: SocraticTurnResponse }> {
+    return requestJson('/api/tutor/socratic', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     });
   },
 };
