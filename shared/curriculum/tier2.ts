@@ -11,6 +11,8 @@ export const TIER_2_MODULES: CurriculumModule[] = [
     durationMinutes: 24,
     prerequisites: ['F1', 'F3'],
     layout: { x: 340, y: 830 },
+    labId: 'use-case-triage',
+    labTitle: 'Entscheidungs-Spiel: Q1-Budget-Board (Build/Buy/Orchestrate/ML)',
     plainExplanation: [
       'Viele KI-Initiativen verpuffen als „Lösung auf der Suche nach einem Problem“: Teams sparen 3 Minuten beim E-Mail-Schreiben, während Kundenaufträge weiter drei Tage in der manuellen Prüfung liegen bleiben.',
       'Professionelle Use-Case-Discovery startet beim echten Geschäfts-Engpass (Bottleneck): Wo kostet ein Vorgang richtig Geld, blockiert Durchlaufzeit oder verursacht teure Fehler? Erst wenn Volumen, Ausgangslage (Baseline), Datenverfügbarkeit und Fehlerkosten klar sind, wird priorisiert.',
@@ -171,6 +173,8 @@ export const TIER_2_MODULES: CurriculumModule[] = [
     durationMinutes: 24,
     prerequisites: ['F1', 'F3'],
     layout: { x: 640, y: 830 },
+    labId: 'eval-threshold-sim',
+    labTitle: 'Live-Simulator: Asymmetrische Fehlerkosten & Schwellenwert',
     plainExplanation: [
       'In fast jedem ersten KI-Projekt passiert derselbe Fehler: Das Team tippt fünf nette Testfragen in den Chat, nickt zufrieden („Sieht gut aus!“) und gibt das System frei. Fachleute nennen das „Vibe-Checking“ — im Live-Betrieb folgt oft ein böses Erwachen.',
       'Professionelle KI-Steuerung nutzt Evals (systematische Evaluationen) auf Basis eines Golden Datasets: Das ist eine Sammlung von 40 bis 150 echten Fällen aus dem Alltag — inklusive schwieriger Randfälle — für die Fachleute genau festgelegt haben, was ein korrektes Ergebnis ist.',
@@ -331,6 +335,8 @@ export const TIER_2_MODULES: CurriculumModule[] = [
     durationMinutes: 22,
     prerequisites: ['F2', 'W1'],
     layout: { x: 200, y: 995 },
+    labId: 'automation-bias-game',
+    labTitle: 'Challenge: Spot the Hallucination (Automation-Bias-Test)',
     plainExplanation: [
       'Viele glauben, der beste KI-Prozess schalte den Menschen komplett aus. In der Praxis sind die erfolgreichsten Systeme aber klug gestaltete Mensch-KI-Teams — nur mit klar geregelten Eingriffspunkten.',
       'Man unterscheidet zwei Betriebsarten: Bei Human-in-the-Loop (HITL) bereitet die KI vor, darf aber erst handeln, wenn eine Person ausdrücklich freigibt (z. B. Kundenantwort senden oder Vertrag buchen). Bei Human-on-the-Loop (HOTL) erledigt der Workflow Routinefälle automatisch, während Menschen Ausnahmen, Eskalationen und Stichproben überwachen.',

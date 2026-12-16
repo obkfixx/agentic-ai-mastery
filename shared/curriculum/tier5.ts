@@ -11,6 +11,8 @@ export const TIER_5_MODULES: CurriculumModule[] = [
     durationMinutes: 24,
     prerequisites: ['W2', 'G1'],
     layout: { x: 470, y: 1835 },
+    labId: 'adoption-change-sim',
+    labTitle: 'Live-Simulator: 90-Tage-Rollout & Adoptions-Hebel',
     plainExplanation: [
       'Das technisch beste Agenten-System verstaubt ungenutzt, wenn Sachbearbeitende es heimlich umgehen oder aus Angst vor Stellenabbau sabotieren. In der KI-Transformation geht es tief um Identität, Status („Bin ich bald ersetzbar?“) und Fehlertoleranz.',
       'Deshalb ist psychologische Sicherheit kein weiches Wohlfühl-Thema, sondern eine harte Voraussetzung für Qualitätsverbesserung: Nur wenn Mitarbeitende offen sagen dürfen „Hier hat die KI Unsinn vorgeschlagen — und so würde mir das Tool wirklich helfen“, landen echte Praxis-Fehler im Golden Dataset.',
@@ -171,6 +173,8 @@ export const TIER_5_MODULES: CurriculumModule[] = [
     durationMinutes: 25,
     prerequisites: ['G1', 'G2', 'T1'],
     layout: { x: 520, y: 2000 },
+    labId: 'coe-allocator',
+    labTitle: 'Interaktiver Sortierer: Hub-and-Spoke CoE Rollen-Check',
     plainExplanation: [
       'Nach zwei erfolgreichen Pilotprojekten taucht in fast jedem Unternehmen die nächste Hürde auf: Jede Abteilung will plötzlich eigene KI-Tools bauen oder einkaufen. Zentralisiert man alles in einem einzigen Elfenbeinturm-Team, entsteht ein monatelanger Flaschenhals. Lässt man alle völlig frei laufen, entstehen Wildwuchs, Sicherheitslücken und zehnfache Kosten.',
       'Die bewährte Antwort heißt Hub-and-Spoke Center of Excellence (CoE): Ein schlanker zentraler Hub liefert gemeinsame Bausteine — sichere Modell-Gateways, MCP-Konnektoren, Eval-Infrastruktur, Governance-Templates und FinOps. Die dezentralen Spokes in den Fachbereichen kennen die echten Geschäftsprozesse und treiben Use Cases eigenverantwortlich.',
@@ -331,6 +335,8 @@ export const TIER_5_MODULES: CurriculumModule[] = [
     durationMinutes: 30,
     prerequisites: ['A4', 'T2', 'G2'],
     layout: { x: 340, y: 2170 },
+    labId: 'capstone-portfolio-sim',
+    labTitle: 'Vorstands-Simulator: 70/20/10-Portfolio & 90-Tage-Board-Check',
     plainExplanation: [
       'Im Abschlussmodul verbindest du Technikverständnis, Architektur, Wirtschaftlichkeit, Governance und Change Management zu einem geschlossenen Führungsplan. Vorstände brauchen keine endlosen Tool-Listen, sondern ein ausgewogenes Portfolio und eine realistische 90-Tage-Umsetzung mit klaren Stop-Go-Gates.',
       'Bewährt hat sich das 70/20/10-Portfolio: 70 % der Mittel fließen in sichere, schnell wirksame Kern-Automatisierungen und Buy-Enablement mit kurzem Payback; 20 % erweitern zentrale Wertschöpfungsprozesse durch orchestrierte Workflows und Enterprise-RAG; 10 % testen kontrolliert neue Agenten-Fähigkeiten als Lernwette mit engem Budgetdeckel.',

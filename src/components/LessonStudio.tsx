@@ -34,6 +34,7 @@ import type {
   UserProgressPayload,
 } from '../../shared/types.ts';
 import { api } from '../lib/api.ts';
+import { ModuleVisualDiagram } from './diagrams/ModuleVisualDiagram.tsx';
 import { MiniLabHost } from './labs/MiniLabHost.tsx';
 import { SocraticMasteryCheck } from './SocraticMasteryCheck.tsx';
 
@@ -236,7 +237,7 @@ export function LessonStudio({
             {mod.labTitle && (
               <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">
                 <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-                Inkl. interaktivem Mini-Lab
+                Grafik &amp; Interaktives Lab
               </span>
             )}
           </div>
@@ -379,6 +380,9 @@ export function LessonStudio({
               </div>
             </div>
           </section>
+
+          {/* Visual Architecture & Concept Diagram */}
+          <ModuleVisualDiagram moduleId={mod.id} />
 
           {/* Optional Embedded Mini-Lab */}
           {mod.labId && mod.labTitle && (

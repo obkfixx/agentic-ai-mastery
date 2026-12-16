@@ -12,7 +12,7 @@ export const TIER_0_MODULES: CurriculumModule[] = [
     prerequisites: [],
     layout: { x: 340, y: 0 },
     labId: 'code-or-ai',
-    labTitle: 'Mini-Lab: „Code oder KI?“-Schnelltrainer',
+    labTitle: 'Mini-Lab: „Code, ML oder KI?“-Schnelltrainer',
     plainExplanation: [
       'Klassische Unternehmenssoftware (wie Buchhaltung, Urlaubsantrag oder Tabellenkalkulation) folgt festen Wenn-Dann-Regeln. Gibt man exakt dieselben Zahlen ein, kommt an jedem Wochentag zu jeder Uhrzeit auf die Nachkommastelle dasselbe Ergebnis heraus. Fachleute nennen das deterministisch.',
       'Moderne Sprachmodelle (Large Language Models, kurz LLMs) funktionieren grundlegend anders: Sie rechnen keine festen Formeln nach, sondern schätzen anhand von Milliarden gelesener Texte, welche Fortsetzung am wahrscheinlichsten sinnvoll klingt. Sie arbeiten probabilistisch — also wahrscheinlichkeitsbasiert.',

@@ -1,11 +1,11 @@
-import { CheckCircle2, RotateCcw, Sparkles, Terminal, XCircle } from 'lucide-react';
+import { BarChart3, CheckCircle2, RotateCcw, Sparkles, Terminal, XCircle } from 'lucide-react';
 import { useState } from 'react';
 
 interface TaskItem {
   id: string;
   task: string;
   context: string;
-  expected: 'code' | 'ai' | 'hybrid';
+  expected: 'code' | 'ml' | 'ai' | 'hybrid';
   explanation: string;
 }
 
@@ -50,10 +50,19 @@ const TASKS: TaskItem[] = [
     explanation:
       'Verdichten und strukturieren von unordentlichem Gesprächsstoff ist eine Kernkompetenz moderner Sprachmodelle.',
   },
+  {
+    id: 't6',
+    task: 'Aus 24 historischen Kunden-Kennzahlen (Nutzung, Tickets, Laufzeit) die Kündigungswahrscheinlichkeit vorhersagen',
+    context: 'Vertriebs-Analytics & Bestandskundenpflege',
+    expected: 'ml',
+    explanation:
+      'Tabellen voller historischer Zahlen gehören ins klassische Machine Learning (z. B. Churn-Score) — nicht ins teure Sprachmodell.',
+  },
 ];
 
 const CHOICE_LABELS: Record<TaskItem['expected'], string> = {
   code: 'Klassischer Code',
+  ml: 'Klassisches ML',
   ai: 'Sprachmodell (KI)',
   hybrid: 'Hybrid (KI + Code)',
 };
@@ -69,7 +78,7 @@ export function CodeOrAiLab() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm font-medium text-[var(--text-primary)]">
-            Ordne 5 echte Projekt-Aufgaben der passenden Technik zu:
+            Ordne 6 echte Projekt-Aufgaben der passenden Technik zu:
           </p>
           <p className="text-xs text-[var(--text-muted)]">
             Sofort-Feedback zeigt dir, wo feste Regeln oder Sprachverständnis gewinnen.
@@ -130,7 +139,7 @@ export function CodeOrAiLab() {
               </div>
 
               <div className="mt-2.5 flex flex-wrap gap-2">
-                {(['code', 'ai', 'hybrid'] as const).map((opt) => {
+                {(['code', 'ml', 'ai', 'hybrid'] as const).map((opt) => {
                   const selected = picked === opt;
                   return (
                     <button
@@ -147,6 +156,8 @@ export function CodeOrAiLab() {
                     >
                       {opt === 'code' ? (
                         <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : opt === 'ml' ? (
+                        <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
                       ) : (
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       )}

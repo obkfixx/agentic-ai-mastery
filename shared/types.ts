@@ -27,8 +27,20 @@ export type LabId =
   | 'email-json'
   | 'knowledge-compass'
   | 'error-chain'
+  | 'rag-acl-guard'
+  | 'io-contract-builder'
+  | 'use-case-triage'
+  | 'eval-threshold-sim'
+  | 'automation-bias-game'
+  | 'mcp-permission-firewall'
+  | 'cfo-roi'
+  | 'agent-loop-simulator'
+  | 'ai-act-triage-game'
   | 'multi-agent-architect'
-  | 'cfo-roi';
+  | 'prompt-injection-defender'
+  | 'adoption-change-sim'
+  | 'coe-allocator'
+  | 'capstone-portfolio-sim';
 
 export type MasteryStatus = 'locked' | 'open' | 'review' | 'mastered';
 

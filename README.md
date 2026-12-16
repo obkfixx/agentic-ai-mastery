@@ -12,14 +12,12 @@ Produktionsreife Full-Stack-Lernplattform für **Digital Project Manager** und *
   - **Tier 2 (Workflow & Value):** `W1` Discovery & Build/Buy/Orchestrate, `W3` Evals & Golden Datasets, `W2` Human-AI-Workflows (HITL/HOTL & Schutz vor Automation Bias)
   - **Tier 3–4 (Agenten, Governance & Production):** `A1` Tool-Use & MCP, `G2` Unit Economics & CFO-ROI, `A2` Single-Agent Loops & Stop-Rules, `G1` EU AI Act, DSGVO/Betriebsrat & Shadow AI, `A3` Multi-Agent Orchestrierungs-Patterns, `A4` Production Readiness, Guardrails & Circuit Breaker
   - **Tier 5 (Transformation):** `T1` Change Management & Peer-Champions, `T2` Hub-and-Spoke CoE & Enablement, `T3` 90-Tage Executive Transformation Capstone & 70/20/10-Portfolio
-- **7 interaktive Mini-Labs direkt in den Lektionen:**
-  1. **B1:** „Code oder KI?“-Schnelltrainer (5 Alltagsaufgaben mit Score & Sofort-Feedback)
-  2. **B2:** Live Token- & Temperatur-Explorer (Subword-Chips + Wahrscheinlichkeitsbalken)
-  3. **B3:** E-Mail → Digitaler Steckbrief (JSON) Mapper mit simulierter CRM-API
-  4. **B4:** Prüfungs-Kompass (System-Prompt vs. RAG vs. Fine-Tuning)
-  5. **F1:** Fehlerketten-Simulator ($p^n$ inkl. 3-Stufen-Risiko-Ampel)
-  6. **A3:** Interaktiver Multi-Agent- & Workflow-Architekt (3 Enterprise-Fälle inkl. Anti-Pattern-Warnung)
-  7. **G2:** CFO Business-Case- & Unit-Economics-Rechner (Monatshebel & Payback)
+- **19 visuelle Konzept- & Architektur-Grafiken + 19 interaktive Mini-Labs, Simulatoren & Entscheidungsspiele** — jedes einzelne Modul besitzt jetzt sowohl eine maßgeschneiderte Vektor-Grafik (Light/Dark) als auch ein eigenes interaktives Praxis-Lab:
+  - **Tier 0 (B1–B4):** „Code, ML oder KI?“-Schnelltrainer · Live Token- & Temperatur-Explorer · E-Mail → JSON-Mapper · System-Prompt vs. RAG vs. Fine-Tuning Kompass
+  - **Tier 1 (F1–F3):** Fehlerketten-Simulator ($p^n$) · RAG-Pförtner & RBAC/ACL-Security-Challenge · Gott-Prompt-Zerleger & I/O-Kontrakt-Tester
+  - **Tier 2 (W1–W3):** Q1-Budget-Board (Use-Case-Triage) · Eval-Schwellenwert- & Fehlerkosten-Simulator · „Spot the Hallucination“ Automation-Bias-Spiel
+  - **Tier 3–4 (A1–A4, G1–G2):** MCP Least-Privilege-Firewall · CFO Unit-Economics-Rechner · ReAct-Loop & Stop-Rule-Simulator · EU AI Act & DACH-Triage · Multi-Agent-Architekt · Red-Team Prompt-Injection-Defense
+  - **Tier 5 (T1–T3):** Change-Budget & Adoption-Simulator (12 Wochen) · Hub-and-Spoke CoE Designer · 90-Tage Boardroom-Capstone (70/20/10 + 3 Stakeholder-Sign-offs)
 - **Didaktik nach „The Math Academy Way“:**
   - **3-stufiges Lernstudio:** (1) Verstehen & Mini-Lab mit Quick-Define-Chips, (2) 2 Diagnostic Drills + reale Praxis-Aufgabe mit Autosave, KI-Coach & Musterlösung, (3) Sokratischer Mastery-Check (Maieutik-Gegenfragen-Dialog mit Stop-Rules), ehrliche Checkliste & Mastery-Gate mit ZPD-Navigation.
   - **FIRe-Spaced-Repetition:** Meistern eines Aufbau-Moduls gibt beherrschten Voraussetzungen **+20 % Erinnerungskredit**. Inkl. **+7 Tage Decay-Simulation** und interaktiver **5-Minuten-Review-Session**.
@@ -47,7 +45,7 @@ npm run dev
 
 ```bash
 npm run typecheck      # TypeScript Client + Server prüfen
-npm run verify:data    # 19 Module, 47 Glossarbegriffe, 7 Labs & DAG-Integrität prüfen
+npm run verify:data    # 19 Module, 47 Glossarbegriffe, 19 Grafiken/Labs & DAG-Integrität prüfen
 npm run build          # Client (dist/client) & Server (dist/server) bauen
 npm run test:smoke     # E2E-Smoke-Test gegen den gebauten Produktions-Server
 ```

@@ -32,7 +32,7 @@ const EXPECTED_IDS: ModuleId[] = [
   'T3',
 ];
 
-const EXPECTED_LABS: ModuleId[] = ['B1', 'B2', 'B3', 'B4', 'F1', 'A3', 'G2'];
+const EXPECTED_LABS: ModuleId[] = EXPECTED_IDS;
 
 function main() {
   // 1. Exact 19 modules and 6 Tiers
@@ -57,14 +57,19 @@ function main() {
     }
   }
 
-  // 3. Exact 7 Mini-Labs
+  // 3. All 19 Modules have unique non-empty Labs
   const labModules = MODULES.filter((m) => Boolean(m.labId));
-  assert.equal(labModules.length, 7, `Erwartet exakt 7 Mini-Labs, gefunden: ${labModules.length}`);
+  assert.equal(labModules.length, 19, `Erwartet exakt 19 Labs, gefunden: ${labModules.length}`);
   assert.deepEqual(
     labModules.map((m) => m.id).sort(),
     [...EXPECTED_LABS].sort(),
-    'Lab-Module stimmen nicht mit B1, B2, B3, B4, F1, A3, G2 überein.'
+    'Nicht alle 19 Module besitzen eine labId.'
   );
+  const uniqueLabIds = new Set(labModules.map((m) => m.labId));
+  assert.equal(uniqueLabIds.size, 19, 'Erwartet 19 eindeutige labId-Werte.');
+  for (const mod of labModules) {
+    assert.ok(mod.labTitle && mod.labTitle.trim().length > 8, `${mod.id}: labTitle fehlt oder zu kurz.`);
+  }
 
   // 4. Strict Top-Down DAG validation (Kahn's topological sort + layout y invariant)
   const inDegree = new Map<ModuleId, number>();
@@ -151,7 +156,7 @@ function main() {
   assert.ok(res.creditedModules.includes('B1'), 'B2-Abschluss muss B1 FIRe-Kredit geben.');
 
   console.log(
-    `[verify-data] OK: ${MODULES.length} Module (6 Tiers), ${GLOSSARY_TERMS.length} Glossarbegriffe, ${labModules.length} Mini-Labs, strikter Top-Down-DAG & FIRe/ZPD verifiziert.`
+    `[verify-data] OK: ${MODULES.length} Module (6 Tiers), ${GLOSSARY_TERMS.length} Glossarbegriffe, ${labModules.length} Grafiken & Labs, strikter Top-Down-DAG & FIRe/ZPD verifiziert.`
   );
 }
 

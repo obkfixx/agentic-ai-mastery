@@ -173,6 +173,8 @@ export const TIER_1_MODULES: CurriculumModule[] = [
     durationMinutes: 25,
     prerequisites: ['B4'],
     layout: { x: 510, y: 500 },
+    labId: 'rag-acl-guard',
+    labTitle: 'Interaktives Spiel: RAG-Pförtner & Hybrid-Search-Simulator',
     plainExplanation: [
       'Viele RAG-Piloten scheitern nicht am Sprachmodell, sondern an chaotischen Quell-Dokumenten: Fünf Versionen derselben Richtlinie auf SharePoint, eingescannte PDFs ohne echten Text oder Tabellen, die beim Zerschneiden auseinandergerissen werden.',
       'Context Engineering sorgt dafür, dass das Sprachmodell genau die sauber aufbereiteten, aktuellen und klar abgegrenzten Textbausteine bekommt, die zur Frage gehören — samt Metadaten wie Abteilung, Gültigkeitsdatum und Dokumenttitel. Für hohe Treffsicherheit kombiniert man semantische Embeddings (Vektorsuche für Bedeutung & Synonyme) mit klassischer Stichwortsuche (Hybrid Search) plus Reranking — denn reine Vektorsuche übersieht oft exakte Vertrags-, Fehler- oder Artikelnummern.',
@@ -333,6 +335,8 @@ export const TIER_1_MODULES: CurriculumModule[] = [
     durationMinutes: 20,
     prerequisites: ['F1'],
     layout: { x: 80, y: 665 },
+    labId: 'io-contract-builder',
+    labTitle: 'Mini-Lab: Gott-Prompt zerlegen & I/O-Kontrakt testen',
     plainExplanation: [
       '„Lies diese 40-seitige Ausschreibung, bewerte alle Risiken, prüfe die Kalkulation und schreib das fertige Angebot“ — ein einziger riesiger Prompt für alles scheitert regelmäßig an Unschärfe, vergessenen Kriterien und nicht prüfbaren Textwänden.',
       'Task-Dekomposition bedeutet das gleiche Prinzip wie gute Projektarbeit: Du zerlegst die Gesamtaufgabe in wenige, fachlich sauber getrennte Einzelschritte — z. B. erst Anforderungen extrahieren, dann gegen Pflichtkriterien abgleichen, danach einen strukturierten Entwurf für die Fachabteilung bauen.',
