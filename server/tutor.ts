@@ -6,6 +6,7 @@ import type {
   SocraticTurnResponse,
 } from '../shared/types.js';
 import { getConfiguredCoachProvider } from './coach.js';
+import { callGeminiJson, formatProviderFailureHint } from './gemini.js';
 
 export const MAX_SOCRATIC_ROUNDS = 8;
 
@@ -221,6 +222,18 @@ function buildAlternatingDialogue(
   return mapped;
 }
 
+const SOCRATIC_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    reply: { type: 'STRING' },
+    status: { type: 'STRING', enum: ['in_progress', 'passed', 'needs_review'] },
+    coveredConcepts: { type: 'ARRAY', items: { type: 'STRING' } },
+    openGaps: { type: 'ARRAY', items: { type: 'STRING' } },
+    masterySummary: { type: 'STRING' },
+  },
+  required: ['reply', 'status', 'coveredConcepts', 'openGaps'],
+};
+
 async function callGeminiSocratic(params: {
   module: CurriculumModule;
   history: SocraticMessage[];
@@ -229,42 +242,27 @@ async function callGeminiSocratic(params: {
   practiceDraft?: string;
   modelName: string;
 }): Promise<SocraticTurnResponse> {
-  const apiKey = process.env.GEMINI_API_KEY!.trim();
   const system = buildSocraticSystemPrompt(params);
   const contents = buildAlternatingDialogue(params.history, 'model').map((m) => ({
-    role: m.role,
+    role: m.role as 'user' | 'model',
     parts: [{ text: m.content }],
   }));
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(25_000),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents,
-      generationConfig: {
-        temperature: 0.35,
-        responseMimeType: 'application/json',
-      },
-    }),
+  const { parsed, usedModel } = await callGeminiJson<RawSocraticJson>({
+    modelName: params.modelName,
+    system,
+    contents,
+    responseSchema: SOCRATIC_RESPONSE_SCHEMA,
+    legacyTemperature: 0.35,
+    timeoutMs: 30_000,
+    label: 'Socratic-Tutor-Antwort',
   });
 
-  if (!res.ok) {
-    const errSnippet = (await res.text().catch(() => '')).slice(0, 200);
-    throw new Error(`Gemini HTTP ${res.status}${errSnippet ? `: ${errSnippet}` : ''}`);
-  }
-
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-  return normalizeTurnResponse(extractJsonObject(text), {
+  return normalizeTurnResponse(parsed, {
     round: params.round,
     userTurns: params.userTurns,
     provider: 'gemini',
-    modelName: params.modelName,
+    modelName: usedModel,
     module: params.module,
   });
 }
@@ -543,13 +541,14 @@ export async function runSocraticTutorTurn(params: {
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unbekannter API-Fehler';
+    const hint = formatProviderFailureHint(err);
     console.warn(`[tutor] Externer Provider (${configured.provider}) fehlgeschlagen: ${message}`);
     return runLocalSocraticFallback({
       module: params.module,
       history,
       round,
       userTurns,
-      fallbackNote: `Externer Provider (${configured.provider}) vorübergehend nicht erreichbar — lokaler Sokratik-Fallback genutzt.`,
+      fallbackNote: `Externer Provider (${configured.provider}) vorübergehend nicht erreichbar (${hint}) — lokaler Sokratik-Fallback genutzt.`,
     });
   }
 

@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import path from 'node:path';
+import {
+  GeminiRequestError,
+  callGeminiJson,
+  extractGeminiResponseText,
+  formatProviderFailureHint,
+} from '../server/gemini.js';
 import { createInitialProgress } from '../shared/mastery.js';
 
 const PORT = 4319;
@@ -309,9 +316,10 @@ async function run() {
 
     await runGoogleSsoRedirectCheck();
     await runHardAccessGateCheck();
+    await runGeminiClientResilienceCheck();
 
     console.log(
-      '[smoke-test] OK: /api/health, /, Register + Gast-Migration, /api/auth/me, Progress-Sync, /api/coach/evaluate, /api/tutor/socratic, Google SSO PKCE, Bot-Blocker, Geo-IP & Hard-Access-Gate erfolgreich verifiziert.'
+      '[smoke-test] OK: /api/health, /, Register + Gast-Migration, /api/auth/me, Progress-Sync, /api/coach/evaluate, /api/tutor/socratic, Gemini-Client (Thinking-Parts/Retry/Header), Google SSO PKCE, Bot-Blocker, Geo-IP & Hard-Access-Gate erfolgreich verifiziert.'
     );
   } catch (err) {
     console.error('[smoke-test] Server stderr:', stderr);
@@ -531,6 +539,111 @@ async function runHardAccessGateCheck() {
     await new Promise((r) => setTimeout(r, 250));
     await fs.rm(tmpGateDb, { force: true });
   }
+}
+
+async function runGeminiClientResilienceCheck() {
+  // 1. Thinking parts must be ignored in favor of the actual JSON output part
+  const extracted = extractGeminiResponseText({
+    candidates: [
+      {
+        content: {
+          parts: [
+            { thought: true, text: 'Ich prüfe zuerst die Kriterien…' },
+            { text: '{"reply":"Gute Frage!","status":"in_progress","coveredConcepts":[],"openGaps":[]}' },
+          ],
+        },
+      },
+    ],
+  });
+  assert.equal(
+    extracted,
+    '{"reply":"Gute Frage!","status":"in_progress","coveredConcepts":[],"openGaps":[]}',
+    'extractGeminiResponseText muss thought:true-Parts überspringen'
+  );
+
+  // 2. Mock Gemini server: first call 503 -> retry succeeds with thinking part + valid JSON
+  const fakeKey = 'AQ.TestSecretKeyNeverLeak';
+  let calls = 0;
+  const seenUrls: string[] = [];
+  const seenHeaders: Array<string | undefined> = [];
+  const seenBodies: Array<Record<string, unknown>> = [];
+
+  const mockServer = http.createServer(async (req, res) => {
+    calls += 1;
+    seenUrls.push(req.url ?? '');
+    const keyHeader = req.headers['x-goog-api-key'];
+    seenHeaders.push(typeof keyHeader === 'string' ? keyHeader : undefined);
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) {
+      chunks.push(Buffer.from(chunk));
+    }
+    const rawBody = Buffer.concat(chunks).toString('utf8');
+    if (rawBody) {
+      seenBodies.push(JSON.parse(rawBody) as Record<string, unknown>);
+    }
+
+    if (calls === 1) {
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: { message: 'Temporary overload' } }));
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                { thought: true, text: 'Überlegung vor der JSON-Ausgabe' },
+                { text: '{"reply":"Welche harte Regel stoppt das?","status":"in_progress","coveredConcepts":["Risiko"],"openGaps":["Guardrail"]}' },
+              ],
+            },
+          },
+        ],
+      })
+    );
+  });
+
+  await new Promise<void>((resolve) => mockServer.listen(0, '127.0.0.1', () => resolve()));
+  const address = mockServer.address();
+  assert.ok(address && typeof address === 'object', 'Mock-Server-Port fehlt');
+  const mockBaseUrl = `http://127.0.0.1:${address.port}`;
+
+  try {
+    const result = await callGeminiJson<{ reply: string; status: string }>({
+      modelName: 'gemini-3.5-flash-lite',
+      system: 'Test',
+      contents: [{ role: 'user', parts: [{ text: 'Hallo' }] }],
+      responseSchema: { type: 'OBJECT', properties: { reply: { type: 'STRING' } } },
+      legacyTemperature: 0.35,
+      timeoutMs: 5_000,
+      label: 'Mock-Socratic',
+      apiBaseUrl: mockBaseUrl,
+      apiKey: fakeKey,
+    });
+
+    assert.equal(calls, 2, 'Nach HTTP 503 muss callGeminiJson automatisch wiederholen');
+    assert.equal(result.usedModel, 'gemini-3.5-flash-lite');
+    assert.equal(result.parsed.reply, 'Welche harte Regel stoppt das?');
+    assert.equal(result.parsed.status, 'in_progress');
+    assert.ok(seenUrls.every((u) => !u.includes('key=')), 'API-Key darf nicht in URL-Query stehen');
+    assert.ok(seenHeaders.every((h) => h === fakeKey), 'API-Key muss per x-goog-api-key gesendet werden');
+    const genCfg = seenBodies[0]?.generationConfig as Record<string, unknown> | undefined;
+    assert.ok(genCfg && !('temperature' in genCfg), 'temperature darf bei gemini-3.x nicht gesendet werden');
+  } finally {
+    await new Promise<void>((resolve) => mockServer.close(() => resolve()));
+  }
+
+  // 3. Failure hints classify status codes clearly without leaking secrets
+  const h429 = formatProviderFailureHint(new GeminiRequestError('Gemini HTTP 429', { status: 429, retryable: true }));
+  const h401 = formatProviderFailureHint(new GeminiRequestError(`Gemini HTTP 401 ${fakeKey}`, { status: 401, retryable: false }));
+  const h404 = formatProviderFailureHint(new GeminiRequestError('Gemini HTTP 404', { status: 404, retryable: false }));
+  const h503 = formatProviderFailureHint(new GeminiRequestError('Gemini HTTP 503', { status: 503, retryable: true }));
+  assert.ok(h429.includes('429'));
+  assert.ok(h401.includes('401/403') && !h401.includes(fakeKey));
+  assert.ok(h404.includes('404'));
+  assert.ok(h503.includes('5xx'));
 }
 
 run().catch((err) => {

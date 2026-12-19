@@ -1,4 +1,5 @@
 import type { CoachEvaluation, CoachProvider, CurriculumModule } from '../shared/types.js';
+import { callGeminiJson, formatProviderFailureHint } from './gemini.js';
 
 export function getConfiguredCoachProvider(): {
   provider: CoachProvider;
@@ -7,7 +8,7 @@ export function getConfiguredCoachProvider(): {
   if (process.env.GEMINI_API_KEY?.trim()) {
     return {
       provider: 'gemini',
-      modelName: process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
+      modelName: process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite',
     };
   }
   if (process.env.OPENAI_API_KEY?.trim()) {
@@ -143,38 +144,46 @@ ${submission.slice(0, 8000)}
   return { system, user };
 }
 
+const COACH_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    score: { type: 'INTEGER' },
+    verdict: { type: 'STRING', enum: ['Stark', 'Solide Basis', 'Ausbaufähig'] },
+    summary: { type: 'STRING' },
+    metCriteria: { type: 'ARRAY', items: { type: 'STRING' } },
+    openCriteria: { type: 'ARRAY', items: { type: 'STRING' } },
+    strengths: { type: 'ARRAY', items: { type: 'STRING' } },
+    gaps: { type: 'ARRAY', items: { type: 'STRING' } },
+    nextTip: { type: 'STRING' },
+  },
+  required: [
+    'score',
+    'verdict',
+    'summary',
+    'metCriteria',
+    'openCriteria',
+    'strengths',
+    'gaps',
+    'nextTip',
+  ],
+};
+
 async function callGemini(
   module: CurriculumModule,
   submission: string,
   modelName: string
 ): Promise<CoachEvaluation> {
-  const apiKey = process.env.GEMINI_API_KEY!.trim();
   const { system, user } = buildPrompts(module, submission);
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(20_000),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text: user }] }],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: 'application/json',
-      },
-    }),
+  const { parsed, usedModel } = await callGeminiJson<RawCoachJson>({
+    modelName,
+    system,
+    contents: [{ role: 'user', parts: [{ text: user }] }],
+    responseSchema: COACH_RESPONSE_SCHEMA,
+    legacyTemperature: 0.2,
+    timeoutMs: 25_000,
+    label: 'Coach-Antwort',
   });
-
-  if (!res.ok) {
-    const errSnippet = (await res.text().catch(() => '')).slice(0, 200);
-    throw new Error(`Gemini HTTP ${res.status}${errSnippet ? `: ${errSnippet}` : ''}`);
-  }
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-  return normalizeEvaluation(extractJsonObject(text), 'gemini', modelName);
+  return normalizeEvaluation(parsed, 'gemini', usedModel);
 }
 
 async function callOpenAI(
@@ -487,11 +496,12 @@ export async function evaluatePracticeSubmission(
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unbekannter API-Fehler';
+    const hint = formatProviderFailureHint(err);
     console.warn(`[coach] Externer Provider (${configured.provider}) fehlgeschlagen: ${message}`);
     return evaluateWithLocalRubric(
       module,
       submission,
-      `Externer Provider (${configured.provider}) vorübergehend nicht erreichbar — lokaler Rubrik-Fallback genutzt.`
+      `Externer Provider (${configured.provider}) vorübergehend nicht erreichbar (${hint}) — lokaler Rubrik-Fallback genutzt.`
     );
   }
 
