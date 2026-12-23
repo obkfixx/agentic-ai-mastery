@@ -6,8 +6,10 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
+  Code2,
   Compass,
   FlaskConical,
+  Layers,
   Lightbulb,
   Lock,
   RefreshCw,
@@ -18,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { MODULES, MODULE_MAP } from '../../shared/curriculum/index.ts';
+import { getModuleDeepDive } from '../../shared/curriculum/deepdives/index.ts';
 import { GLOSSARY_MAP } from '../../shared/glossary.ts';
 import {
   getEffectiveMemory,
@@ -29,28 +32,34 @@ import {
 import type {
   CoachEvaluation,
   CoachProvider,
+  CodeLanguage,
   ModuleId,
   SocraticCheckRecord,
   UserProgressPayload,
 } from '../../shared/types.ts';
 import { api } from '../lib/api.ts';
+import { CodeBlock } from './CodeBlock.tsx';
+import { CodeSandbox } from './CodeSandbox.tsx';
 import { ModuleVisualDiagram } from './diagrams/ModuleVisualDiagram.tsx';
 import { MiniLabHost } from './labs/MiniLabHost.tsx';
+import { PrimarySourcesSection } from './PrimarySourcesSection.tsx';
 import { SocraticMasteryCheck } from './SocraticMasteryCheck.tsx';
 
-type StudioStep = 1 | 2 | 3;
+export type StudioStep = 1 | 2 | 3 | 4;
 
 interface LessonStudioProps {
   moduleId: ModuleId;
+  initialStep?: StudioStep;
   progress: UserProgressPayload;
   coachProvider: CoachProvider;
-  onSelectModule: (id: ModuleId) => void;
+  onSelectModule: (id: ModuleId, nextStep?: StudioStep) => void;
   onBackToGraph: () => void;
   onQuickDefine: (termId: string, invoker?: HTMLElement | null) => void;
   onRecordDrill: (moduleId: ModuleId, drillId: string, optionId: string) => void;
   onUpdateDraft: (moduleId: ModuleId, draft: string) => void;
   onSaveCoachFeedback: (moduleId: ModuleId, evaluation: CoachEvaluation) => void;
   onSaveSocraticCheck: (moduleId: ModuleId, record: SocraticCheckRecord) => void;
+  onCodeChallengePassed: (moduleId: ModuleId) => void;
   onToggleCriterion: (moduleId: ModuleId, index: number, checked: boolean) => void;
   onCompleteMastery: (moduleId: ModuleId) => ModuleId[];
   onMarkNeedsReview: (moduleId: ModuleId) => void;
@@ -59,6 +68,7 @@ interface LessonStudioProps {
 
 export function LessonStudio({
   moduleId,
+  initialStep = 1,
   progress,
   coachProvider,
   onSelectModule,
@@ -68,12 +78,14 @@ export function LessonStudio({
   onUpdateDraft,
   onSaveCoachFeedback,
   onSaveSocraticCheck,
+  onCodeChallengePassed,
   onToggleCriterion,
   onCompleteMastery,
   onMarkNeedsReview,
   onMarkTier0Known,
 }: LessonStudioProps) {
-  const [step, setStep] = useState<StudioStep>(1);
+  const [step, setStep] = useState<StudioStep>(initialStep);
+  const [codeLang, setCodeLang] = useState<CodeLanguage>('python');
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachError, setCoachError] = useState<string | null>(null);
   const [creditedBanner, setCreditedBanner] = useState<ModuleId[] | null>(null);
@@ -82,6 +94,7 @@ export function LessonStudio({
   const draftAreaId = useId();
 
   const mod = MODULE_MAP[moduleId] ?? MODULE_MAP.B1;
+  const deepDive = useMemo(() => getModuleDeepDive(mod.id), [mod.id]);
   const modState = getModuleState(progress, mod.id);
   const status = getModuleStatus(mod.id, progress);
   const memoryStrength = getEffectiveMemory(modState, progress.simulatedDaysOffset);
@@ -95,6 +108,10 @@ export function LessonStudio({
     (_, idx) => Boolean(modState.checkedCriteria[idx])
   ).length;
   const hasDraft = modState.practiceDraft.trim().length >= 15;
+  const codePassed = Boolean(modState.codeChallengePassed);
+
+  const activeCodeExample =
+    deepDive.codeExamples.find((ex) => ex.language === codeLang) ?? deepDive.codeExamples[0];
 
   const goToStep = (next: StudioStep) => {
     setStep(next);
@@ -102,17 +119,17 @@ export function LessonStudio({
   };
 
   useEffect(() => {
-    setStep(1);
+    setStep(initialStep);
     setCreditedBanner(null);
     setCoachError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [moduleId]);
+  }, [moduleId, initialStep]);
 
-  const handleModuleChange = (nextId: ModuleId) => {
+  const handleModuleChange = (nextId: ModuleId, nextStep: StudioStep = 1) => {
     setCreditedBanner(null);
     setCoachError(null);
-    setStep(1);
-    onSelectModule(nextId);
+    setStep(nextStep);
+    onSelectModule(nextId, nextStep);
   };
 
   const handleRequestCoach = async () => {
@@ -159,40 +176,36 @@ export function LessonStudio({
     status === 'mastered'
       ? {
           label: `Mastered · ${memoryStrength}%`,
-          cls: 'bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]',
+          cls: 'bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]',
           Icon: CheckCircle2,
         }
       : status === 'review'
         ? {
             label: `Needs Review · ${memoryStrength}%`,
-            cls: 'bg-[var(--status-review-soft)] text-[var(--status-review)]',
+            cls: 'bg-[var(--md-sys-color-warning-container)] text-[var(--md-sys-color-on-warning-container)]',
             Icon: RefreshCw,
           }
         : status === 'open'
           ? {
               label: 'Offen (in ZPD)',
-              cls: 'bg-[var(--status-open-soft)] text-[var(--status-open)]',
+              cls: 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]',
               Icon: Unlock,
             }
           : {
               label: 'Locked (Voraussetzung fehlt)',
-              cls: 'bg-[var(--status-locked-soft)] text-[var(--status-locked)]',
+              cls: 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)]',
               Icon: Lock,
             };
 
   const StatusIcon = statusBadge.Icon;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Studio Top Bar */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-4">
+      <div className="m3-card-elevated p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBackToGraph}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-            >
+            <button type="button" onClick={onBackToGraph} className="m3-btn-outlined text-xs">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Wissensgraph
             </button>
@@ -205,7 +218,7 @@ export function LessonStudio({
                 id={switcherId}
                 value={mod.id}
                 onChange={(e) => handleModuleChange(e.target.value as ModuleId)}
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+                className="min-h-9 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)]"
               >
                 {MODULES.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -217,7 +230,7 @@ export function LessonStudio({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)]">
+            <span className="rounded-full bg-[var(--md-sys-color-surface-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
               {mod.tierLabel} · ~{mod.durationMinutes} Min.
             </span>
             <span
@@ -229,59 +242,79 @@ export function LessonStudio({
           </div>
         </div>
 
-        <div>
+        <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-lg bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--text-primary)]">
+            <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--md-sys-color-on-secondary-container)]">
               {mod.id}
             </span>
             {mod.labTitle && (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
                 <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-                Grafik &amp; Interaktives Lab
+                Grafik &amp; Lab
               </span>
             )}
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-0.5 text-xs font-semibold text-[var(--md-sys-color-on-tertiary-container)]">
+              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Python + TS + {deepDive.primarySources.length} Quellen
+            </span>
           </div>
-          <h1 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
             {mod.title}
           </h1>
-          <p className="mt-1 text-sm sm:text-base text-[var(--text-secondary)]">
+          <p className="text-sm sm:text-base text-[var(--md-sys-color-on-surface-variant)] max-w-[72ch]">
             {mod.subtitle}
           </p>
         </div>
 
-        {/* 3-Step Anchor Tabs */}
-        <div className="border-t border-[var(--border-subtle)] pt-2">
+        {/* 4-Step Dual-Track M3 Segmented Pill Navigation */}
+        <div className="border-t border-[var(--md-sys-color-outline-variant)]/70 pt-3">
           <ul
             role="tablist"
             aria-label="Lernstudio Schritte"
-            className="anchor-tabs anchor-tabs-studio"
-            style={{ ['--tab-anchor' as string]: '--studio-active' }}
+            className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 list-none m-0 p-0"
           >
             {(
               [
-                { id: 1 as StudioStep, label: '1. Verstehen & Mini-Lab' },
-                { id: 2 as StudioStep, label: `2. Drills & Praxis (${drillsDone}/2)` },
+                { id: 1 as StudioStep, label: '1. Verstehen & Lab', sub: 'Management & Grafik' },
                 {
-                  id: 3 as StudioStep,
-                  label: `3. Selbst-Check & Mastery (${checkedCount}/${criteriaCount})`,
+                  id: 2 as StudioStep,
+                  label: `2. Code & Architektur${codePassed ? ' ✓' : ''}`,
+                  sub: 'Python, TS & Quellen',
+                },
+                { id: 3 as StudioStep, label: `3. Drills & Praxis (${drillsDone}/2)`, sub: 'Transfer & KI-Coach' },
+                {
+                  id: 4 as StudioStep,
+                  label: `4. Mastery (${checkedCount}/${criteriaCount})`,
+                  sub: 'Sokratik & Abnahme',
                 },
               ] as const
             ).map((tab) => {
               const active = step === tab.id;
               return (
-                <li key={tab.id} role="presentation" data-active={active ? 'true' : 'false'}>
+                <li key={tab.id} role="presentation">
                   <button
                     type="button"
                     role="tab"
                     aria-selected={active}
                     onClick={() => goToStep(tab.id)}
-                    className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium transition-colors rounded-t-lg ${
+                    className={`w-full rounded-2xl border-2 px-3.5 py-2.5 text-left transition-colors ${
                       active
-                        ? 'text-[var(--accent)] font-semibold'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                        ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
+                        : 'border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container)]'
                     }`}
                   >
-                    {tab.label}
+                    <span className="block text-xs sm:text-sm font-semibold leading-tight">
+                      {tab.label}
+                    </span>
+                    <span
+                      className={`block mt-0.5 text-[11px] ${
+                        active
+                          ? 'text-[var(--md-sys-color-on-primary-container)]/85'
+                          : 'text-[var(--md-sys-color-on-surface-variant)]'
+                      }`}
+                    >
+                      {tab.sub}
+                    </span>
                   </button>
                 </li>
               );
@@ -294,14 +327,14 @@ export function LessonStudio({
       {isLocked && (
         <div
           role="status"
-          className="rounded-2xl border border-[var(--status-review)] bg-[var(--status-review-soft)] p-4 flex flex-wrap items-center justify-between gap-3"
+          className="rounded-3xl border border-[var(--md-sys-color-warning)] bg-[var(--md-sys-color-warning-container)]/60 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-[var(--status-review)]">
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-warning-container)]">
               Voraussetzungen noch nicht abgeschlossen ({missingPrereqs.join(', ')})
             </p>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Du kannst die Inhalte schon sichten, schaltest das Mastery-Gate aber erst frei, wenn alle Vorgänger-Knoten gemeistert sind.
+            <p className="text-xs text-[var(--md-sys-color-on-surface)]">
+              Du kannst Inhalte, Code und Primärquellen schon ansehen — das Mastery-Gate öffnet sich, sobald alle Vorgänger-Knoten gemeistert sind.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -310,18 +343,14 @@ export function LessonStudio({
                 key={pid}
                 type="button"
                 onClick={() => handleModuleChange(pid)}
-                className="rounded-lg border border-[var(--status-review)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+                className="m3-btn-outlined text-xs bg-[var(--md-sys-color-surface-container-lowest)]"
               >
                 Zu {pid} ({MODULE_MAP[pid]?.shortTitle})
               </button>
             ))}
             {mod.tier >= 1 &&
               missingPrereqs.every((pid) => ['B1', 'B2', 'B3', 'B4'].includes(pid)) && (
-                <button
-                  type="button"
-                  onClick={onMarkTier0Known}
-                  className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-fg)]"
-                >
+                <button type="button" onClick={onMarkTier0Known} className="m3-btn-filled text-xs">
                   Tier 0 als bekannt markieren
                 </button>
               )}
@@ -329,36 +358,38 @@ export function LessonStudio({
         </div>
       )}
 
-      {/* STEP 1: VERSTEHEN & MINI-LAB */}
+      {/* STEP 1: VERSTEHEN & LAB */}
       {step === 1 && (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {/* Plain Explanation + Analogy + Quick-Define Term Chips */}
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
-            <div className="flex items-center gap-2">
-              <Lightbulb className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-              <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+          <section className="m3-card-elevated p-5 sm:p-6 space-y-5">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
+                <Lightbulb className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">
                 Einfach erklärt — ohne Fachchinesisch
               </h2>
             </div>
 
-            <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+            <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[var(--md-sys-color-on-surface-variant)] max-w-[72ch]">
               {mod.plainExplanation.map((para, i) => (
                 <p key={i}>{para}</p>
               ))}
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+            <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
                 Alltagsbild · {mod.analogy.title}
               </span>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
+              <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)]">
                 {mod.analogy.description}
               </p>
             </div>
 
             {/* Clickable Quick-Define Chips */}
             <div className="space-y-2 pt-1">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
                 Begriffe direkt nachschlagen (Quick-Define)
               </span>
               <div className="flex flex-wrap gap-2">
@@ -370,7 +401,7 @@ export function LessonStudio({
                       key={termId}
                       type="button"
                       onClick={(e) => onQuickDefine(termId, e.currentTarget)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+                      className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-container)]"
                     >
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       {term.term}
@@ -384,58 +415,58 @@ export function LessonStudio({
           {/* Visual Architecture & Concept Diagram */}
           <ModuleVisualDiagram moduleId={mod.id} />
 
-          {/* Optional Embedded Mini-Lab */}
+          {/* Embedded Mini-Lab */}
           {mod.labId && mod.labTitle && (
             <MiniLabHost labId={mod.labId} title={mod.labTitle} />
           )}
 
           {/* Structured Framework */}
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+          <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
                 Entscheidungs-Framework
               </span>
-              <h2 className="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
+              <h2 className="mt-0.5 text-lg font-bold text-[var(--md-sys-color-on-surface)]">
                 {mod.framework.title}
               </h2>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
                 {mod.framework.summary}
               </p>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-3.5 md:grid-cols-2">
               {mod.framework.pillars.map((pillar) => (
-                <div
+                <article
                   key={pillar.title}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 flex flex-col justify-between gap-2.5"
+                  className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 flex flex-col justify-between gap-2.5"
                 >
                   <div>
-                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
                       {pillar.title}
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                       {pillar.description}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)]">
+                  <div className="rounded-xl bg-[var(--md-sys-color-primary-container)] px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-primary-container)]">
                     PM-Merksatz: {pillar.pmTakeaway}
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           </section>
 
           {/* Worked Example + Praxis Scenario */}
           <div className="grid gap-5 lg:grid-cols-2">
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+            <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
                   Schritt-für-Schritt Worked Example
                 </span>
-                <h2 className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
+                <h2 className="mt-0.5 text-base font-bold text-[var(--md-sys-color-on-surface)]">
                   {mod.workedExample.title}
                 </h2>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   {mod.workedExample.context}
                 </p>
               </div>
@@ -444,19 +475,21 @@ export function LessonStudio({
                 {mod.workedExample.steps.map((s) => (
                   <li
                     key={s.stepNumber}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5"
+                    className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5"
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-fg)]">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] font-mono text-xs font-bold text-[var(--md-sys-color-on-primary)]">
                         {s.stepNumber}
                       </span>
-                      <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                      <h3 className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
                         {s.title}
                       </h3>
                     </div>
-                    <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{s.detail}</p>
+                    <p className="mt-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                      {s.detail}
+                    </p>
                     {s.artifact && (
-                      <pre className="mt-2 overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]">
+                      <pre className="mt-2 overflow-x-auto rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-2 font-mono text-xs text-[var(--md-sys-color-on-surface)]">
                         {s.artifact}
                       </pre>
                     )}
@@ -467,34 +500,49 @@ export function LessonStudio({
 
             <div className="space-y-5">
               {/* Praxis Scenario */}
-              <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-3">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+              <section className="m3-card-elevated p-5 sm:p-6 space-y-3">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
                   Praxis-Szenario
                 </span>
-                <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                   {mod.praxisScenario.title}
                 </h2>
                 <div className="space-y-2.5 text-sm">
                   <div>
-                    <span className="font-semibold text-[var(--text-primary)]">Ausgangslage: </span>
-                    <span className="text-[var(--text-secondary)]">{mod.praxisScenario.situation}</span>
+                    <span className="font-semibold text-[var(--md-sys-color-on-surface)]">
+                      Ausgangslage:{' '}
+                    </span>
+                    <span className="text-[var(--md-sys-color-on-surface-variant)]">
+                      {mod.praxisScenario.situation}
+                    </span>
                   </div>
                   <div>
-                    <span className="font-semibold text-[var(--status-danger)]">Risiko / Hürde: </span>
-                    <span className="text-[var(--text-secondary)]">{mod.praxisScenario.challenge}</span>
+                    <span className="font-semibold text-[var(--md-sys-color-error)]">
+                      Risiko / Hürde:{' '}
+                    </span>
+                    <span className="text-[var(--md-sys-color-on-surface-variant)]">
+                      {mod.praxisScenario.challenge}
+                    </span>
                   </div>
-                  <div className="rounded-xl border border-[var(--status-mastered)]/40 bg-[var(--status-mastered-soft)] p-3">
-                    <span className="font-semibold text-[var(--status-mastered)]">Lösung: </span>
-                    <span className="text-[var(--text-primary)]">{mod.praxisScenario.solution}</span>
+                  <div className="rounded-2xl border border-[var(--md-sys-color-tertiary)]/50 bg-[var(--md-sys-color-tertiary-container)]/50 p-3.5">
+                    <span className="font-semibold text-[var(--md-sys-color-tertiary)]">
+                      Lösung:{' '}
+                    </span>
+                    <span className="text-[var(--md-sys-color-on-surface)]">
+                      {mod.praxisScenario.solution}
+                    </span>
                   </div>
                 </div>
               </section>
 
               {/* Anti-Patterns */}
-              <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-3">
+              <section className="m3-card-elevated p-5 sm:p-6 space-y-3">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="h-4 w-4 text-[var(--status-danger)]" aria-hidden="true" />
-                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                  <ShieldAlert
+                    className="h-4 w-4 text-[var(--md-sys-color-error)]"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-base font-bold text-[var(--md-sys-color-on-surface)]">
                     Typische Anti-Patterns
                   </h2>
                 </div>
@@ -502,13 +550,13 @@ export function LessonStudio({
                   {mod.antiPatterns.map((ap) => (
                     <div
                       key={ap.title}
-                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-sm space-y-1"
+                      className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-sm space-y-1"
                     >
-                      <h3 className="font-semibold text-[var(--status-danger)]">{ap.title}</h3>
-                      <p className="text-xs text-[var(--text-secondary)]">
+                      <h3 className="font-semibold text-[var(--md-sys-color-error)]">{ap.title}</h3>
+                      <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                         <strong>Symptom:</strong> {ap.symptom}
                       </p>
-                      <p className="text-xs text-[var(--status-mastered)]">
+                      <p className="text-xs text-[var(--md-sys-color-tertiary)]">
                         <strong>Gegenmittel:</strong> {ap.fix}
                       </p>
                     </div>
@@ -519,28 +567,109 @@ export function LessonStudio({
           </div>
 
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => goToStep(2)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]"
-            >
-              Weiter zu Schritt 2: Drills &amp; Praxis
+            <button type="button" onClick={() => goToStep(2)} className="m3-btn-filled text-sm">
+              Weiter zu Schritt 2: Code &amp; Architektur
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
 
-      {/* STEP 2: DRILLS & PRAXIS */}
+      {/* STEP 2: CODE, ARCHITEKTUR & PRIMÄRQUELLEN */}
       {step === 2 && (
-        <div className="space-y-5">
+        <div className="space-y-6">
+          {/* Architecture Summary */}
+          <section className="m3-card-tonal p-5 sm:p-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
+                  <Layers className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
+                    Technische Vertiefung · Dual-Track
+                  </span>
+                  <h2 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">
+                    Architektur-Blaupause für {mod.id}: {mod.shortTitle}
+                  </h2>
+                </div>
+              </div>
+
+              {/* Language Switcher Pills */}
+              <div
+                role="group"
+                aria-label="Programmiersprache wählen"
+                className="inline-flex rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={codeLang === 'python'}
+                  onClick={() => setCodeLang('python')}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    codeLang === 'python'
+                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+                      : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                  }`}
+                >
+                  Python 3.12
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={codeLang === 'typescript'}
+                  onClick={() => setCodeLang('typescript')}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    codeLang === 'typescript'
+                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+                      : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                  }`}
+                >
+                  TypeScript
+                </button>
+              </div>
+            </div>
+
+            <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)] max-w-[78ch]">
+              {deepDive.architectureSummary}
+            </p>
+          </section>
+
+          {/* Syntax-Highlighted Code Walkthrough */}
+          <CodeBlock example={activeCodeExample} />
+
+          {/* Interactive Browser Sandbox */}
+          <CodeSandbox
+            moduleId={mod.id}
+            sandbox={deepDive.sandbox}
+            alreadyPassed={codePassed}
+            onAllTestsPassed={() => onCodeChallengePassed(mod.id)}
+          />
+
+          {/* Verified Primary Sources */}
+          <PrimarySourcesSection sources={deepDive.primarySources} />
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onClick={() => goToStep(1)} className="m3-btn-outlined text-sm">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Zurück zu Schritt 1
+            </button>
+            <button type="button" onClick={() => goToStep(3)} className="m3-btn-filled text-sm">
+              Weiter zu Schritt 3: Drills &amp; Praxis
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 3: DRILLS & PRAXIS */}
+      {step === 3 && (
+        <div className="space-y-6">
           {/* 2 Diagnostic Drills */}
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+          <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
                 Diagnostic Drills
               </span>
-              <h2 className="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
+              <h2 className="mt-0.5 text-lg font-bold text-[var(--md-sys-color-on-surface)]">
                 2 kurze Entscheidungs-Checks aus der Praxis
               </h2>
             </div>
@@ -552,26 +681,28 @@ export function LessonStudio({
                 return (
                   <div
                     key={drill.id}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3"
+                    className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <span className="font-mono text-xs text-[var(--text-muted)]">
+                        <span className="font-mono text-xs text-[var(--md-sys-color-on-surface-variant)]">
                           Drill {idx + 1}/2
                         </span>
                         {drill.context && (
-                          <p className="text-xs text-[var(--text-muted)]">{drill.context}</p>
+                          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                            {drill.context}
+                          </p>
                         )}
-                        <h3 className="mt-1 text-sm sm:text-base font-semibold text-[var(--text-primary)]">
+                        <h3 className="mt-1 text-sm sm:text-base font-semibold text-[var(--md-sys-color-on-surface)]">
                           {drill.question}
                         </h3>
                       </div>
                       {picked && (
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-semibold ${
                             isCorrect
-                              ? 'bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
-                              : 'bg-[var(--status-danger-soft)] text-[var(--status-danger)]'
+                              ? 'bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]'
+                              : 'bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]'
                           }`}
                         >
                           {isCorrect ? (
@@ -594,24 +725,24 @@ export function LessonStudio({
                             type="button"
                             onClick={() => onRecordDrill(mod.id, drill.id, opt.id)}
                             aria-pressed={selected}
-                            className={`w-full text-left rounded-xl border p-3 transition-colors ${
+                            className={`w-full text-left rounded-2xl border-2 p-3.5 transition-colors ${
                               selected
                                 ? optCorrect
-                                  ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)]'
-                                  : 'border-[var(--status-danger)] bg-[var(--status-danger-soft)]'
-                                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]'
+                                  ? 'border-[var(--md-sys-color-tertiary)] bg-[var(--md-sys-color-tertiary-container)]/50'
+                                  : 'border-[var(--md-sys-color-error)] bg-[var(--md-sys-color-error-container)]/55'
+                                : 'border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-lowest)] hover:border-[var(--md-sys-color-primary)]'
                             }`}
                           >
                             <div className="flex items-start gap-2.5 text-sm">
-                              <span className="font-mono font-bold text-[var(--text-muted)] uppercase">
+                              <span className="font-mono font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase">
                                 {opt.id})
                               </span>
-                              <span className="font-medium text-[var(--text-primary)]">
+                              <span className="font-medium text-[var(--md-sys-color-on-surface)]">
                                 {opt.label}
                               </span>
                             </div>
                             {selected && (
-                              <p className="mt-2 ml-6 text-xs leading-relaxed text-[var(--text-secondary)]">
+                              <p className="mt-2 ml-6 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                                 {opt.rationale}
                               </p>
                             )}
@@ -621,7 +752,7 @@ export function LessonStudio({
                     </div>
 
                     {picked && (
-                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)]">
+                      <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 py-2.5 text-xs text-[var(--md-sys-color-on-surface)]">
                         <strong>Merksatz:</strong> {drill.takeaway}
                       </div>
                     )}
@@ -632,27 +763,27 @@ export function LessonStudio({
           </section>
 
           {/* Practice Task + AI Coach + Musterlösung */}
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+          <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
                 Transfer in die Praxis
               </span>
-              <h2 className="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
+              <h2 className="mt-0.5 text-lg font-bold text-[var(--md-sys-color-on-surface)]">
                 {mod.practiceTask.title}
               </h2>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
                 <strong>Szenario:</strong> {mod.practiceTask.scenario}
               </p>
-              <p className="mt-2 text-sm font-medium text-[var(--text-primary)]">
+              <p className="mt-2 text-sm font-medium text-[var(--md-sys-color-on-surface)]">
                 {mod.practiceTask.prompt}
               </p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+            <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
                 Success-Kriterien für deine Lösung
               </p>
-              <ul className="mt-2 space-y-1.5 text-sm text-[var(--text-secondary)] list-disc pl-5">
+              <ul className="mt-2 space-y-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)] list-disc pl-5">
                 {mod.practiceTask.successCriteria.map((c, idx) => (
                   <li key={idx}>{c}</li>
                 ))}
@@ -661,10 +792,13 @@ export function LessonStudio({
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor={draftAreaId} className="text-sm font-semibold text-[var(--text-primary)]">
+                <label
+                  htmlFor={draftAreaId}
+                  className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]"
+                >
                   Dein Entwurf
                 </label>
-                <span className="text-xs text-[var(--text-muted)]">
+                <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   {modState.practiceDraft.trim().length > 0
                     ? 'Automatisch gespeichert'
                     : 'Wird beim Tippen automatisch gesichert'}
@@ -676,7 +810,7 @@ export function LessonStudio({
                 value={modState.practiceDraft}
                 onChange={(e) => onUpdateDraft(mod.id, e.target.value)}
                 placeholder={mod.practiceTask.placeholder}
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-3 text-sm leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                className="w-full rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]"
               />
             </div>
 
@@ -685,13 +819,13 @@ export function LessonStudio({
                 type="button"
                 onClick={() => void handleRequestCoach()}
                 disabled={coachLoading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                className="m3-btn-filled text-sm disabled:opacity-60"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {coachLoading ? 'Coach wertet aus…' : 'KI-Coach Feedback anfordern'}
               </button>
 
-              <span className="text-xs text-[var(--text-muted)]">
+              <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 Aktiver Coach: <span className="font-mono font-semibold">{coachProvider}</span>
               </span>
             </div>
@@ -699,38 +833,38 @@ export function LessonStudio({
             {coachError && (
               <div
                 role="alert"
-                className="rounded-xl border border-[var(--status-danger)] bg-[var(--status-danger-soft)] p-3 text-xs font-medium text-[var(--status-danger)]"
+                className="rounded-2xl border border-[var(--md-sys-color-error)] bg-[var(--md-sys-color-error-container)] p-3.5 text-xs font-medium text-[var(--md-sys-color-on-error-container)]"
               >
                 {coachError}
               </div>
             )}
 
             {modState.lastCoachFeedback && (
-              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+              <div className="rounded-2xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-3">
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
                       KI-Coach Feedback ({modState.lastCoachFeedback.modelName})
                     </span>
-                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">
                       Einschätzung: {modState.lastCoachFeedback.verdict}
                     </h3>
                   </div>
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-lg font-bold text-[var(--accent)]">
+                  <div className="rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 py-1 font-mono text-base font-bold text-[var(--md-sys-color-primary)]">
                     {modState.lastCoachFeedback.score}/100
                   </div>
                 </div>
 
-                <p className="text-sm leading-relaxed text-[var(--text-primary)]">
+                <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface)]">
                   {modState.lastCoachFeedback.summary}
                 </p>
 
                 <div className="grid gap-3 md:grid-cols-2">
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
-                    <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--status-mastered)]">
+                  <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-3.5 space-y-1.5">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-tertiary)]">
                       Erfüllte Kriterien &amp; Stärken
                     </h4>
-                    <ul className="space-y-1 text-xs text-[var(--text-secondary)] list-disc pl-4">
+                    <ul className="space-y-1 text-xs text-[var(--md-sys-color-on-surface-variant)] list-disc pl-4">
                       {modState.lastCoachFeedback.metCriteria.map((item, i) => (
                         <li key={`met-${i}`}>{item}</li>
                       ))}
@@ -740,11 +874,11 @@ export function LessonStudio({
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
-                    <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--status-review)]">
+                  <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-3.5 space-y-1.5">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-warning)]">
                       Offene Punkte &amp; Lücken
                     </h4>
-                    <ul className="space-y-1 text-xs text-[var(--text-secondary)] list-disc pl-4">
+                    <ul className="space-y-1 text-xs text-[var(--md-sys-color-on-surface-variant)] list-disc pl-4">
                       {modState.lastCoachFeedback.openCriteria.map((item, i) => (
                         <li key={`open-${i}`}>{item}</li>
                       ))}
@@ -755,12 +889,12 @@ export function LessonStudio({
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[var(--accent-soft)] p-3 text-xs text-[var(--accent)]">
+                <div className="rounded-2xl bg-[var(--md-sys-color-primary-container)] p-3.5 text-xs text-[var(--md-sys-color-on-primary-container)]">
                   <strong>Nächster Tipp:</strong> {modState.lastCoachFeedback.nextTip}
                 </div>
 
                 {modState.lastCoachFeedback.fallbackNote && (
-                  <p className="text-[11px] text-[var(--text-muted)]">
+                  <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                     {modState.lastCoachFeedback.fallbackNote}
                   </p>
                 )}
@@ -770,46 +904,38 @@ export function LessonStudio({
             {/* Animated native <details> Musterlösung */}
             <details className="studio-details">
               <summary>Musterlösung anzeigen &amp; vergleichen</summary>
-              <div className="border-t border-[var(--border-subtle)] px-4 py-3.5 text-sm leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
+              <div className="border-t border-[var(--md-sys-color-outline-variant)] px-5 py-4 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)] whitespace-pre-line">
                 {mod.practiceTask.sampleSolution}
               </div>
             </details>
           </section>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => goToStep(1)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-            >
+            <button type="button" onClick={() => goToStep(2)} className="m3-btn-outlined text-sm">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Zurück zu Schritt 1
+              Zurück zu Schritt 2
             </button>
-            <button
-              type="button"
-              onClick={() => goToStep(3)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]"
-            >
-              Weiter zu Schritt 3: Selbst-Check &amp; Mastery
+            <button type="button" onClick={() => goToStep(4)} className="m3-btn-filled text-sm">
+              Weiter zu Schritt 4: Selbst-Check &amp; Mastery
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
 
-      {/* STEP 3: SELBST-CHECK & MASTERY */}
-      {step === 3 && (
-        <div className="space-y-5">
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-5">
+      {/* STEP 4: SELBST-CHECK & MASTERY */}
+      {step === 4 && (
+        <div className="space-y-6">
+          <section className="m3-card-elevated p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
                   Selbst-Check &amp; Mastery-Gate
                 </span>
-                <h2 className="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
+                <h2 className="mt-0.5 text-lg font-bold text-[var(--md-sys-color-on-surface)]">
                   Ehrliche Abnahme aller Success-Kriterien für {mod.id}
                 </h2>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
                   Wenn du dieses Modul als <strong>Mastered</strong> abschließt, erhalten alle beherrschten Voraussetzungen automatisch{' '}
                   <strong>+20 % FIRe-Erinnerungskredit</strong>.
                 </p>
@@ -823,28 +949,40 @@ export function LessonStudio({
             </div>
 
             {/* Readiness summary */}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
-                <div className="text-[var(--text-muted)]">Diagnostic Drills</div>
-                <div className="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
+                <div className="text-[var(--md-sys-color-on-surface-variant)]">Code-Challenge</div>
+                <div
+                  className={`mt-1 font-mono text-base font-bold ${
+                    codePassed
+                      ? 'text-[var(--md-sys-color-tertiary)]'
+                      : 'text-[var(--md-sys-color-on-surface)]'
+                  }`}
+                >
+                  {codePassed ? 'Bestanden ✓' : 'Optional'}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
+                <div className="text-[var(--md-sys-color-on-surface-variant)]">Diagnostic Drills</div>
+                <div className="mt-1 font-mono text-base font-bold text-[var(--md-sys-color-on-surface)]">
                   {drillsDone}/2 bearbeitet
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
-                <div className="text-[var(--text-muted)]">Praxis-Entwurf</div>
-                <div className="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">
+              <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
+                <div className="text-[var(--md-sys-color-on-surface-variant)]">Praxis-Entwurf</div>
+                <div className="mt-1 font-mono text-base font-bold text-[var(--md-sys-color-on-surface)]">
                   {hasDraft ? 'Vorhanden' : 'Noch leer'}
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
-                <div className="text-[var(--text-muted)]">Sokratik-Check</div>
+              <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
+                <div className="text-[var(--md-sys-color-on-surface-variant)]">Sokratik-Check</div>
                 <div
-                  className={`mt-1 font-mono text-base font-semibold ${
+                  className={`mt-1 font-mono text-base font-bold ${
                     modState.lastSocraticCheck?.status === 'passed'
-                      ? 'text-[var(--status-mastered)]'
+                      ? 'text-[var(--md-sys-color-tertiary)]'
                       : modState.lastSocraticCheck?.status === 'needs_review'
-                        ? 'text-[var(--status-review)]'
-                        : 'text-[var(--text-primary)]'
+                        ? 'text-[var(--md-sys-color-warning)]'
+                        : 'text-[var(--md-sys-color-on-surface)]'
                   }`}
                 >
                   {modState.lastSocraticCheck?.status === 'passed'
@@ -854,9 +992,9 @@ export function LessonStudio({
                       : 'Optional'}
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
-                <div className="text-[var(--text-muted)]">Checkliste</div>
-                <div className="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">
+              <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
+                <div className="text-[var(--md-sys-color-on-surface-variant)]">Checkliste</div>
+                <div className="mt-1 font-mono text-base font-bold text-[var(--md-sys-color-on-surface)]">
                   {checkedCount}/{criteriaCount} geprüft
                 </div>
               </div>
@@ -875,8 +1013,11 @@ export function LessonStudio({
 
             {/* Checklist */}
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                <ClipboardCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+                <ClipboardCheck
+                  className="h-4 w-4 text-[var(--md-sys-color-primary)]"
+                  aria-hidden="true"
+                />
                 Ich kann Folgendes sicher anwenden und vertreten:
               </div>
               <div className="space-y-2">
@@ -887,10 +1028,10 @@ export function LessonStudio({
                     <label
                       key={checkboxId}
                       htmlFor={checkboxId}
-                      className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors ${
+                      className={`flex items-start gap-3 rounded-2xl border-2 p-3.5 cursor-pointer transition-colors ${
                         checked
-                          ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)]/50'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]'
+                          ? 'border-[var(--md-sys-color-tertiary)] bg-[var(--md-sys-color-tertiary-container)]/40'
+                          : 'border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] hover:border-[var(--md-sys-color-primary)]'
                       }`}
                     >
                       <input
@@ -898,9 +1039,9 @@ export function LessonStudio({
                         type="checkbox"
                         checked={checked}
                         onChange={(e) => onToggleCriterion(mod.id, idx, e.target.checked)}
-                        className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                        className="mt-0.5 h-4 w-4 accent-[var(--md-sys-color-primary)]"
                       />
-                      <span className="text-sm text-[var(--text-primary)]">{crit}</span>
+                      <span className="text-sm text-[var(--md-sys-color-on-surface)]">{crit}</span>
                     </label>
                   );
                 })}
@@ -910,13 +1051,11 @@ export function LessonStudio({
             {creditedBanner && (
               <div
                 role="status"
-                className="rounded-xl border border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] p-4 flex items-start gap-3 text-sm text-[var(--status-mastered)]"
+                className="rounded-2xl border border-[var(--md-sys-color-tertiary)] bg-[var(--md-sys-color-tertiary-container)]/60 p-4 flex items-start gap-3 text-sm text-[var(--md-sys-color-on-tertiary-container)]"
               >
                 <Award className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold">
-                    {mod.id} ist jetzt Mastered!
-                  </p>
+                  <p className="font-semibold">{mod.id} ist jetzt Mastered!</p>
                   {creditedBanner.length > 0 ? (
                     <p className="mt-0.5 text-xs">
                       FIRe-Wiederholungsgutschrift: +20 % Erinnerungskredit für{' '}
@@ -932,7 +1071,7 @@ export function LessonStudio({
             )}
 
             {isLocked && (
-              <div className="rounded-xl border border-[var(--status-review)] bg-[var(--status-review-soft)] p-3 flex items-center gap-2 text-xs text-[var(--status-review)]">
+              <div className="rounded-2xl border border-[var(--md-sys-color-warning)] bg-[var(--md-sys-color-warning-container)]/60 p-3 flex items-center gap-2 text-xs text-[var(--md-sys-color-on-warning-container)]">
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   Mastery-Abschluss ist gesperrt, bis {missingPrereqs.join(', ')} gemeistert wurde.
@@ -940,13 +1079,13 @@ export function LessonStudio({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--md-sys-color-outline-variant)]/70">
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   disabled={isLocked}
                   onClick={handleComplete}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--status-mastered)] px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-sm)] hover:brightness-95 disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-tertiary)] px-5 py-2 text-sm font-semibold text-white shadow-[var(--md-sys-elevation-1)] hover:brightness-95 disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   {status === 'mastered'
@@ -958,9 +1097,9 @@ export function LessonStudio({
                   type="button"
                   disabled={isLocked}
                   onClick={() => onMarkNeedsReview(mod.id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--status-review)] disabled:opacity-50"
+                  className="m3-btn-outlined text-xs sm:text-sm disabled:opacity-50"
                 >
-                  <RefreshCw className="h-4 w-4 text-[var(--status-review)]" aria-hidden="true" />
+                  <RefreshCw className="h-4 w-4 text-[var(--md-sys-color-warning)]" aria-hidden="true" />
                   Als Needs Review markieren
                 </button>
               </div>
@@ -969,10 +1108,10 @@ export function LessonStudio({
                 <button
                   type="button"
                   onClick={() => handleModuleChange(nextZpdId)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]"
+                  className="m3-btn-filled text-sm"
                 >
                   <Compass className="h-4 w-4" aria-hidden="true" />
-                  Nächster optimaler Knoten (ZPD): {nextZpdId}
+                  Nächster ZPD-Knoten: {nextZpdId}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
@@ -980,13 +1119,9 @@ export function LessonStudio({
           </section>
 
           <div className="flex justify-start">
-            <button
-              type="button"
-              onClick={() => goToStep(2)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-            >
+            <button type="button" onClick={() => goToStep(3)} className="m3-btn-outlined text-sm">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Zurück zu Schritt 2
+              Zurück zu Schritt 3
             </button>
           </div>
         </div>

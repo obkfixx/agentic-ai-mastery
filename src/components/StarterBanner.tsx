@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Code2,
   Download,
   FastForward,
   Play,
@@ -8,10 +9,25 @@ import {
   X,
 } from 'lucide-react';
 import { useRef } from 'react';
+import type { ModuleId } from '../../shared/types.ts';
+import { ProgressRing } from './ProgressRing.tsx';
+
+interface TierProgressItem {
+  tier: 0 | 1 | 2 | 3 | 4 | 5;
+  label: string;
+  mastered: number;
+  total: number;
+}
 
 interface StarterBannerProps {
   masteredCount: number;
-  onStartB1: () => void;
+  totalCount: number;
+  percentComplete: number;
+  codeChallengesPassed: number;
+  tierProgress: TierProgressItem[];
+  nextZpdModuleId: ModuleId | null;
+  dismissed: boolean;
+  onStartNext: () => void;
   onMarkTier0Known: () => void;
   onLoadDemo: () => void;
   onExportJson: () => void;
@@ -22,7 +38,13 @@ interface StarterBannerProps {
 
 export function StarterBanner({
   masteredCount,
-  onStartB1,
+  totalCount,
+  percentComplete,
+  codeChallengesPassed,
+  tierProgress,
+  nextZpdModuleId,
+  dismissed,
+  onStartNext,
   onMarkTier0Known,
   onLoadDemo,
   onExportJson,
@@ -46,77 +68,161 @@ export function StarterBanner({
     }
   };
 
+  if (dismissed) {
+    return (
+      <section
+        aria-label="Fortschritts-Kurzübersicht"
+        className="m3-card-tonal px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-4"
+      >
+        <div className="flex items-center gap-3.5">
+          <ProgressRing
+            value={percentComplete}
+            size={52}
+            thickness={6}
+            label="Gesamtfortschritt"
+            valueText={`${masteredCount} von ${totalCount} Modulen gemeistert (${percentComplete}%)`}
+            centerPrimary={`${percentComplete}%`}
+          />
+          <div className="space-y-0.5">
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+              {masteredCount}/{totalCount} Module gemeistert · {codeChallengesPassed}/19 Code-Challenges
+            </p>
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              {nextZpdModuleId
+                ? `Optimaler nächster Schritt (ZPD): Modul ${nextZpdModuleId}`
+                : 'Alle 19 Module gemeistert — halte dein Wissen mit 5-Min-Review frisch.'}
+            </p>
+          </div>
+        </div>
+
+        <button type="button" onClick={onStartNext} className="m3-btn-filled text-xs sm:text-sm">
+          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+          {nextZpdModuleId ? `Weiter mit ${nextZpdModuleId}` : 'Lernstudio öffnen'}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section
-      aria-label="Einstieg und Schnellaktionen"
-      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)]"
+      aria-label="Lern-Cockpit und Schnellstart"
+      className="m3-card-elevated p-5 sm:p-6 space-y-5"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-2xl space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            The Math Academy Way · Ohne Vorwissen oder Code
+      <div className="flex items-start justify-between gap-3 sm:gap-5">
+        <div className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+          <ProgressRing
+            value={percentComplete}
+            size={108}
+            thickness={10}
+            label="Gesamtfortschritt des Curriculums"
+            valueText={`${masteredCount} von ${totalCount} Modulen gemeistert (${percentComplete}%)`}
+            centerPrimary={`${percentComplete}%`}
+            centerSecondary={`${masteredCount}/${totalCount}`}
+          />
+
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Dual-Track: Management + Python/TS Code &amp; Primärquellen
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+              {masteredCount === 0
+                ? 'Dein strukturierter Pfad zu Agentic AI & Transformationsführung'
+                : `Willkommen zurück — ${masteredCount} von ${totalCount} Modulen gemeistert`}
+            </h1>
+            <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+              19 hierarchische Module mit verständlicher Management-Sicht, kommentiertem Python- &amp; TypeScript-Code, interaktiver Browser-Sandbox, 19 Labs &amp; Grafiken sowie geprüften ArXiv-/Standard-Primärquellen.
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container)] px-2.5 py-1 text-[var(--md-sys-color-on-surface)]">
+                <Code2 className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" aria-hidden="true" />
+                {codeChallengesPassed}/19 Code-Challenges bestanden
+              </span>
+            </div>
           </div>
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-            {masteredCount === 0
-              ? 'Dein strukturierter Pfad zu Agentic AI & Transformationsführung'
-              : `Willkommen zurück — ${masteredCount} von 19 Modulen gemeistert`}
-          </h1>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Lerne Schritt für Schritt im strikten Top-Down-Wissensgraph: Von deterministischer Software über Fehlerketten (<span className="font-mono">pⁿ</span>), RAG &amp; MCP bis zu Governance, CFO-ROI und 90-Tage-Transformation.
-          </p>
         </div>
 
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Einstiegs-Banner ausblenden"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+          aria-label="Willkommens-Details kompakt einklappen"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={onStartB1}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]"
-        >
+      {/* Tier 0–5 Compact Progress Strip */}
+      <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+        {tierProgress.map((t) => {
+          const pct = t.total > 0 ? Math.round((t.mastered / t.total) * 100) : 0;
+          return (
+            <div
+              key={t.tier}
+              className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 space-y-1.5"
+            >
+              <div className="flex items-center justify-between gap-1 text-[11px] font-semibold">
+                <span className="truncate text-[var(--md-sys-color-on-surface)]">
+                  Tier {t.tier}
+                </span>
+                <span className="font-mono text-[var(--md-sys-color-on-surface-variant)]">
+                  {t.mastered}/{t.total}
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-highest)]">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${pct}%`,
+                    backgroundColor:
+                      pct === 100
+                        ? 'var(--md-sys-color-tertiary)'
+                        : 'var(--md-sys-color-primary)',
+                  }}
+                />
+              </div>
+              <p className="truncate text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+                {t.label.replace(/^Tier \d · /, '')}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Actions */}
+      <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-[var(--md-sys-color-outline-variant)]/60">
+        <button type="button" onClick={onStartNext} className="m3-btn-filled text-xs sm:text-sm">
           <Play className="h-4 w-4" aria-hidden="true" />
-          Bei 0 starten: B1 öffnen
+          {masteredCount === 0
+            ? 'Bei 0 starten: B1 öffnen'
+            : nextZpdModuleId
+              ? `Nächster ZPD-Knoten: ${nextZpdModuleId}`
+              : 'Lernstudio öffnen'}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           onClick={onMarkTier0Known}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+          className="m3-btn-tonal text-xs"
         >
-          <FastForward className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-          Fortgeschritten: Tier 0 (B1–B4) als bekannt markieren
+          <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
+          Fortgeschritten: Tier 0 überspringen
         </button>
 
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <button
-            type="button"
-            onClick={onLoadDemo}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-          >
-            Demo-Stand laden
+          <button type="button" onClick={onLoadDemo} className="m3-btn-outlined text-xs">
+            Demo-Stand
           </button>
-          <button
-            type="button"
-            onClick={onExportJson}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-          >
+          <button type="button" onClick={onExportJson} className="m3-btn-outlined text-xs">
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export
           </button>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            className="m3-btn-outlined text-xs"
           >
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             Import

@@ -10,6 +10,12 @@
         if (saved === 'light' || saved === 'dark') {
           document.querySelector('meta[name="color-scheme"]').setAttribute('content', saved);
         }
+        var seed = localStorage.getItem('m3-seed-theme');
+        if (seed === 'google-blue' || seed === 'sage-green' || seed === 'ocean-teal' || seed === 'terracotta') {
+          document.documentElement.dataset.m3Seed = seed;
+        } else {
+          document.documentElement.dataset.m3Seed = 'google-blue';
+        }
       } catch (_) {}
     </script>
     <title>Agentic AI Mastery — Orchestration &amp; Transformationsführung</title>

@@ -24,7 +24,7 @@ export function QuickDefinePopover({
       id="quick-define-popover"
       {...({ popover: 'auto' } as Record<string, string>)}
       aria-labelledby="quick-define-title"
-      className="studio-popover fixed inset-x-4 bottom-4 sm:inset-auto sm:top-20 sm:right-6 z-50 w-auto sm:w-[26rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 text-[var(--text-primary)] shadow-[var(--shadow-lg)] m-0"
+      className="studio-popover fixed inset-x-4 bottom-4 sm:inset-auto sm:top-20 sm:right-6 z-50 w-auto sm:w-[26rem] max-w-[calc(100vw-2rem)] rounded-[28px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-5 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-3)] m-0"
     >
       {term ? (
         <div className="space-y-3.5">

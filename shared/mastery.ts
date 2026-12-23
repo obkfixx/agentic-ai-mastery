@@ -24,6 +24,7 @@ export function createDefaultModuleState(moduleId: ModuleId): ModuleProgressStat
     checkedCriteria: {},
     lastCoachFeedback: null,
     lastSocraticCheck: null,
+    codeChallengePassed: false,
   };
 }
 
@@ -528,6 +529,7 @@ export function sanitizeProgressPayload(raw: unknown): UserProgressPayload | nul
             typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString(),
         } satisfies SocraticCheckRecord;
       })(),
+      codeChallengePassed: Boolean(e.codeChallengePassed),
     };
   }
 
@@ -607,6 +609,7 @@ export function mergeProgress(
       checkedCriteria: { ...g.checkedCriteria, ...s.checkedCriteria },
       lastCoachFeedback: s.lastCoachFeedback ?? g.lastCoachFeedback ?? null,
       lastSocraticCheck: mergedSocratic,
+      codeChallengePassed: Boolean(s.codeChallengePassed || g.codeChallengePassed),
     };
   }
 
@@ -656,5 +659,61 @@ export function getMasteryStats(
     open,
     locked,
     percentComplete: Math.round(((mastered + review * 0.5) / total) * 100),
+  };
+}
+
+const TIER_SHORT_LABELS: Record<number, string> = {
+  0: 'Tier 0 · Grundlagen',
+  1: 'Tier 1 · Fundament',
+  2: 'Tier 2 · Workflow & Evals',
+  3: 'Tier 3 · Agenten & ROI',
+  4: 'Tier 4 · Produktion',
+  5: 'Tier 5 · Transformation',
+};
+
+export function getDeepProgressStats(
+  progress: UserProgressPayload,
+  nowMs = Date.now()
+): {
+  codeChallengesPassed: number;
+  tierProgress: Array<{
+    tier: 0 | 1 | 2 | 3 | 4 | 5;
+    label: string;
+    mastered: number;
+    total: number;
+  }>;
+} {
+  let codeChallengesPassed = 0;
+  const counts = new Map<number, { mastered: number; total: number }>();
+
+  for (let t = 0; t <= 5; t++) {
+    counts.set(t, { mastered: 0, total: 0 });
+  }
+
+  for (const mod of MODULES) {
+    const entry = counts.get(mod.tier)!;
+    entry.total += 1;
+    const status = getModuleStatus(mod.id, progress, nowMs);
+    if (status === 'mastered') {
+      entry.mastered += 1;
+    }
+    if (progress.modules[mod.id]?.codeChallengePassed) {
+      codeChallengesPassed += 1;
+    }
+  }
+
+  const tierProgress = ([0, 1, 2, 3, 4, 5] as const).map((tier) => {
+    const c = counts.get(tier) ?? { mastered: 0, total: 0 };
+    return {
+      tier,
+      label: TIER_SHORT_LABELS[tier],
+      mastered: c.mastered,
+      total: c.total,
+    };
+  });
+
+  return {
+    codeChallengesPassed,
+    tierProgress,
   };
 }

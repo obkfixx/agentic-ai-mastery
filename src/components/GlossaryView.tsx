@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { MODULE_MAP } from '../../shared/curriculum/index.ts';
 import { GLOSSARY_TERMS } from '../../shared/glossary.ts';
@@ -53,18 +53,18 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
   }, [query, category, activeLetter]);
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+    <div className="space-y-6">
+      <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               {GLOSSARY_TERMS.length} Fachbegriffe verständlich erklärt
             </div>
-            <h1 className="mt-1.5 text-xl font-semibold text-[var(--text-primary)]">
+            <h1 className="mt-2 text-xl sm:text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
               A–Z Begriffs-Glossar ohne Fachchinesisch
             </h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
               Jeder Begriff mit klarer Ein-Satz-Definition, Alltagsbild und direktem Sprung ins passende Lernmodul.
             </p>
           </div>
@@ -77,7 +77,7 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
               Glossar durchsuchen
             </label>
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]"
               aria-hidden="true"
             />
             <input
@@ -86,59 +86,68 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Begriff suchen (z. B. RAG, Fehlerkette, MCP, EU AI Act, JSON)…"
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2.5 pl-10 pr-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              className="w-full rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-2.5 pl-11 pr-10 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Suche leeren"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Kategorie-Filter">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  category === cat
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
-                    : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Kategorie-Filter">
+            {CATEGORIES.map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategory(cat)}
+                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors border ${
+                    active
+                      ? 'border-transparent bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
+                      : 'border-[var(--md-sys-color-outline-variant)] bg-transparent text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]'
+                  }`}
+                >
+                  {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {cat}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Anfangsbuchstaben A bis Z">
-            {letters.map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setActiveLetter(l)}
-                className={`min-w-7 rounded-md px-2 py-1 font-mono text-xs font-semibold transition-colors ${
-                  activeLetter === l
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {l}
-              </button>
-            ))}
+            {letters.map((l) => {
+              const active = activeLetter === l;
+              return (
+                <button
+                  key={l}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActiveLetter(l)}
+                  className={`min-w-8 min-h-8 rounded-full px-2 py-1 font-mono text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
+                      : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]'
+                  }`}
+                >
+                  {l}
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Terms Grid */}
       {filteredTerms.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
+        <div className="m3-card-tonal p-8 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
           Keine Begriffe gefunden. Setze die Filter zurück oder probiere einen anderen Suchbegriff.
         </div>
       ) : (
@@ -149,10 +158,10 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
               <article
                 key={term.id}
                 id={`glossary-term-${term.id}`}
-                className={`rounded-2xl border bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] flex flex-col justify-between gap-3.5 transition-colors ${
+                className={`rounded-3xl border-2 bg-[var(--md-sys-color-surface-container-lowest)] p-5 shadow-[var(--md-sys-elevation-1)] flex flex-col justify-between gap-3.5 transition-colors ${
                   isHighlighted
-                    ? 'border-2 border-[var(--accent)]'
-                    : 'border-[var(--border-subtle)]'
+                    ? 'border-[var(--md-sys-color-primary)]'
+                    : 'border-[var(--md-sys-color-outline-variant)]/70'
                 }`}
               >
                 <div className="space-y-2">

@@ -160,6 +160,7 @@ export interface ModuleProgressState {
   checkedCriteria: Record<number, boolean>;
   lastCoachFeedback?: CoachEvaluation | null;
   lastSocraticCheck?: SocraticCheckRecord | null;
+  codeChallengePassed?: boolean;
 }
 
 export interface UserProgressPayload {
@@ -225,3 +226,52 @@ export interface AuthUser {
   avatarUrl?: string | null;
   createdAt: string;
 }
+
+export type PrimarySourceKind = 'paper' | 'docs' | 'repo' | 'standard' | 'guide';
+
+export interface PrimarySource {
+  id: string;
+  title: string;
+  authorsOrOrg: string;
+  year: string;
+  kind: PrimarySourceKind;
+  url: string;
+  relevance: string;
+  keyTakeaway: string;
+}
+
+export type CodeLanguage = 'python' | 'typescript';
+
+export interface CodeExample {
+  id: string;
+  title: string;
+  language: CodeLanguage;
+  filename: string;
+  summary: string;
+  concepts: string[];
+  code: string;
+  expectedOutput: string;
+}
+
+export interface SandboxTestCase {
+  name: string;
+  assertionCode: string;
+  hint: string;
+}
+
+export interface InteractiveSandboxConfig {
+  title: string;
+  description: string;
+  starterCode: string;
+  solutionCode: string;
+  testCases: SandboxTestCase[];
+}
+
+export interface ModuleDeepDive {
+  moduleId: ModuleId;
+  architectureSummary: string;
+  primarySources: PrimarySource[];
+  codeExamples: [CodeExample, CodeExample];
+  sandbox: InteractiveSandboxConfig;
+}
+

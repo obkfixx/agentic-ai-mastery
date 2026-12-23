@@ -14,6 +14,7 @@ import {
 } from '@xyflow/react';
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
   Clock,
   Compass,
@@ -45,6 +46,7 @@ import type {
   TierNumber,
   UserProgressPayload,
 } from '../../shared/types.ts';
+import { resolveTheme, subscribeThemeChanges } from '../lib/theme.ts';
 
 type FocusFilter = 'all' | 'zpd' | 'open' | 'review' | 'mastered';
 
@@ -106,7 +108,7 @@ function SkillNodeCard({ data }: NodeProps<SkillFlowNode>) {
 
   return (
     <div
-      className={`w-[235px] rounded-xl border bg-[var(--bg-surface)] px-3.5 py-2.5 text-left transition-all ${
+      className={`w-[235px] rounded-2xl border bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2.5 text-left transition-all ${
         dimmed ? 'opacity-30' : 'opacity-100'
       }`}
       style={{
@@ -229,6 +231,14 @@ export function SkillGraphView({
   const [tierFilter, setTierFilter] = useState<TierNumber | 'all'>('all');
   const [viewMode, setViewMode] = useState<'graph' | 'list'>('graph');
   const [fitTrigger, setFitTrigger] = useState(0);
+  const [renderedTheme, setRenderedTheme] = useState<'light' | 'dark'>(() => resolveTheme());
+
+  useEffect(() => {
+    setRenderedTheme(resolveTheme());
+    return subscribeThemeChanges(() => {
+      setRenderedTheme(resolveTheme());
+    });
+  }, []);
 
   const stats = useMemo(() => getMasteryStats(progress), [progress]);
   const zpdModuleId = useMemo(() => getNextZpdModule(progress), [progress]);
@@ -338,9 +348,9 @@ export function SkillGraphView({
   const filteredModulesList = MODULES.filter(matchesFilter);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
+      <div className="m3-card-elevated flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Status-Filter">
           {(
             [
@@ -350,21 +360,25 @@ export function SkillGraphView({
               { id: 'review', label: `Review (${stats.review})` },
               { id: 'mastered', label: `Mastered (${stats.mastered})` },
             ] as const
-          ).map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFocusFilter(f.id)}
-              aria-pressed={focusFilter === f.id}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                focusFilter === f.id
-                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
-                  : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+          ).map((f) => {
+            const active = focusFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFocusFilter(f.id)}
+                aria-pressed={active}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  active
+                    ? 'border-transparent bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
+                    : 'border-[var(--md-sys-color-outline-variant)] bg-transparent text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]'
+                }`}
+              >
+                {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                {f.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -372,23 +386,25 @@ export function SkillGraphView({
             <button
               type="button"
               onClick={() => setTierFilter('all')}
-              className={`rounded-md px-2 py-1 text-xs font-medium ${
+              aria-pressed={tierFilter === 'all'}
+              className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                 tierFilter === 'all'
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
+                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]'
               }`}
             >
-              Alle Tiers
+              Alle
             </button>
             {([0, 1, 2, 3, 4, 5] as TierNumber[]).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTierFilter(t)}
-                className={`rounded-md px-2 py-1 font-mono text-xs font-medium ${
+                aria-pressed={tierFilter === t}
+                className={`rounded-full px-2 py-1 font-mono text-xs font-medium transition-colors ${
                   tierFilter === t
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
+                    : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]'
                 }`}
               >
                 T{t}
@@ -396,17 +412,17 @@ export function SkillGraphView({
             ))}
           </div>
 
-          <div className="h-4 w-px bg-[var(--border-subtle)] hidden sm:block" />
+          <div className="h-5 w-px bg-[var(--md-sys-color-outline-variant)] hidden sm:block" />
 
-          <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
+          <div className="inline-flex rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('graph')}
               aria-pressed={viewMode === 'graph'}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 viewMode === 'graph'
-                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
-                  : 'text-[var(--text-muted)]'
+                  ? 'bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-1)] font-semibold'
+                  : 'text-[var(--md-sys-color-on-surface-variant)]'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -416,10 +432,10 @@ export function SkillGraphView({
               type="button"
               onClick={() => setViewMode('list')}
               aria-pressed={viewMode === 'list'}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
-                  : 'text-[var(--text-muted)]'
+                  ? 'bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-1)] font-semibold'
+                  : 'text-[var(--md-sys-color-on-surface-variant)]'
               }`}
             >
               <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -433,15 +449,15 @@ export function SkillGraphView({
       <div className="grid gap-5 lg:grid-cols-[1fr_360px] items-start">
         {/* Left: Graph Canvas or Accessible List */}
         {viewMode === 'graph' ? (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--text-muted)]">
+          <div className="m3-card-elevated overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] px-5 py-2.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
               <span>
                 Strikter Top-Down-DAG (Tier 0 → Tier 5) · Klicken zum Inspizieren, Doppelklick öffnet Lernstudio
               </span>
               <button
                 type="button"
                 onClick={() => setFitTrigger((c) => c + 1)}
-                className="font-medium text-[var(--accent)] hover:underline"
+                className="font-semibold text-[var(--md-sys-color-primary)] hover:underline"
               >
                 Ansicht einpassen
               </button>
@@ -452,6 +468,7 @@ export function SkillGraphView({
                   nodes={nodes}
                   edges={edges}
                   nodeTypes={NODE_TYPES}
+                  forceColorMode={renderedTheme}
                   onNodeClick={(_evt, node) => onSelectModule(node.id as ModuleId)}
                   onNodeDoubleClick={(_evt, node) => onOpenLesson(node.id as ModuleId)}
                   fitView
@@ -469,10 +486,10 @@ export function SkillGraphView({
                     zoomable
                     nodeColor={(n) => {
                       const status = (n.data as SkillNodeData | undefined)?.status;
-                      if (status === 'mastered') return '#137333';
-                      if (status === 'review') return '#b06000';
+                      if (status === 'mastered') return '#146c2e';
+                      if (status === 'review') return '#8f4f00';
                       if (status === 'open') return '#0b57d0';
-                      return '#94a3b8';
+                      return '#8d97aa';
                     }}
                   />
                   <FitViewOnTrigger trigger={fitTrigger} />
@@ -489,7 +506,7 @@ export function SkillGraphView({
                 <section
                   key={tierNum}
                   aria-label={TIER_META[tierNum].title}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-sm)] space-y-3"
+                  className="m3-card-elevated p-5 space-y-3"
                 >
                   <div>
                     <h2 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -569,7 +586,7 @@ export function SkillGraphView({
         {/* Right: Sticky Inspector + ZPD/FIRe Panel */}
         <aside className="space-y-4 lg:sticky lg:top-20" aria-label="Modul-Inspektor und Lernsteuerung">
           {/* Selected Module Inspector */}
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] space-y-4">
+          <div className="m3-card-elevated p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--text-primary)]">

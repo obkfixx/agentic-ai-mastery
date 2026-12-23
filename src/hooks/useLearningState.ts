@@ -308,6 +308,37 @@ export function useLearningState() {
     [updateProgress]
   );
 
+  const markCodeChallengePassed = useCallback(
+    (moduleId: ModuleId, passed = true) => {
+      let newlyPassed = false;
+      updateProgress((prev) => {
+        const cur = getModuleState(prev, moduleId);
+        if (Boolean(cur.codeChallengePassed) === passed) return prev;
+        if (passed && !cur.codeChallengePassed) newlyPassed = true;
+        return {
+          ...prev,
+          modules: {
+            ...prev.modules,
+            [moduleId]: {
+              ...cur,
+              codeChallengePassed: passed,
+            },
+          },
+          updatedAt: new Date().toISOString(),
+        };
+      });
+      if (newlyPassed) {
+        const modTitle = MODULE_MAP[moduleId]?.shortTitle ?? moduleId;
+        showToast(
+          `Code-Challenge in ${moduleId} bestanden!`,
+          `Alle Tests für „${modTitle}“ erfolgreich durchlaufen.`,
+          'success'
+        );
+      }
+    },
+    [showToast, updateProgress]
+  );
+
   const completeModule = useCallback(
     (moduleId: ModuleId) => {
       let credited: ModuleId[] = [];
@@ -482,6 +513,7 @@ export function useLearningState() {
       toggleCriterion,
       saveCoachEvaluation,
       saveSocraticCheck,
+      markCodeChallengePassed,
       completeModule,
       markNeedsReview,
       applyReviewResult,
@@ -518,6 +550,7 @@ export function useLearningState() {
       toggleCriterion,
       saveCoachEvaluation,
       saveSocraticCheck,
+      markCodeChallengePassed,
       completeModule,
       markNeedsReview,
       applyReviewDrillResult,

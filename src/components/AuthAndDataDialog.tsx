@@ -1,4 +1,5 @@
 import {
+  Check,
   CheckCircle2,
   Database,
   Download,
@@ -19,10 +20,15 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { AuthUser, CoachProvider } from '../../shared/types.ts';
 import { attachDialogHelpers, closeDialogWithMotion } from '../lib/dialog.ts';
 import {
+  getStoredSeedTheme,
   getStoredThemePreference,
   getSystemTheme,
+  M3_SEED_THEMES,
+  resolveTheme,
+  setSeedTheme,
   setThemePreference,
   subscribeThemeChanges,
+  type M3SeedTheme,
   type ThemePreference,
 } from '../lib/theme.ts';
 
@@ -97,11 +103,15 @@ export function AuthAndDataDialog({
     getStoredThemePreference()
   );
   const [sysTheme, setSysTheme] = useState<'light' | 'dark'>(() => getSystemTheme());
+  const [seedTheme, setSeedThemeState] = useState<M3SeedTheme>(() => getStoredSeedTheme());
+  const [renderedTheme, setRenderedTheme] = useState<'light' | 'dark'>(() => resolveTheme());
 
   useEffect(() => {
     return subscribeThemeChanges(() => {
       setThemePref(getStoredThemePreference());
       setSysTheme(getSystemTheme());
+      setSeedThemeState(getStoredSeedTheme());
+      setRenderedTheme(resolveTheme());
     });
   }, []);
 
@@ -583,6 +593,44 @@ export function AuthAndDataDialog({
                       >
                         <Icon className="h-4 w-4" aria-hidden="true" />
                         <span className="text-center leading-tight">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Material You Seed Theme Picker */}
+              <div className="space-y-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
+                  Material You Farbpalette
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Material You Farbpalette">
+                  {M3_SEED_THEMES.map((opt) => {
+                    const active = seedTheme === opt.id;
+                    const hex = renderedTheme === 'dark' ? opt.darkPreviewHex : opt.previewHex;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setSeedTheme(opt.id)}
+                        className={`flex items-center gap-2 rounded-full border-2 px-3 py-2 text-xs font-medium transition-colors ${
+                          active
+                            ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
+                            : 'border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] text-[var(--md-sys-color-on-surface)] hover:border-[var(--md-sys-color-primary)]'
+                        }`}
+                      >
+                        <span
+                          className="m3-seed-swatch inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-black/15"
+                          style={{
+                            backgroundColor: hex,
+                            color: renderedTheme === 'dark' ? '#101418' : '#ffffff',
+                          }}
+                        >
+                          {active && <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />}
+                        </span>
+                        <span className="truncate">{opt.label}</span>
                       </button>
                     );
                   })}

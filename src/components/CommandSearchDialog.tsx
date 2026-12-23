@@ -1,24 +1,26 @@
-import { ArrowRight, BookOpen, FlaskConical, Network, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Code2, FileText, FlaskConical, Network, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MODULES } from '../../shared/curriculum/index.ts';
+import { ALL_PRIMARY_SOURCES } from '../../shared/curriculum/deepdives/index.ts';
 import { GLOSSARY_TERMS } from '../../shared/glossary.ts';
 import type { ModuleId } from '../../shared/types.ts';
 import { attachDialogHelpers, closeDialogWithMotion } from '../lib/dialog.ts';
 
 interface SearchEntry {
   key: string;
-  kind: 'module' | 'lab' | 'term';
+  kind: 'module' | 'lab' | 'term' | 'source' | 'code';
   badge: string;
   title: string;
   subtitle: string;
   moduleId?: ModuleId;
+  openCodeTab?: boolean;
   termId?: string;
 }
 
 interface CommandSearchDialogProps {
   open: boolean;
   onClose: () => void;
-  onSelectModule: (id: ModuleId) => void;
+  onSelectModule: (id: ModuleId, initialStep?: 1 | 2 | 3 | 4) => void;
   onSelectGlossaryTerm: (termId: string) => void;
 }
 
@@ -64,6 +66,16 @@ export function CommandSearchDialog({
       moduleId: m.id,
     }));
 
+    const codeEntries: SearchEntry[] = MODULES.map((m) => ({
+      key: `code-${m.id}`,
+      kind: 'code',
+      badge: `Code & Sandbox · ${m.id}`,
+      title: `${m.id}: Python, TypeScript & Sandbox`,
+      subtitle: `Kommentierter Code & Primärquellen für ${m.shortTitle}`,
+      moduleId: m.id,
+      openCodeTab: true,
+    }));
+
     const labEntries: SearchEntry[] = MODULES.filter((m) => Boolean(m.labId)).map((m) => ({
       key: `lab-${m.id}`,
       kind: 'lab',
@@ -71,6 +83,16 @@ export function CommandSearchDialog({
       title: m.labTitle!,
       subtitle: `Interaktives Labor in Modul ${m.id}: ${m.shortTitle}`,
       moduleId: m.id,
+    }));
+
+    const sourceEntries: SearchEntry[] = ALL_PRIMARY_SOURCES.map((s) => ({
+      key: `src-${s.url}`,
+      kind: 'source',
+      badge: `Primärquelle · ${s.moduleIds.join(', ')}`,
+      title: s.title,
+      subtitle: `${s.authorsOrOrg} (${s.year}) — ${s.keyTakeaway}`,
+      moduleId: s.moduleIds[0],
+      openCodeTab: true,
     }));
 
     const termEntries: SearchEntry[] = GLOSSARY_TERMS.map((t) => ({
@@ -82,7 +104,7 @@ export function CommandSearchDialog({
       termId: t.id,
     }));
 
-    return [...modEntries, ...labEntries, ...termEntries];
+    return [...modEntries, ...sourceEntries, ...codeEntries, ...labEntries, ...termEntries];
   }, []);
 
   const results = useMemo(() => {
@@ -95,14 +117,14 @@ export function CommandSearchDialog({
           e.subtitle.toLowerCase().includes(q) ||
           e.badge.toLowerCase().includes(q)
       )
-      .slice(0, 14);
+      .slice(0, 16);
   }, [allEntries, query]);
 
   const activateEntry = (entry: SearchEntry) => {
     const dialog = dialogRef.current;
     void closeDialogWithMotion(dialog);
     if (entry.moduleId) {
-      onSelectModule(entry.moduleId);
+      onSelectModule(entry.moduleId, entry.openCodeTab ? 2 : 1);
     } else if (entry.termId) {
       onSelectGlossaryTerm(entry.termId);
     }
@@ -126,100 +148,109 @@ export function CommandSearchDialog({
   return (
     <dialog
       ref={dialogRef}
-      {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
-      className="studio-dialog w-[min(42rem,calc(100vw-2rem))] rounded-2xl p-0 overflow-hidden"
+      className="studio-dialog w-[min(42rem,calc(100vw-2rem))] rounded-[28px] p-0 overflow-hidden"
     >
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
-        <h1 id={titleId} className="text-sm font-semibold text-[var(--text-primary)]">
-          Schnellsuche · Module, Mini-Labs &amp; Glossar
-        </h1>
-        <button
-          type="button"
-          onClick={() => void closeDialogWithMotion(dialogRef.current)}
-          aria-label="Suche schließen"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
+      <div className="border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-4">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h2 id={titleId} className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+            Schnellsuche · Module, Code, Primärquellen &amp; Glossar
+          </h2>
+          <button
+            type="button"
+            onClick={() => void closeDialogWithMotion(dialogRef.current)}
+            aria-label="Suche schließen"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
 
-      <div className="p-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
         <div className="relative">
           <label htmlFor={inputId} className="visually-hidden">
-            Suchbegriff eingeben
+            Sucheingabe
           </label>
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]"
             aria-hidden="true"
           />
           <input
             ref={inputRef}
             id={inputId}
             type="search"
-            autoFocus
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Suche z. B. B1, Fehlerkette, ROI, MCP, Halluzination, CoE…"
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2 pl-9 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+            placeholder="Suche z. B. ReAct, OWASP, MCP, LoRA, Sandbox, EU AI Act…"
+            className="w-full rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] py-2.5 pl-11 pr-4 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]"
           />
         </div>
       </div>
 
-      <div className="max-h-[56vh] overflow-y-auto p-2 space-y-1">
+      <div className="max-h-[24rem] overflow-y-auto p-3 space-y-1">
         {results.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-[var(--text-muted)]">
-            Keine passenden Treffer gefunden.
+          <p className="p-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
+            Keine Treffer für „{query}“.
           </p>
         ) : (
           results.map((entry, idx) => {
-            const Icon =
-              entry.kind === 'lab'
-                ? FlaskConical
-                : entry.kind === 'term'
-                  ? BookOpen
-                  : Network;
             const active = idx === activeIndex;
+            const Icon =
+              entry.kind === 'module'
+                ? Network
+                : entry.kind === 'lab'
+                  ? FlaskConical
+                  : entry.kind === 'code'
+                    ? Code2
+                    : entry.kind === 'source'
+                      ? FileText
+                      : BookOpen;
             return (
               <button
                 key={entry.key}
                 type="button"
                 onClick={() => activateEntry(entry)}
                 onMouseEnter={() => setActiveIndex(idx)}
-                className={`w-full text-left rounded-xl px-3 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+                className={`w-full rounded-2xl px-3.5 py-2.5 text-left transition-colors flex items-start justify-between gap-3 ${
                   active
-                    ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                    : 'hover:bg-[var(--bg-subtle)]'
+                    ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
+                    : 'text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-low)]'
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <Icon
                     className={`h-4 w-4 shrink-0 mt-0.5 ${
-                      active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                      active
+                        ? 'text-[var(--md-sys-color-primary)]'
+                        : 'text-[var(--md-sys-color-on-surface-variant)]'
                     }`}
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-mono font-semibold text-[var(--accent)]">
-                      {entry.badge}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[10px] font-semibold uppercase text-[var(--md-sys-color-primary)]">
+                        {entry.badge}
+                      </span>
                     </div>
-                    <div className="text-sm font-semibold text-[var(--text-primary)] truncate">
-                      {entry.title}
-                    </div>
-                    <div className="text-xs text-[var(--text-secondary)] truncate">
+                    <p className="text-sm font-semibold truncate">{entry.title}</p>
+                    <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] line-clamp-1">
                       {entry.subtitle}
-                    </div>
+                    </p>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 mt-1 opacity-70" aria-hidden="true" />
               </button>
             );
           })
         )}
+      </div>
+
+      <div className="border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-2.5 text-[11px] text-[var(--md-sys-color-on-surface-variant)] flex items-center justify-between">
+        <span>↑/↓ navigieren · Enter öffnen · Esc schließen</span>
+        <span className="font-mono">{allEntries.length} Einträge</span>
       </div>
     </dialog>
   );

@@ -76,38 +76,30 @@ export function ReviewSessionView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Header & Controls */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+      <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               FIRe Spaced Repetition (Fractional Implicit Repetition)
             </div>
-            <h1 className="text-xl font-semibold text-[var(--text-primary)]">
+            <h1 className="text-xl sm:text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
               5-Minuten-Review-Session &amp; Erinnerungskurve
             </h1>
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
               Wenn du ein Aufbau-Modul meisterst, frischen sich alle Grundlagen automatisch um <strong>+20 %</strong> auf. Themen, die länger nicht berührt wurden, sinken langsam unter 60 % und landen hier gezielt in deinem kurzen Review-Kartendeck.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onSimulateSevenDays}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
-            >
-              <Clock className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+            <button type="button" onClick={onSimulateSevenDays} className="m3-btn-tonal text-xs">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               +7 Tage Decay simulieren
             </button>
             {progress.simulatedDaysOffset > 0 && (
-              <button
-                type="button"
-                onClick={onResetSimulation}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-              >
+              <button type="button" onClick={onResetSimulation} className="m3-btn-outlined text-xs">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Zeitraffer zurücksetzen (+{progress.simulatedDaysOffset} Tage)
               </button>
@@ -116,20 +108,16 @@ export function ReviewSessionView({
         </div>
 
         {dueModules.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-            <div className="text-sm text-[var(--text-secondary)]">
-              <strong className="text-[var(--text-primary)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4">
+            <div className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+              <strong className="text-[var(--md-sys-color-on-surface)]">
                 {dueModules.filter((d) => d.isDue).length} fällige/schwächere Module
               </strong>{' '}
               von {dueModules.length} bereits gemeisterten Modulen im Speicher.
             </div>
-            <button
-              type="button"
-              onClick={startSession}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]"
-            >
+            <button type="button" onClick={startSession} className="m3-btn-filled text-sm">
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              5-Minuten-Review-Session starten ({Math.min(5, dueModules.length)} Karten)
+              5-Minuten-Review starten ({Math.min(5, dueModules.length)} Karten)
             </button>
           </div>
         )}
