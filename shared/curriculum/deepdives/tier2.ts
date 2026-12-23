@@ -4,7 +4,201 @@ export const TIER_2_DEEP_DIVES: ModuleDeepDive[] = [
   {
     moduleId: 'W1',
     architectureSummary:
-      'Use-Case-Discovery ist eine System-Design- und Portfolio-Entscheidung vor der ersten Zeile Prompt-Code: Statt isolierter Demos ("Solution in search of a problem") werden echte Geschäfts-Engpässe anhand von Volumen, Baseline-Zeitverlust, Daten-Reife, strategischem Fit und Fehlerkosten quantifiziert. Die Lieferstrategie folgt dem Prinzip Buy → Orchestrate → Build: Standard-Arbeitsplatzfunktionen einkaufen (Buy), differenzierende Kernprozesse über bestehende APIs sowie Cloud- oder Open-Weight-Modelle orchestrieren (Orchestrate), strukturierte Zahlenprognosen klassischem ML zuweisen und eigene Basismodelle (Build) nur in extremen Sonderfällen erwägen. Eine saubere Trennung der Architektur-Verantwortlichkeiten hält die Lösung über Modellgenerationen hinweg austauschbar.',
+      'Gute KI-Transformation beginnt vor der ersten Entwicklungswoche als nüchterne Portfolio-Entscheidung: Erst Volumen, Fehlerkosten und Datenreife quantifizieren, dann die einfachste tragfähige Lieferform wählen. Standardfunktionen wie Meeting-Transkription werden eingekauft (Buy), differenzierende Kernprozesse über austauschbare APIs verknüpft (Orchestrate), strukturierte Zahlenprognosen gehören in klassisches Predictive ML — und eigene Basismodelle (Build) lohnen fast nie. Gleichzeitig verschiebt Agentic Coding im Software-Lebenszyklus (SDLC) die Kostenstruktur: Das reine Tippen von Code wird viel schneller und günstiger, wodurch Spezifikation, Qualitätssicherung (QA), Sicherheit und Architektur zum echten Engpass und Verhandlungspunkt werden.',
+    mustKnowTakeaways: [
+      'Lieferstrategie in klarer Reihenfolge: Buy (Standard) → Orchestrate (Kernprozess per API) → Build (Ausnahme). Eigene Basismodelle sind für 99 % der Unternehmen wirtschaftlich unsinnig.',
+      'Nicht jedes Prognoseproblem braucht ein LLM: Strukturierte Tabellen (Churn, Nachfrage, Ausfall) sind bei klassischem Predictive ML deutlich günstiger und kalibrierter.',
+      'Agentic Coding senkt die reine Programmierzeit deutlich — aber ohne starke Spezifikation, automatisierte Tests und Code-Review entstehen Wartungsschulden im Zeitraffer.',
+      'Hochrisiko-Use-Cases (z. B. EU-AI-Act-Hochrisiko wie Bewerber-Ranking) mit schwacher Datenreife gehören bewusst auf „defer“ statt in den ersten Pilot.',
+    ],
+    devTranslations: [
+      {
+        devSays: '„Wir folgen Buy / Orchestrate / Build mit austauschbarer Modellschicht.“',
+        plainMeaning:
+          'Standard-Tools mieten, eigene Prozesse über stabile API-Schnittstellen steuern (damit Modelle austauschbar bleiben) und nur im echten Sonderfall selbst grundlegend bauen.',
+        businessImpact:
+          'Schützt vor Millionen-Fehlinvestitionen und Vendor Lock-in: Wenn morgen ein besseres oder günstigeres Modell erscheint, wird nur der Stecker getauscht.',
+      },
+      {
+        devSays: '„Predictive ML vs. LLM — falsche Werkzeugwahl treibt TCO hoch.“',
+        plainMeaning:
+          'Klassisches ML rechnet statistische Muster auf Tabellen; LLMs verstehen und erzeugen Sprache.',
+        businessImpact:
+          'Senkt laufende Cloud-Kosten oft um eine Größenordnung und liefert nachvollziehbarere Risikozahlen für Vorstand und Revision.',
+      },
+      {
+        devSays: '„Durch Agentic Coding im SDLC sinkt unsere Build-Phase spürbar — QA wird der Engpass.“',
+        plainMeaning:
+          'KI-Codierassistenten erzeugen Code-Entwürfe und Gerüste deutlich schneller; Menschen verbringen ihre Zeit nun stärker bei Fachkonzept, Sicherheitsprüfung, Tests und Abnahme.',
+        businessImpact:
+          'Verändert Verhandlungen mit IT-Dienstleistern und Budgetplanung: Reine Coding-Personentage sinken, Investitionen in Evals, QA und Architektur steigen.',
+      },
+    ],
+    blueprint: {
+      title: 'Portfolio- & SDLC-Entscheidungsbogen (Wave 1)',
+      filename: 'portfolio_decision_record.json',
+      format: 'json',
+      subtitle: 'Kompakte Freigabe-Schablone vor Budget-Commit und Agentur-Beauftragung',
+      code: `{
+  "useCaseId": "UC-2026-04-claims-to-erp",
+  "problemType": "unstructured_text_to_process",
+  "deliveryMode": "orchestrate",
+  "alternativeChecked": {
+    "saasBuyOption": "no_fit_for_legacy_erp",
+    "predictiveMlOption": "not_applicable_free_text"
+  },
+  "baselineAndRisk": {
+    "hoursSavedPerMonth": 600,
+    "dataReadinessScore": 4,
+    "errorCostLevel": 2,
+    "waveDecision": "wave_1"
+  },
+  "sdlcAssumptions": {
+    "agenticCodingUsed": true,
+    "qaSecurityEvalSharePct": 40,
+    "modelLayerSwappable": true
+  }
+}`,
+      annotations: [
+        {
+          label: 'deliveryMode & alternativeChecked',
+          explanation:
+            'Belegt ausdrücklich, dass Buy und klassisches Predictive ML vor einer Eigen-Orchestrierung geprüft und begründet verworfen wurden.',
+        },
+        {
+          label: 'baselineAndRisk',
+          explanation:
+            'Verknüpft echten Zeithebel (600 h/Monat) mit Datenreife und Fehlerkosten, bevor Budget für Wave 1 freigegeben wird.',
+        },
+        {
+          label: 'agenticCodingUsed & qaSecurityEvalSharePct',
+          explanation:
+            'Berücksichtigt schnellere Code-Erstellung ehrlich im Angebot und reserviert 40 % des Aufwands für QA, Security und Evals.',
+        },
+        {
+          label: 'modelLayerSwappable',
+          explanation:
+            'Garantiert saubere API-Grenzen, damit ein späterer Modell- oder Anbieterwechsel keinen Neubau des Kernsystems erzwingt.',
+        },
+      ],
+    },
+    meetingQuestions: [
+      {
+        question:
+          'Warum scheiden „Buy“ oder klassisches Predictive ML hier aus — was genau rechtfertigt eine eigene Orchestrierung oder Eigenentwicklung?',
+        goodAnswer:
+          'Standard-SaaS bildet unsere Kern-ERP-Regeln nicht ab; wegen freier Texte scheidet reines Predictive ML aus, also orchestrieren wir austauschbare APIs.',
+        redFlag:
+          '„Wir wollen hier einfach volle Flexibilität behalten und unser eigenes KI-Fundament aufbauen.“',
+      },
+      {
+        question:
+          'Wie verändert Agentic Coding Ihre Aufwandsschätzung — wie hoch ist der Anteil für Coding versus Fachkonzept, QA, Security-Checks und Wartbarkeit?',
+        goodAnswer:
+          'Reines Coding schrumpft spürbar; dafür kalkulieren wir transparent Zeit für klare Schnittstellen, automatisierte Eval-Tests, Code-Reviews und Betriebshandbuch.',
+        redFlag:
+          '„Wir kalkulieren weiterhin traditionelle 120 Coding-Personentage — und Tests macht die KI praktisch umsonst mit.“',
+      },
+      {
+        question:
+          'Welche Datenreife und Fehlerkosten liegen vor — und welche Kriterien zwingen diesen Fall bewusst auf defer?',
+        goodAnswer:
+          'Klare Baseline in Stunden/Euro, definierte Datenquellen und harte Stopp-Regel für Hochrisiko-Fälle (z. B. HR-Entscheidungen) ohne reife Datenbasis.',
+        redFlag:
+          '„Wir starten jetzt einfach mal einen kleinen Piloten und definieren den Business Case nach den ersten Demos.“',
+      },
+    ],
+    dialogueCheck: {
+      title: 'Meeting-Check: Portfolio, Lieferform & Agentic Coding',
+      description:
+        'Prüfe in drei Budget- und Strategiegesprächen deine Verhandlungssicherheit auf Augenhöhe.',
+      scenarios: [
+        {
+          id: 'W1-DLG-1',
+          speakerRole: 'Bereichsleiter IT-Innovation',
+          statement:
+            '„Für echte technologische Unabhängigkeit sollten wir 900.000 EUR einplanen und ein eigenes kleines Basis-LLM von Grund auf für unsere internen Memos trainieren.“',
+          options: [
+            {
+              id: 'a',
+              label: 'Zustimmen, weil eigene Modellgewichte automatisch den höchsten Wettbewerbsvorteil sichern.',
+              rationale:
+                'Interne Memos differenzieren das Geschäft kaum; Wartung, Training und Qualitätsrückstand gegenüber fertigen Modellen vernichten das Budget.',
+            },
+            {
+              id: 'b',
+              label: 'Auf 450.000 EUR halbieren und den Umfang des eigenen Basismodells etwas verkleinern.',
+              rationale:
+                'Auch ein halbes eigenes Basismodell ist für Standard-Textprozesse fast immer eine Fehlinvestition.',
+            },
+            {
+              id: 'c',
+              label:
+                'Stoppen und auf Buy oder Orchestrate mit austauschbarer Modellschicht (Cloud oder gehostetes Open-Weight-Modell) umschwenken.',
+              rationale:
+                'Sichert sofortige Souveränität über Daten und API-Grenzen zu einem Bruchteil von Kosten und Risiko.',
+            },
+          ],
+          bestOptionId: 'c',
+        },
+        {
+          id: 'W1-DLG-2',
+          speakerRole: 'Geschäftsführer Entwicklungsdienstleister',
+          statement:
+            '„Unsere Teams entwickeln natürlich hochproduktiv mit Agentic Coding — bei der Festpreis-Schätzung bleiben wir wegen der hohen Qualität aber beim klassischen 100-PT-Coding-Ansatz, QA machen wir am Ende schlank mit.“',
+          options: [
+            {
+              id: 'a',
+              label: 'Den alten Satz akzeptieren, da Agentic Coding vor allem die Marge des Anbieters schützen sollte.',
+              rationale:
+                'Verschenkt Verhandlungsspielraum und lässt gleichzeitig das größte Risiko — zu wenig QA und Review — unbesetzt.',
+            },
+            {
+              id: 'b',
+              label:
+                'Nachhaken und umschichten: Schnellere Code-Erstellung muss sich im Build-Aufwand zeigen — freiwerdendes Budget gezielt in Spezifikation, Evals, Security und Code-Review verankern.',
+              rationale:
+                'Realistische moderne SDLC-Steuerung: weniger Tippzeit zahlen, deutlich mehr Qualitäts- und Sicherheitsnachweis einfordern.',
+            },
+            {
+              id: 'c',
+              label: 'Den Preis pauschal um 80 % kürzen, weil KI-Tools praktisch die ganze Arbeit allein erledigen.',
+              rationale:
+                'Unfair und gefährlich: Schneller Rohcode ohne gründliche Architektur, Tests und Integration führt direkt zu teuren Produktionsschäden.',
+            },
+          ],
+          bestOptionId: 'b',
+        },
+        {
+          id: 'W1-DLG-3',
+          speakerRole: 'Leitung CRM & Bestandskunden',
+          statement:
+            '„Unsere 10 Millionen sauberen SQL-Zeilen sollen künftig von einem großen Sprachmodell gelesen werden, um das Abwanderungsrisiko je Kunde vorherzusagen.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                'Auf klassisches Predictive ML umlenken — strukturierte Tabellenprognosen sind dort erheblich günstiger, schneller und besser kalibriert.',
+              rationale:
+                'Perfektes Beispiel für disziplinierte Modellwahl vor Projektstart.',
+            },
+            {
+              id: 'b',
+              label: 'Ein besonders großes Kontextfenster buchen, damit alle 10 Millionen Zeilen hineinpassen.',
+              rationale:
+                'Technisch ungeeignet, extrem teuer und liefert schlechte Wahrscheinlichkeiten.',
+            },
+            {
+              id: 'c',
+              label: 'Den Vorschlag annehmen, wenn ein LLM-as-a-Judge die Prognosen nachträglich plausibilisiert.',
+              rationale:
+                'Fügt noch mehr Kosten und Verzerrung auf eine bereits falsch gewählte Architektur hinzu.',
+            },
+          ],
+          bestOptionId: 'a',
+        },
+      ],
+    },
     primarySources: [
       {
         id: 'w1-effective-agents',
@@ -43,232 +237,215 @@ export const TIER_2_DEEP_DIVES: ModuleDeepDive[] = [
           'Stabile Grenzen zwischen Orchestrierung, Daten, Autorisierung und Policies ermöglichen austauschbare Modelle ohne Umbau des Kernsystems.',
       },
     ],
-    codeExamples: [
-      {
-        id: 'w1-py-portfolio-triage',
-        title: 'Use-Case-Scoring & Q1-Budget-Board (Python)',
-        language: 'python',
-        filename: 'use_case_portfolio_triage.py',
-        summary:
-          'Bewertet ein Backlog aus fünf KI-Ideen, vergibt die Lieferstrategie (Buy/Orchestrate/Predictive ML/Reject) und wählt die Wave-1-Sieger innerhalb eines Quartalsbudgets.',
-        concepts: ['Use-Case-Scoring', 'Build/Buy/Orchestrate', 'Budget-Knapsack', 'Wave-1-Triage'],
-        code: `"""W1: Use-Case-Discovery, Scoring & Build/Buy/Orchestrate (Python stdlib)."""
-
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class UseCaseIdea:
-    name: str
-    hours_saved_per_month: float
-    data_readiness: int  # 1..5
-    error_cost: int  # 1..5 (5 = kritisch/EU AI Act Hochrisiko)
-    strategic_fit: int  # 1..5
-    est_budget_k_eur: int
-    delivery_mode: str  # "buy" | "orchestrate" | "predictive_ml" | "build"
-
-
-def score_idea(idea: UseCaseIdea) -> tuple[float, str]:
-    """Berechnet Priority-Score (0..5) und Wave-Zuweisung."""
-    impact = min(idea.hours_saved_per_month / 100.0, 5.0)
-    raw = impact * 0.35 + idea.data_readiness * 0.30 + idea.strategic_fit * 0.35 - idea.error_cost * 0.25
-    score = round(max(0.0, min(5.0, raw)), 2)
-    if (idea.error_cost >= 5 and idea.data_readiness < 4) or score < 2.0 or idea.delivery_mode == "build":
-        return score, "defer"
-    if score >= 3.2 and idea.data_readiness >= 3:
-        return score, "wave_1"
-    return score, "wave_2"
-
-
-def main() -> None:
-    ideas = [
-        UseCaseIdea("Schadensmeldung -> ERP", 600, 4, 2, 5, 65, "orchestrate"),
-        UseCaseIdea("Meeting-Transkription", 280, 5, 1, 3, 18, "buy"),
-        UseCaseIdea("Churn-Score Tabellendaten", 320, 4, 2, 4, 35, "predictive_ml"),
-        UseCaseIdea("Auto-Bewerber-Ranking", 400, 3, 5, 4, 80, "orchestrate"),
-        UseCaseIdea("Eigenes Basis-LLM trainieren", 200, 2, 4, 2, 900, "build"),
-    ]
-
-    ranked = sorted(
-        [(idea, *score_idea(idea)) for idea in ideas],
-        key=lambda row: -row[1],
-    )
-    budget_left = 100
-    print("=== Q1-Portfolio-Triage (Budget-Deckel: 100k EUR) ===")
-    for idea, score, wave in ranked:
-        approved = False
-        if wave == "wave_1" and idea.est_budget_k_eur <= budget_left:
-            budget_left -= idea.est_budget_k_eur
-            approved = True
-        flag = "FREIGEGEBEN" if approved else wave.upper()
-        print(f"- {idea.name:30s} | Score={score:.2f} | Modus={idea.delivery_mode:13s} | {idea.est_budget_k_eur:3d}k | {flag}")
-    print(f"Restbudget Q1: {budget_left}k EUR")
-
-
-if __name__ == "__main__":
-    main()
-`,
-        expectedOutput: `=== Q1-Portfolio-Triage (Budget-Deckel: 100k EUR) ===
-- Schadensmeldung -> ERP         | Score=4.20 | Modus=orchestrate   |  65k | FREIGEGEBEN
-- Meeting-Transkription          | Score=3.28 | Modus=buy           |  18k | FREIGEGEBEN
-- Churn-Score Tabellendaten      | Score=3.22 | Modus=predictive_ml |  35k | WAVE_1
-- Auto-Bewerber-Ranking          | Score=2.45 | Modus=orchestrate   |  80k | DEFER
-- Eigenes Basis-LLM trainieren   | Score=1.00 | Modus=build         | 900k | DEFER
-Restbudget Q1: 17k EUR`,
-      },
-      {
-        id: 'w1-ts-portfolio-triage',
-        title: 'Gewichtetes Portfolio-Ranking & Lieferstrategie (TypeScript)',
-        language: 'typescript',
-        filename: 'useCasePortfolioTriage.ts',
-        summary:
-          'Wendet ein gewichtetes Scoring-Modell inklusive EU-AI-Act-Risikobremse auf ein Q1-Backlog an und ordnet Projekte innerhalb eines festen Budgets ein.',
-        concepts: ['Portfolio-Priorisierung', 'Risiko-Filter', 'Budget-Allokation', 'Liefermodus'],
-        code: `/**
- * W1: Use-Case-Priorisierung & Q1-Budget-Board (Node 22, ohne Pakete).
- * Startbar mit: npx tsx useCasePortfolioTriage.ts
- */
-
-type DeliveryMode = 'buy' | 'orchestrate' | 'predictive_ml' | 'build';
-type Wave = 'wave_1' | 'wave_2' | 'defer';
-
-interface UseCaseIdea {
-  name: string;
-  hoursSavedPerMonth: number;
-  dataReadiness: number;
-  errorCost: number;
-  strategicFit: number;
-  estBudgetKEur: number;
-  deliveryMode: DeliveryMode;
-}
-
-function scoreUseCase(idea: UseCaseIdea): { score: number; wave: Wave } {
-  const impact = Math.min(idea.hoursSavedPerMonth / 100, 5);
-  const raw =
-    impact * 0.35 +
-    idea.dataReadiness * 0.30 +
-    idea.strategicFit * 0.35 -
-    idea.errorCost * 0.25;
-  const score = Math.round(Math.max(0, Math.min(5, raw)) * 100) / 100;
-
-  if ((idea.errorCost >= 5 && idea.dataReadiness < 4) || score < 2.0 || idea.deliveryMode === 'build') {
-    return { score, wave: 'defer' };
-  }
-  if (score >= 3.2 && idea.dataReadiness >= 3) {
-    return { score, wave: 'wave_1' };
-  }
-  return { score, wave: 'wave_2' };
-}
-
-const ideas: UseCaseIdea[] = [
-  { name: 'Schadensmeldung -> ERP', hoursSavedPerMonth: 600, dataReadiness: 4, errorCost: 2, strategicFit: 5, estBudgetKEur: 65, deliveryMode: 'orchestrate' },
-  { name: 'Meeting-Transkription', hoursSavedPerMonth: 280, dataReadiness: 5, errorCost: 1, strategicFit: 3, estBudgetKEur: 18, deliveryMode: 'buy' },
-  { name: 'Churn-Score Tabellendaten', hoursSavedPerMonth: 320, dataReadiness: 4, errorCost: 2, strategicFit: 4, estBudgetKEur: 35, deliveryMode: 'predictive_ml' },
-  { name: 'Auto-Bewerber-Ranking', hoursSavedPerMonth: 400, dataReadiness: 3, errorCost: 5, strategicFit: 4, estBudgetKEur: 80, deliveryMode: 'orchestrate' },
-  { name: 'Eigenes Basis-LLM trainieren', hoursSavedPerMonth: 200, dataReadiness: 2, errorCost: 4, strategicFit: 2, estBudgetKEur: 900, deliveryMode: 'build' },
-];
-
-const ranked = ideas
-  .map((idea) => ({ idea, ...scoreUseCase(idea) }))
-  .sort((a, b) => b.score - a.score);
-
-let budgetLeft = 100;
-console.log('=== Q1-Portfolio-Triage (Budget-Deckel: 100k EUR) ===');
-for (const { idea, score, wave } of ranked) {
-  let decision: string = wave.toUpperCase();
-  if (wave === 'wave_1' && idea.estBudgetKEur <= budgetLeft) {
-    budgetLeft -= idea.estBudgetKEur;
-    decision = 'FREIGEGEBEN';
-  } else if (wave === 'wave_1') {
-    decision = 'BUDGET_QUEUE';
-  }
-  console.log(
-    \`- \${idea.name.padEnd(28)} | Score=\${score.toFixed(2)} | Modus=\${idea.deliveryMode.padEnd(13)} | \${String(idea.estBudgetKEur).padStart(3)}k | \${decision}\`,
-  );
-}
-console.log(\`Restbudget Q1: \${budgetLeft}k EUR\`);
-`,
-        expectedOutput: `=== Q1-Portfolio-Triage (Budget-Deckel: 100k EUR) ===
-- Schadensmeldung -> ERP       | Score=4.20 | Modus=orchestrate   |  65k | FREIGEGEBEN
-- Meeting-Transkription        | Score=3.28 | Modus=buy           |  18k | FREIGEGEBEN
-- Churn-Score Tabellendaten    | Score=3.22 | Modus=predictive_ml |  35k | BUDGET_QUEUE
-- Auto-Bewerber-Ranking        | Score=2.45 | Modus=orchestrate   |  80k | DEFER
-- Eigenes Basis-LLM trainieren | Score=1.00 | Modus=build         | 900k | DEFER
-Restbudget Q1: 17k EUR`,
-      },
-    ],
-    sandbox: {
-      title: 'Use-Case-Scorer scoreUseCase implementieren',
-      description:
-        'Implementiere scoreUseCase({ hoursSavedPerMonth, dataReadiness, errorCost, strategicFit }), um den gewichteten Prioritätsscore (0..5) und die Wave-Zuordnung (wave_1, wave_2, defer) zu berechnen.',
-      starterCode: `/**
- * Bewertet eine KI-Idee für die Quartals-Priorisierung.
- * Formel:
- * - impactScore = Math.min(hoursSavedPerMonth / 100, 5)
- * - raw = impactScore * 0.35 + dataReadiness * 0.30 + strategicFit * 0.35 - errorCost * 0.25
- * - priorityScore = auf 2 Nachkommastellen gerundetes Clamp(raw, 0, 5)
- * Wave-Regeln:
- * - (errorCost >= 5 && dataReadiness < 4) || priorityScore < 2.0 -> 'defer'
- * - sonst wenn priorityScore >= 3.2 && dataReadiness >= 3 -> 'wave_1'
- * - sonst -> 'wave_2'
- */
-function scoreUseCase({ hoursSavedPerMonth, dataReadiness, errorCost, strategicFit }) {
-  // TODO: impactScore, priorityScore und wave berechnen.
-  return { impactScore: 0, priorityScore: 0, wave: 'defer' };
-}`,
-      solutionCode: `function scoreUseCase({ hoursSavedPerMonth, dataReadiness, errorCost, strategicFit }) {
-  const impactScore = Math.round(Math.min(hoursSavedPerMonth / 100, 5) * 100) / 100;
-  const raw =
-    Math.min(hoursSavedPerMonth / 100, 5) * 0.35 +
-    dataReadiness * 0.30 +
-    strategicFit * 0.35 -
-    errorCost * 0.25;
-  const priorityScore = Math.round(Math.max(0, Math.min(5, raw)) * 100) / 100;
-
-  let wave = 'wave_2';
-  if ((errorCost >= 5 && dataReadiness < 4) || priorityScore < 2.0) {
-    wave = 'defer';
-  } else if (priorityScore >= 3.2 && dataReadiness >= 3) {
-    wave = 'wave_1';
-  }
-  return { impactScore, priorityScore, wave };
-}`,
-      testCases: [
-        {
-          name: 'Starker Engpass mit guter Datenreife erreicht wave_1',
-          assertionCode: `{
-  const res = scoreUseCase({ hoursSavedPerMonth: 600, dataReadiness: 4, errorCost: 2, strategicFit: 5 });
-  if (res.impactScore !== 5) throw new Error('impactScore muss bei 5 gedeckelt sein, erhalten: ' + res.impactScore);
-  if (Math.abs(res.priorityScore - 4.2) > 0.01) throw new Error('Erwartet priorityScore=4.2, erhalten: ' + res.priorityScore);
-  if (res.wave !== 'wave_1') throw new Error('Erwartet wave_1, erhalten: ' + res.wave);
-}`,
-          hint: 'Begrenze impactScore auf maximal 5 (Math.min(hoursSavedPerMonth / 100, 5)).',
-        },
-        {
-          name: 'Hochrisiko-Fall ohne exzellente Datenreife wird auf defer gebremst',
-          assertionCode: `{
-  const res = scoreUseCase({ hoursSavedPerMonth: 400, dataReadiness: 3, errorCost: 5, strategicFit: 4 });
-  if (res.wave !== 'defer') throw new Error('Bei errorCost=5 und dataReadiness<4 muss defer gelten, erhalten: ' + res.wave);
-}`,
-          hint: 'Prüfe (errorCost >= 5 && dataReadiness < 4) noch vor dem Score-Schwellenwert für wave_1.',
-        },
-        {
-          name: 'Niedriger Hebel landet in defer, mittlerer Fall in wave_2',
-          assertionCode: `{
-  const low = scoreUseCase({ hoursSavedPerMonth: 15, dataReadiness: 3, errorCost: 1, strategicFit: 2 });
-  const mid = scoreUseCase({ hoursSavedPerMonth: 250, dataReadiness: 3, errorCost: 2, strategicFit: 3 });
-  if (low.wave !== 'defer') throw new Error('Score ~1.40 muss defer ergeben, erhalten: ' + JSON.stringify(low));
-  if (mid.wave !== 'wave_2') throw new Error('Score ~2.33 muss wave_2 ergeben, erhalten: ' + JSON.stringify(mid));
-}`,
-          hint: 'Werte zwischen 2.0 und 3.19 (oder dataReadiness < 3) landen in wave_2.',
-        },
-      ],
-    },
   },
   {
     moduleId: 'W3',
     architectureSummary:
-      'Systematische Evaluationen (Evals) ersetzen subjektives „Vibe-Checking“ durch reproduzierbare Release-Gates. Ein kuratiertes Golden Dataset aus realen Standard-, Grenz- und Fehlerfällen misst jede Änderung objektiv. Weil Geschäftsrisiken asymmetrisch sind, genügt pauschale Accuracy nicht: Verpasste Risiken (False Negatives) verursachen häufig ein Vielfaches der Kosten eines kurzen Fehlalarms (False Positive). In produktiven Eval-Suites prüfen erst schnelle deterministische Code-Checks Formate und Fakten, bevor ein anhand menschlicher Urteile kalibrierter LLM-as-a-Judge weiche Sprachkriterien skaliert — unter expliziter Kontrolle von Positions-, Längen- und Selbstbevorzugungs-Bias.',
+      'Ohne systematische Tests (Evals) basiert jedes KI-Update auf Bauchgefühl („Vibe-Checking“). Grundlage ist ein kuratiertes Golden Dataset aus realen Standard-, Grenz- und Fehlerfällen, das automatisch gegen ein CI-Eval-Gate läuft und kaputte Änderungen noch vor dem Livegang blockiert. Weil Einzeltreffer im Büroalltag nicht genügen, unterscheidet die Praxis sauber zwischen pass@k (mindestens ein Glückstreffer in k Versuchen) und pass^k (in allen k Versuchen verlässlich richtig). Wo ein zweites Sprachmodell als Richter bewertet (LLM-as-a-Judge), müssen systematische Verzerrungen wie Längen-, Positions- und Eigenbevorzugungs-Bias gegen menschliche Urteile kalibriert werden.',
+    mustKnowTakeaways: [
+      'Die 90-%-Accuracy-Falle: Ein günstiges Modell mit 90 % Trefferquote und 1 teurem False Negative (2.500 EUR) schlägt das Budget härter als ein sicheres Modell mit 80 % Quote und 2 harmlosen Fehlalarmen (30 EUR).',
+      'Starte pragmatisch mit 20–50 echten Fällen im Golden Dataset — und wandle jeden realen Produktionsfehler sofort in einen neuen Testfall um.',
+      'Frage immer nach pass^k, niemals nur nach pass@k: Im Geschäftsprozess zählt Verlässlichkeit bei jedem Lauf, nicht ob es einmal in fünf Versuchen geklappt hat.',
+      'LLM-as-a-Judge hat bekannte Vorurteile: Er bevorzugt oft längere Antworten (Längen-Bias), die erste Position (Positions-Bias) und Texte aus der eigenen Modellfamilie.',
+    ],
+    devTranslations: [
+      {
+        devSays: '„Unsere Benchmark zeigt 95 % pass@5 — pass^5 messen wir noch nicht.“',
+        plainMeaning:
+          'pass@k fragt: Klappt es mindestens einmal in k Versuchen? pass^k fragt: Klappt es zuverlässig bei allen k Versuchen in Folge?',
+        businessImpact:
+          'Für Coding-Ideen mag pass@5 reichen; im Rechnungseingang oder Kundenservice zählt pass^k — sonst versagt jeder dritte oder vierte echte Auftrag.',
+      },
+      {
+        devSays: '„Das Golden Dataset ist unsere Regressions-Basis.“',
+        plainMeaning:
+          'Eine fest versionierte Sammlung realer Alltags-, Rand- und bekannter Fehlerfälle inklusive der vom Fachbereich bestätigten Musterlösung.',
+        businessImpact:
+          'Verwandelt subjektive Meinungsstreits nach einem Modell-Update in objektive Zahlen — und sichert Unternehmenswissen dauerhaft bei Anbieterwechseln.',
+      },
+      {
+        devSays: '„Der LLM-as-a-Judge hat Längen- und Positions-Bias.“',
+        plainMeaning:
+          'Wenn ein Sprachmodell zwei Antworten vergleicht, vergibt es oft bessere Noten an die längere Antwort oder schlicht an Antwort A statt B.',
+        businessImpact:
+          'Ohne Vertauschen der Reihenfolge und Abgleich mit menschlichen Stichproben misst das Dashboard geschönte Scheinqualität statt echten Nutzens.',
+      },
+      {
+        devSays: '„Jeder Prompt-Change läuft über das CI-Eval-Gate.“',
+        plainMeaning:
+          'Automatische Qualitäts-Schranke vor jedem Deployment: Fällt die Quote oder steigen die gewichteten Fehlerkosten über das Limit, stoppt die Auslieferung automatisch.',
+        businessImpact:
+          'Schützt vor stillen Verschlechterungen, wenn Entwickler einen Prompt anpassen oder der KI-Anbieter heimlich das Modell aktualisiert.',
+      },
+    ],
+    blueprint: {
+      title: 'CI-Eval-Gate & Fehlerkosten-Richtlinie',
+      filename: 'ci_eval_gate_policy.json',
+      format: 'json',
+      subtitle: 'Automatische Release-Bremse anhand von Golden Dataset, pass^k, Euro-Risiko und Judge-Bias-Check',
+      code: `{
+  "gateName": "certificate_check_release_gate",
+  "blockDeployOnFail": true,
+  "goldenDataset": {
+    "version": "2026.12",
+    "caseCount": 50,
+    "addEveryProdIncident": true
+  },
+  "costMatrix": {
+    "falsePositiveEur": 15,
+    "falseNegativeEur": 2500,
+    "maxAvgCostPerCaseEur": 10
+  },
+  "reliabilityMetric": {
+    "metric": "pass^5",
+    "minScore": 0.9
+  },
+  "judgeCalibration": {
+    "swapABPositions": true,
+    "penalizeVerbosity": true,
+    "minHumanAgreement": 0.85
+  }
+}`,
+      annotations: [
+        {
+          label: 'goldenDataset',
+          explanation:
+            '50 versionierte Echtfälle als gemeinsamer Maßstab — jeder reale Betriebsfehler wächst automatisch als dauerhafter Schutztest hinein.',
+        },
+        {
+          label: 'costMatrix',
+          explanation:
+            'Bewertet Fehlalarme (15 EUR) und übersehene Risiken (2.500 EUR) realistisch statt blinder Einheits-Accuracy; über 10 EUR Schnitt wird blockiert.',
+        },
+        {
+          label: 'reliabilityMetric',
+          explanation:
+            'Verlangt pass^5 >= 0,90 — gemessen wird Konstanz über wiederholte Durchläufe, nicht ein einmaliger Zufallstreffer.',
+        },
+        {
+          label: 'judgeCalibration',
+          explanation:
+            'Entschärft Positions- und Längen-Bias des LLM-Richters und fordert mindestens 85 % Übereinstimmung mit menschlichen Fachprüfern.',
+        },
+      ],
+    },
+    meetingQuestions: [
+      {
+        question:
+          'Weisen Ihre Kennzahlen pass^k (Wiederholungs-Konstanz) oder nur pass@k aus — und wie viele reale Fälle stecken im Golden Dataset?',
+        goodAnswer:
+          'Wir starten mit 30–50 echten Fällen aus dem Betrieb (inkl. Grenzfällen) und berichten ausdrücklich pass^k neben den Fehlertypen.',
+        redFlag:
+          '„Bei fünf Versuchen hat es in 96 % der Testfragen mindestens einmal funktioniert — das basiert auf generierten Beispielfragen.“',
+      },
+      {
+        question:
+          'Wie gewichten Sie übersehene Risiken (False Negatives) gegenüber harmlosen Fehlalarmen (False Positives) im Release-Gate?',
+        goodAnswer:
+          'Wir hinterlegen echte Geschäftskosten je Fehlerart (z. B. 15 EUR vs. 2.500 EUR) und blockieren Releases am Durchschnittskosten-Limit statt an pauschaler Accuracy.',
+        redFlag:
+          '„Modell B hat 90 % Accuracy statt 80 %, also schalten wir es heute Abend frei.“',
+      },
+      {
+        question:
+          'Wie sichern Sie Ihren LLM-as-a-Judge gegen Längen- und Positions-Bias ab — und läuft das CI-Eval-Gate blockierend vor jedem Livegang?',
+        goodAnswer:
+          'A/B-Reihenfolge wird getauscht, klare Rubriken begrenzen Ausschweifungen, 85 % Übereinstimmung mit Menschen wird geprüft und rote Gates stoppen das Deployment.',
+        redFlag:
+          '„Wir lassen einfach dasselbe Modell die eigene Antwort von 1 bis 10 benoten — das geht schnell.“',
+      },
+    ],
+    dialogueCheck: {
+      title: 'Meeting-Check: Evals, pass^k & Judge-Bias',
+      description:
+        'Entlarve in drei Review-Terminen geschönte Benchmark-Zahlen und fordere belastbare Release-Gates.',
+      scenarios: [
+        {
+          id: 'W3-DLG-1',
+          speakerRole: 'Anbieter-Demo-Team',
+          statement:
+            '„Unser Agent erreicht starke 95 % pass@5 auf öffentlichen Branchenfragen — Sie können also direkt ohne eigenes Testset produktiv starten.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                'Aufklären und kontern: pass@5 zeigt nur Einmal-Glück. Gefordert sind ein eigenes Golden Dataset (20–50 Echtfälle) und pass^k als Konstanzmaß vor Go-Live.',
+              rationale:
+                'Öffentliche Benchmarks sagen wenig über eure realen PDFs aus — und im Tagesgeschäft hat kein Kunde Zeit für fünf Versuche.',
+            },
+            {
+              id: 'b',
+              label: 'Nur fragen, ob man den Wert noch bis auf 98 % pass@10 hochtreiben kann.',
+              rationale:
+                'Mehr erlaubte Versuche (k=10) lassen selbst ein unzuverlässiges System künstlich glänzen.',
+            },
+            {
+              id: 'c',
+              label: 'Sofort starten und die Qualität erst über Kundenbeschwerden im ersten Quartal einsammeln.',
+              rationale:
+                'Verwandelt echte Kunden in unfreiwillige Beta-Tester mit Reputations- und Haftungsrisiko.',
+            },
+          ],
+          bestOptionId: 'a',
+        },
+        {
+          id: 'W3-DLG-2',
+          speakerRole: 'Projektcontrolling',
+          statement:
+            '„Das günstige Kleinmodell hat 90 % Accuracy statt 80 % beim großen Modell — lassen Sie uns wechseln und API-Geld sparen.“',
+          options: [
+            {
+              id: 'a',
+              label: 'Sofort wechseln, denn 10 Prozentpunkte mehr Accuracy sind betriebswirtschaftlich eindeutig besser.',
+              rationale:
+                'Übersieht völlig die asymmetrischen Fehlerkosten zwischen False Positive und False Negative.',
+            },
+            {
+              id: 'b',
+              label: 'Immer pauschal das teuerste Modell am Markt buchen, unabhängig von Zahlen.',
+              rationale:
+                'Unwirtschaftlich — die Kostenmatrix auf realen Fällen muss entscheiden, nicht Bauchgefühl.',
+            },
+            {
+              id: 'c',
+              label:
+                'Konfusionsmatrix prüfen: Wenn das Kleinmodell einen teuren False Negative (2.500 EUR) durchwinkt, schlägt es trotz 90 % Accuracy teurer durch als zwei 15-EUR-Fehlalarme.',
+              rationale:
+                'Entlarvt die klassische Accuracy-Falle und verknüpft KI-Steuerung direkt mit Euro-Risiken.',
+            },
+          ],
+          bestOptionId: 'c',
+        },
+        {
+          id: 'W3-DLG-3',
+          speakerRole: 'QA-Entwickler',
+          statement:
+            '„Unser automatischer LLM-as-a-Judge bewertet die neuen, doppelt so langen Antworten immer deutlich besser — ich würde das CI-Eval-Gate trotzdem weiter darauf vertrauen lassen.“',
+          options: [
+            {
+              id: 'a',
+              label: 'Durchwinken, weil ausführlichere Antworten für Kunden sicher stets hilfreicher sind.',
+              rationale:
+                'Falsch: Ausschweifung kostet mehr Tokens, versteckt Unsicherheiten und verzerrt das Messergebnis.',
+            },
+            {
+              id: 'b',
+              label:
+                'Stoppen und auf Bias-Kontrolle bestehen: Reihenfolge tauschen (Positions-Bias), kurze Fakten-Rubrik erzwingen (Längen-Bias) und gegen menschliche Urteile kalibrieren.',
+              rationale:
+                'Sorgt dafür, dass das CI-Eval-Gate echte Fachqualität belohnt statt bloßer Textlänge.',
+            },
+            {
+              id: 'c',
+              label: 'Das CI-Eval-Gate ganz abschalten und Änderungen wieder nach Gefühl freigeben.',
+              rationale:
+                'Verliert jeden Schutz vor stillen Prompt- und Modell-Regressionen.',
+            },
+          ],
+          bestOptionId: 'b',
+        },
+      ],
+    },
     primarySources: [
       {
         id: 'w3-anthropic-evals',
@@ -319,278 +496,212 @@ function scoreUseCase({ hoursSavedPerMonth, dataReadiness, errorCost, strategicF
           'Konkrete Rubriken und Randfall-Beispiele stabilisieren LLM-Gradings spürbar gegenüber vagen Bewertungs-Prompts.',
       },
     ],
-    codeExamples: [
-      {
-        id: 'w3-py-eval-harness',
-        title: 'Golden-Dataset-Harness & asymmetrische Kosten (Python)',
-        language: 'python',
-        filename: 'asymmetric_eval_harness.py',
-        summary:
-          'Vergleicht zwei Modelle auf demselben 10-Fälle-Zertifikats-Testset, entlarvt die „90-%-Accuracy-Falle“ per False-Negative-Kosten und prüft das Release-Gate.',
-        concepts: ['Golden Dataset', 'Asymmetrische Kosten', 'Release-Gate', 'Judge-Kalibrierung'],
-        code: `"""W3: Eval-Harness mit asymmetrischen Fehlerkosten & Release-Gate (Python stdlib)."""
-
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class EvalCase:
-    case_id: str
-    expected_risk: bool  # True = abgelaufenes/fehlerhaftes Zertifikat
-
-
-def evaluate_model(
-    cases: list[EvalCase],
-    predictions: dict[str, bool],
-    fp_cost: float = 15.0,
-    fn_cost: float = 2500.0,
-    max_avg_cost: float = 10.0,
-) -> dict[str, float | int | bool]:
-    """Berechnet Konfusionsmatrix, gewichtete Fehlerkosten und Release-Gate."""
-    tp = fp = tn = fn = 0
-    for item in cases:
-        pred = predictions[item.case_id]
-        if item.expected_risk and pred:
-            tp += 1
-        elif not item.expected_risk and pred:
-            fp += 1
-        elif not item.expected_risk and not pred:
-            tn += 1
-        else:
-            fn += 1
-
-    total_cost = fp * fp_cost + fn * fn_cost
-    avg_cost = total_cost / len(cases)
-    accuracy = (tp + tn) / len(cases)
-    return {
-        "tp": tp,
-        "fp": fp,
-        "tn": tn,
-        "fn": fn,
-        "accuracy": round(accuracy, 4),
-        "total_cost": round(total_cost, 2),
-        "avg_cost": round(avg_cost, 2),
-        "gate_passed": avg_cost <= max_avg_cost,
-    }
-
-
-def main() -> None:
-    golden_set = [
-        EvalCase("C01", True), EvalCase("C02", True), EvalCase("C03", True),
-        EvalCase("C04", False), EvalCase("C05", False), EvalCase("C06", False),
-        EvalCase("C07", False), EvalCase("C08", False), EvalCase("C09", False),
-        EvalCase("C10", False),
-    ]
-    # Modell Klein: 90 % Accuracy, aber 1 teurer False Negative (C03 durchgewunken!)
-    small_model = {c.case_id: (c.case_id in {"C01", "C02"}) for c in golden_set}
-    # Modell Stark: 80 % Accuracy (2 Fehlalarme à 15 EUR), aber 0 False Negatives
-    safe_model = {c.case_id: (c.case_id in {"C01", "C02", "C03", "C04", "C05"}) for c in golden_set}
-
-    print("=== Release-Gate-Vergleich (FP=15 EUR, FN=2.500 EUR, Limit=10 EUR/Fall) ===")
-    for name, preds in [("Modell Klein (günstig)", small_model), ("Modell Stark (sicher)", safe_model)]:
-        report = evaluate_model(golden_set, preds)
-        status = "PASS" if report["gate_passed"] else "BLOCKED"
-        print(
-            f"- {name}: Acc={report['accuracy']:.0%} | FP={report['fp']} | FN={report['fn']} "
-            f"| Gesamtkosten={report['total_cost']:.2f} EUR | Ø={report['avg_cost']:.2f} EUR | {status}"
-        )
-
-
-if __name__ == "__main__":
-    main()
-`,
-        expectedOutput: `=== Release-Gate-Vergleich (FP=15 EUR, FN=2.500 EUR, Limit=10 EUR/Fall) ===
-- Modell Klein (günstig): Acc=90% | FP=0 | FN=1 | Gesamtkosten=2500.00 EUR | Ø=250.00 EUR | BLOCKED
-- Modell Stark (sicher): Acc=80% | FP=2 | FN=0 | Gesamtkosten=30.00 EUR | Ø=3.00 EUR | PASS`,
-      },
-      {
-        id: 'w3-ts-eval-harness',
-        title: 'Schwellenwert-Optimierer unter asymmetrischen Kosten (TypeScript)',
-        language: 'typescript',
-        filename: 'asymmetricEvalHarness.ts',
-        summary:
-          'Durchläuft Entscheidungsschwellen (0.3 bis 0.9) über Risikowahrscheinlichkeiten und bestimmt automatisch den kostenminimalen Schwellenwert für das Release-Gate.',
-        concepts: ['Threshold-Sweep', 'False Negative Cost', 'Precision/Recall', 'CI-Gate'],
-        code: `/**
- * W3: Golden-Dataset-Evaluator & Schwellenwert-Sweep (Node 22, ohne Pakete).
- * Startbar mit: npx tsx asymmetricEvalHarness.ts
- */
-
-interface ScoredCase {
-  id: string;
-  expectedRisk: boolean;
-  riskScore: number; // 0..1 Modell-Ausgabe
-}
-
-function evaluateThreshold(
-  cases: ScoredCase[],
-  threshold: number,
-  fpCost = 15,
-  fnCost = 2500,
-): { threshold: number; fp: number; fn: number; accuracy: number; totalCost: number } {
-  let tp = 0;
-  let fp = 0;
-  let tn = 0;
-  let fn = 0;
-
-  for (const item of cases) {
-    const predicted = item.riskScore >= threshold;
-    if (item.expectedRisk && predicted) tp++;
-    else if (!item.expectedRisk && predicted) fp++;
-    else if (!item.expectedRisk && !predicted) tn++;
-    else fn++;
-  }
-
-  return {
-    threshold,
-    fp,
-    fn,
-    accuracy: Number(((tp + tn) / cases.length).toFixed(4)),
-    totalCost: fp * fpCost + fn * fnCost,
-  };
-}
-
-const dataset: ScoredCase[] = [
-  { id: 'C01', expectedRisk: true, riskScore: 0.92 },
-  { id: 'C02', expectedRisk: true, riskScore: 0.78 },
-  { id: 'C03', expectedRisk: true, riskScore: 0.44 }, // Subtil abgelaufenes Zertifikat
-  { id: 'C04', expectedRisk: false, riskScore: 0.48 },
-  { id: 'C05', expectedRisk: false, riskScore: 0.41 },
-  { id: 'C06', expectedRisk: false, riskScore: 0.18 },
-  { id: 'C07', expectedRisk: false, riskScore: 0.12 },
-  { id: 'C08', expectedRisk: false, riskScore: 0.08 },
-  { id: 'C09', expectedRisk: false, riskScore: 0.05 },
-  { id: 'C10', expectedRisk: false, riskScore: 0.03 },
-];
-
-console.log('=== Schwellenwert-Analyse (FP=15 EUR, FN=2.500 EUR) ===');
-let best = evaluateThreshold(dataset, 0.4);
-for (const th of [0.3, 0.4, 0.5, 0.7]) {
-  const row = evaluateThreshold(dataset, th);
-  if (row.totalCost < best.totalCost) best = row;
-  console.log(
-    \`Schwelle=\${th.toFixed(1)} | Acc=\${(row.accuracy * 100).toFixed(0)}% | FP=\${row.fp} | FN=\${row.fn} | Kosten=\${row.totalCost} EUR\`,
-  );
-}
-console.log(\`Empfohlene Schwelle: \${best.threshold.toFixed(1)} (Gesamtkosten \${best.totalCost} EUR)\`);
-`,
-        expectedOutput: `=== Schwellenwert-Analyse (FP=15 EUR, FN=2.500 EUR) ===
-Schwelle=0.3 | Acc=80% | FP=2 | FN=0 | Kosten=30 EUR
-Schwelle=0.4 | Acc=80% | FP=2 | FN=0 | Kosten=30 EUR
-Schwelle=0.5 | Acc=90% | FP=0 | FN=1 | Kosten=2500 EUR
-Schwelle=0.7 | Acc=90% | FP=0 | FN=1 | Kosten=2500 EUR
-Empfohlene Schwelle: 0.4 (Gesamtkosten 30 EUR)`,
-      },
-    ],
-    sandbox: {
-      title: 'Asymmetrisches Release-Gate evaluateGoldenSet bauen',
-      description:
-        'Implementiere evaluateGoldenSet(cases, fpCost, fnCost, maxAvgCost), das Konfusionsmatrix, Accuracy, Recall, Gesamtkosten, Durchschnittskosten und den Release-Gate-Status berechnet.',
-      starterCode: `/**
- * Bewertet Vorhersagen auf einem Golden Dataset mit asymmetrischen Fehlerkosten.
- * @param {Array<{ id: string, expected: boolean, predicted: boolean }>} cases
- * @param {number} fpCost
- * @param {number} fnCost
- * @param {number} maxAvgCost
- */
-function evaluateGoldenSet(cases, fpCost, fnCost, maxAvgCost) {
-  // TODO:
-  // 1. tp, fp, tn, fn zählen
-  // 2. totalCost = fp * fpCost + fn * fnCost
-  // 3. avgCost = cases.length === 0 ? 0 : gerundet auf 2 Nachkommastellen (totalCost / cases.length)
-  // 4. accuracy = cases.length === 0 ? 0 : gerundet auf 4 Nachkommastellen ((tp + tn) / cases.length)
-  // 5. recall = (tp + fn) === 0 ? 1 : gerundet auf 4 Nachkommastellen (tp / (tp + fn))
-  // 6. releaseGatePassed = cases.length > 0 && avgCost <= maxAvgCost
-  return {
-    tp: 0,
-    fp: 0,
-    tn: 0,
-    fn: 0,
-    accuracy: 0,
-    recall: 0,
-    totalCost: 0,
-    avgCost: 0,
-    releaseGatePassed: false,
-  };
-}`,
-      solutionCode: `function evaluateGoldenSet(cases, fpCost, fnCost, maxAvgCost) {
-  let tp = 0;
-  let fp = 0;
-  let tn = 0;
-  let fn = 0;
-
-  for (const item of cases) {
-    if (item.expected && item.predicted) tp++;
-    else if (!item.expected && item.predicted) fp++;
-    else if (!item.expected && !item.predicted) tn++;
-    else fn++;
-  }
-
-  const totalCost = fp * fpCost + fn * fnCost;
-  const avgCost = cases.length === 0 ? 0 : Math.round((totalCost / cases.length) * 100) / 100;
-  const accuracy = cases.length === 0 ? 0 : Math.round(((tp + tn) / cases.length) * 10000) / 10000;
-  const recall = tp + fn === 0 ? 1 : Math.round((tp / (tp + fn)) * 10000) / 10000;
-  const releaseGatePassed = cases.length > 0 && avgCost <= maxAvgCost;
-
-  return {
-    tp,
-    fp,
-    tn,
-    fn,
-    accuracy,
-    recall,
-    totalCost,
-    avgCost,
-    releaseGatePassed,
-  };
-}`,
-      testCases: [
-        {
-          name: 'Hohe Accuracy mit einem teuren False Negative scheitert am Gate',
-          assertionCode: `{
-  const cases = [
-    { id: '1', expected: true, predicted: true },
-    { id: '2', expected: true, predicted: false },
-    { id: '3', expected: false, predicted: false },
-    { id: '4', expected: false, predicted: false },
-  ];
-  const res = evaluateGoldenSet(cases, 10, 1000, 50);
-  if (res.fn !== 1 || res.totalCost !== 1000 || res.avgCost !== 250) throw new Error('Fehlerkosten falsch berechnet: ' + JSON.stringify(res));
-  if (res.recall !== 0.5 || res.accuracy !== 0.75) throw new Error('Metriken recall/accuracy falsch: ' + JSON.stringify(res));
-  if (res.releaseGatePassed !== false) throw new Error('avgCost=250 > maxAvgCost=50 muss das Release-Gate blockieren.');
-}`,
-          hint: 'Prüfe expected=true && predicted=false als fn und vergleiche avgCost <= maxAvgCost.',
-        },
-        {
-          name: 'Zwei günstige Fehlalarme ohne False Negative bestehen das Gate',
-          assertionCode: `{
-  const cases = [
-    { id: '1', expected: true, predicted: true },
-    { id: '2', expected: true, predicted: true },
-    { id: '3', expected: false, predicted: true },
-    { id: '4', expected: false, predicted: true },
-  ];
-  const res = evaluateGoldenSet(cases, 15, 2500, 10);
-  if (res.fp !== 2 || res.fn !== 0 || res.totalCost !== 30 || res.avgCost !== 7.5) throw new Error('Werte unerwartet: ' + JSON.stringify(res));
-  if (res.releaseGatePassed !== true || res.recall !== 1) throw new Error('Gate sollte bestanden sein und Recall=1.0 betragen.');
-}`,
-          hint: 'Bei fp=2, fn=0, fpCost=15 ergibt sich totalCost=30 und avgCost=7.5 <= 10.',
-        },
-        {
-          name: 'Leeres Testset darf kein Release-Gate freigeben',
-          assertionCode: `{
-  const res = evaluateGoldenSet([], 15, 2500, 100);
-  if (res.avgCost !== 0 || res.totalCost !== 0 || res.releaseGatePassed !== false) throw new Error('Ein leeres Golden Dataset darf niemals das Gate bestehen: ' + JSON.stringify(res));
-}`,
-          hint: 'Nutze cases.length > 0 && avgCost <= maxAvgCost für releaseGatePassed.',
-        },
-      ],
-    },
   },
   {
     moduleId: 'W2',
     architectureSummary:
-      'Wirksame menschliche Aufsicht (EU AI Act Art. 14) entsteht nicht durch pauschales „Alle Fälle abnicken lassen“, sondern durch risikobasierte Triage zwischen Human-in-the-Loop (HITL) und Human-on-the-Loop (HOTL). Psychologische Forschung zeigt seit Parasuraman & Manzey sowie neueren KI-Studien (Rosbach et al. 2026), dass Zeitdruck und häufig richtige Vorschläge Automation Bias und Anchoring-Effekte verstärken. Technische Gegenmaßnahmen gehören direkt in Workflow und UI: klare Eskalationsgrenzen (Betrag, Konfidenz, Sonderbegriffe), verpflichtende Stichproben (Audit Samples), Nebeneinanderstellung von Empfehlung und Originalbeleg, keine vorausgewählten Genehmigungen sowie Verweildauer-Monitoring gegen Durchwink-Müdigkeit.',
+      'Wirksame menschliche Aufsicht (EU AI Act Art. 14) scheitert, wenn Fachkräfte unter Zeitdruck hunderte KI-Vorschläge nur noch durchwinken. Psychologische Studien belegen zwei typische Denkfehler: Automation Bias (überhöhtes Vertrauen in überzeugend klingende KI-Fehler) und Anchoring Effect (starke Fixierung auf den zuerst eingeblendeten KI-Vorschlag). Tragfähige Prozesse trennen deshalb risikobasiert zwischen Human-in-the-Loop (HITL: Mensch entscheidet vorher aktiv mit Originalbeleg, ohne Vorauswahl) und Human-on-the-Loop (HOTL: Automatik bei klaren Kleinbeträgen plus blinde Stichproben und Durchwink-Monitoring), gesteuert über empirisch geprüfte Konfidenzwerte (Confidence Calibration).',
+    mustKnowTakeaways: [
+      'EU AI Act Art. 14 verlangt wirksame Aufsicht inkl. Schutz vor Automation Bias — pauschales „Alle Fälle schnell abklicken“ gilt regulatorisch als Alibi-HITL.',
+      'Aktuelle KI-Forschung (Rosbach et al. 2026) belegt rund 7 % Automation-Bias-Quote und deutlich stärkeres Anchoring auf KI-Vorschläge unter Zeitdruck.',
+      'Eine vom LLM selbst formulierte Prozentzahl („Ich bin 95 % sicher“) ist meist schlecht kalibriert — Schwellenwerte brauchen echte Trefferquoten aus dem Testset.',
+      'Prüfzeit-Monitoring (z. B. Alarm unter 8 s Median-Bearbeitungszeit) erkennt Durchwink-Müdigkeit, bevor systematische Fehler unbemerkt durchrutschen.',
+    ],
+    devTranslations: [
+      {
+        devSays: '„Unsere UI muss aktiv gegen Automation Bias absichern.“',
+        plainMeaning:
+          'Menschen neigen dazu, häufig richtige KI-Vorschläge reflexartig zu übernehmen und seltene, aber teure Fehler zu übersehen — Schulungsappelle allein helfen dagegen kaum.',
+        businessImpact:
+          'Vorausgewählte „Genehmigen“-Häkchen und fehlende Belegansicht machen die menschliche Kontrolle rechtlich und fachlich wertlos.',
+      },
+      {
+        devSays: '„Wir dämpfen den Anchoring Effect durch Blind-First-Anzeige.“',
+        plainMeaning:
+          'Der erste gesehene KI-Vorschlag wirkt wie ein Anker, der das eigene Urteil verzerrt; deshalb zeigt eine gute Oberfläche zuerst den Originalbeleg.',
+        businessImpact:
+          'Verbessert die echte Fehlererkennung bei heiklen Freigaben (z. B. Schadensfälle, Medizin, Kredit, Recht) spürbar.',
+      },
+      {
+        devSays: '„Statt 100 % HITL fahren wir eine Triage aus HITL und HOTL.“',
+        plainMeaning:
+          'HITL heißt: Der Mensch prüft und entscheidet vorab. HOTL heißt: Risikoarme Routine läuft automatisch, der Mensch überwacht über Dashboards und Stichproben.',
+        businessImpact:
+          'Schützt Prüfende vor Abstumpfung an 12-EUR-Routinefällen und lenkt ihre Aufmerksamkeit genau auf hohe Beträge, Rechtsbegriffe und Stichproben.',
+      },
+      {
+        devSays: '„Ohne Confidence Calibration ist der Score nicht steuerungsfähig.“',
+        plainMeaning:
+          'Kalibriert heißt: Wenn das System „90 % sicher“ meldet, liegt es im historischen Testset auch wirklich in ~9 von 10 Fällen richtig.',
+        businessImpact:
+          'Unkalibrierte KI-Prozentzahlen wiegen Fachbereiche in falscher Sicherheit und lassen Eskalationsgrenzen komplett wirkungslos werden.',
+      },
+    ],
+    blueprint: {
+      title: 'EU-AI-Act-konforme Human-Oversight-Steuerung',
+      filename: 'human_oversight_policy.json',
+      format: 'json',
+      subtitle: 'Risikobasierte HITL/HOTL-Weiche, blinde Stichproben und Schutz vor Durchwink-Müdigkeit',
+      code: `{
+  "policy": "eu_ai_act_art14_oversight",
+  "hitlEscalationTriggers": {
+    "minImpactEur": 100,
+    "belowCalibratedConfidence": 0.85,
+    "legalKeywords": ["anwalt", "betrug", "dsgvo", "klage"]
+  },
+  "hotlRoutineLane": {
+    "auditSampleRatePct": 5,
+    "auditRequireManualEvidence": true
+  },
+  "uiSafeguards": {
+    "preApprovedCheckboxes": false,
+    "showSourceEvidenceFirst": true,
+    "oneClickStopRightEnabled": true
+  },
+  "rubberStampAlert": {
+    "minMedianReviewSeconds": 8
+  }
+}`,
+      annotations: [
+        {
+          label: 'hitlEscalationTriggers',
+          explanation:
+            'Zwingt Fälle ab 100 EUR, unter 85 % kalibrierter Sicherheit oder mit rechtlichen Warnsignalen vorab in die menschliche Prüfung.',
+        },
+        {
+          label: 'hotlRoutineLane',
+          explanation:
+            'Entlastet Teams von risikoarmen Routinefällen, prüft aber laufend 5 % blinde Zufallsstichproben gegen schleichende Blindheit.',
+        },
+        {
+          label: 'uiSafeguards',
+          explanation:
+            'Verbietet vorausgewählte Häkchen, zeigt Belege vor der Empfehlung (gegen Anchoring) und garantiert ein klares Stopp-Recht.',
+        },
+        {
+          label: 'rubberStampAlert',
+          explanation:
+            'Schlägt Alarm, sobald ein Team im Median unter 8 Sekunden pro Fall klickt — ein klares Frühwarnzeichen für Automation Bias.',
+        },
+      ],
+    },
+    meetingQuestions: [
+      {
+        question:
+          'Ist die angezeigte Konfidenz empirisch kalibriert (gemessen am Testset) — oder gibt das Sprachmodell einfach selbst eine Prozentzahl aus?',
+        goodAnswer:
+          'Wir kalibrieren den Score regelmäßig gegen echte Testset-Trefferquoten und dokumentieren die Zuverlässigkeit je Vertrauensstufe.',
+        redFlag:
+          '„Wir bitten das LLM im Prompt, einfach von 0 bis 100 anzugeben, wie sicher es sich fühlt.“',
+      },
+      {
+        question:
+          'Wie verhindert Ihre Benutzeroberfläche ganz konkret Automation Bias und Anchoring Effect im Alltagsdruck?',
+        goodAnswer:
+          'Keine Vorauswahl-Häkchen, Originalbeleg neben bzw. vor der Empfehlung, klare Begründungspflicht bei Abweichung und echte Stopp-Buttons.',
+        redFlag:
+          '„Unsere Prüfenden haben eine Einweisung bekommen — sie müssen einfach gründlich aufpassen.“',
+      },
+      {
+        question:
+          'Welche Fälle laufen über HOTL automatisch, wie groß sind Ihre Audit-Stichproben — und wie messen Sie Durchwink-Zeiten?',
+        goodAnswer:
+          'Risikogrenzen trennen HITL von HOTL; 5 % Stichproben laufen blind durch, und ein Median-Zeit-Alert erkennt vorschnelles Abklicken sofort.',
+        redFlag:
+          '„Jeder einzelne Fall geht zur Sicherheit über den Schreibtisch eines Menschen, egal ob 12 EUR oder 5.000 EUR.“',
+      },
+    ],
+    dialogueCheck: {
+      title: 'Meeting-Check: Human Oversight & Biases',
+      description:
+        'Prüfe in drei Governance-Gesprächen, wie du wirksame Aufsicht statt Alibi-Kontrolle durchsetzt.',
+      scenarios: [
+        {
+          id: 'W2-DLG-1',
+          speakerRole: 'Product Owner',
+          statement:
+            '„Damit das Team 120 Erstattungen pro Stunde schafft, setzen wir die Freigabe-Checkbox einfach auf vorausgewählt — der Prüfer muss nur noch Enter drücken.“',
+          options: [
+            {
+              id: 'a',
+              label: 'Übernehmen, solange im Protokoll der Name des Mitarbeiters als Freigeber gespeichert wird.',
+              rationale:
+                'Schafft reine Sündenbock-Haftung (Alibi-HITL) ohne echte Prüfleistung und verletzt Art. 14 EU AI Act.',
+            },
+            {
+              id: 'b',
+              label:
+                'Ablehnen: Vorauswahl züchtet Automation Bias. Risikoarme Kleinfälle ehrlich in HOTL (+ Stichprobe) auslagern, echte HITL-Fälle ohne Vorauswahl und mit Originalbeleg prüfen.',
+              rationale:
+                'Schafft gleichzeitig Tempo bei Routinefällen und echte Aufmerksamkeit bei echten Risiken.',
+            },
+            {
+              id: 'c',
+              label: 'Stattdessen eine zweite Schulung zum Thema „Aufmerksames Lesen“ ansetzen.',
+              rationale:
+                'Forschung seit Parasuraman & Manzey zeigt klar: Appelle allein heben Automation Bias unter Zeitdruck nicht auf.',
+            },
+          ],
+          bestOptionId: 'b',
+        },
+        {
+          id: 'W2-DLG-2',
+          speakerRole: 'Vertriebsingenieur (Anbieter)',
+          statement:
+            '„Unser Modell schreibt in jede Antwort ‚Konfidenz: 97 %‘ — damit können Sie menschliche Prüfungen praktisch komplett einsparen.“',
+          options: [
+            {
+              id: 'a',
+              label: 'Direkt auf 100 % Dunkelverarbeitung umstellen, weil 97 % über jeder üblichen Schwelle liegt.',
+              rationale:
+                'Selbst zugeschriebene Prozentzahlen großer Sprachmodelle sind oft massiv überoptimistisch und irreführend.',
+            },
+            {
+              id: 'b',
+              label: 'Die Schwelle einfach von 85 % auf 98 % anheben und weiter unkalibrierte Selbstangaben nutzen.',
+              rationale:
+                'Eine verschobene Zahl auf unkalibrierter Skala liefert weiterhin keine verlässliche Risikosteuerung.',
+            },
+            {
+              id: 'c',
+              label:
+                'Nachweis zur Confidence Calibration verlangen: Stimmen behauptete 97 % auf einem echten Testset wirklich in 97 von 100 Fällen — inkl. Risikogrenzen in Euro?',
+              rationale:
+                'Stellt die einzig belastbare Frage vor jeder Teil-Automatisierung.',
+            },
+          ],
+          bestOptionId: 'c',
+        },
+        {
+          id: 'W2-DLG-3',
+          speakerRole: 'Compliance-Abteilung',
+          statement:
+            '„Zur Sicherheit nach EU AI Act wollen wir 100 % aller Erstattungen — auch 12-EUR-Kulanzfälle — verpflichtend durch Menschen einzeln prüfen lassen.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                'Risikobasierte Triage vorschlagen: HOTL mit 5 % blinder Stichprobe für klare Kleinfälle, striktes HITL (Beleg zuerst, keine Vorauswahl, Zeit-Monitoring) für hohe Beträge und Risiken.',
+              rationale:
+                'Verhindert Durchwink-Müdigkeit und erfüllt Art. 14 wirksam statt nur auf dem Papier.',
+            },
+            {
+              id: 'b',
+              label: 'Zustimmen, obwohl das Team rechnerisch nur 5 Sekunden pro Fall Zeit hätte.',
+              rationale:
+                '5 Sekunden pro Vorgang provozieren garantiert Durchwinken und unterhöhlen genau die geforderte Aufsicht.',
+            },
+            {
+              id: 'c',
+              label: 'Compliance komplett ignorieren, weil die Beträge im Mittel niedrig sind.',
+              rationale:
+                'Ignoriert Ausreißer, Rechtsfälle und gesetzliche Pflichten — inakzeptables Unternehmensrisiko.',
+            },
+          ],
+          bestOptionId: 'a',
+        },
+      ],
+    },
     primarySources: [
       {
         id: 'w2-parasuraman-manzey',
@@ -629,273 +740,5 @@ function evaluateGoldenSet(cases, fpCost, fnCost, maxAvgCost) {
           'Alibi-HITL genügt regulatorisch nicht: Prüfende benötigen Kontext, Zeit, Eingriffsmöglichkeit und klare Stopp-Rechte.',
       },
     ],
-    codeExamples: [
-      {
-        id: 'w2-py-hitl-router',
-        title: 'Risikobasierter HITL/HOTL-Router & Bias-Detektor (Python)',
-        language: 'python',
-        filename: 'hitl_hotl_router.py',
-        summary:
-          'Ordnet Erstattungsfälle in hitl, hotl_audit oder hotl_auto ein, blockiert voreilige Freigaben und erkennt zu schnelle Klickzeiten als Automation-Bias-Warnsignal.',
-        concepts: ['HITL vs. HOTL', 'Audit-Stichprobe', 'Automation-Bias-Alert', 'Art. 14 EU AI Act'],
-        code: `"""W2: Human-AI-Router (HITL/HOTL) & Durchwink-Erkennung (Python stdlib)."""
-
-from dataclasses import dataclass
-from statistics import median
-
-
-@dataclass(frozen=True)
-class RefundCase:
-    case_id: str
-    impact_euro: float
-    confidence: float
-    is_audit_sample: bool
-    text: str
-
-
-LEGAL_KEYWORDS = ("anwalt", "betrug", "dsgvo", "klage")
-
-
-def route_oversight(case: RefundCase) -> dict[str, object]:
-    """Risikobasierte Steuerung zwischen HITL, HOTL-Stichprobe und HOTL-Automatik."""
-    lower_text = case.text.lower()
-    has_legal_signal = any(word in lower_text for word in LEGAL_KEYWORDS)
-
-    if case.impact_euro >= 100 or case.confidence < 0.85 or has_legal_signal:
-        return {
-            "lane": "hitl",
-            "pre_approved": False,
-            "require_evidence_check": True,
-            "reason": "Betragsgrenze, niedrige Konfidenz oder rechtliches Eskalationswort",
-        }
-    if case.is_audit_sample:
-        return {
-            "lane": "hotl_audit",
-            "pre_approved": False,
-            "require_evidence_check": True,
-            "reason": "Blinde Qualitäts-Stichprobe gegen Complacency",
-        }
-    return {
-        "lane": "hotl_auto",
-        "pre_approved": True,
-        "require_evidence_check": False,
-        "reason": "Risikoarmer Routinevorgang innerhalb der Leitplanken",
-    }
-
-
-def detect_rubber_stamping(review_durations_sec: list[float], min_median_sec: float = 8.0) -> str:
-    """Meldet verdächtig schnelle Klickzeiten im HITL-Cockpit."""
-    med = median(review_durations_sec)
-    if med < min_median_sec:
-        return f"ALERT: Median-Prüfzeit {med:.1f}s < {min_median_sec:.1f}s (Verdacht auf Automation Bias)"
-    return f"OK: Median-Prüfzeit {med:.1f}s"
-
-
-def main() -> None:
-    cases = [
-        RefundCase("R-01", 42.0, 0.96, False, "Verspätete Lieferung Paket"),
-        RefundCase("R-02", 39.0, 0.95, True, "Transportschaden Becher"),
-        RefundCase("R-03", 450.0, 0.93, False, "Defektes Display"),
-        RefundCase("R-04", 65.0, 0.94, False, "Ich schalte sonst meinen Anwalt ein"),
-    ]
-    print("=== HITL/HOTL Triage-Ergebnis ===")
-    for item in cases:
-        res = route_oversight(item)
-        print(f"- {item.case_id} ({item.impact_euro:.0f} EUR, conf={item.confidence:.2f}) -> {res['lane']} | preApproved={res['pre_approved']}")
-
-    print("\\n=== Monitoring auf Automation Bias ===")
-    print("Team A:", detect_rubber_stamping([2.8, 3.1, 3.5, 4.0, 3.2]))
-    print("Team B:", detect_rubber_stamping([14.0, 18.5, 16.0, 21.0, 15.5]))
-
-
-if __name__ == "__main__":
-    main()
-`,
-        expectedOutput: `=== HITL/HOTL Triage-Ergebnis ===
-- R-01 (42 EUR, conf=0.96) -> hotl_auto | preApproved=True
-- R-02 (39 EUR, conf=0.95) -> hotl_audit | preApproved=False
-- R-03 (450 EUR, conf=0.93) -> hitl | preApproved=False
-- R-04 (65 EUR, conf=0.94) -> hitl | preApproved=False
-
-=== Monitoring auf Automation Bias ===
-Team A: ALERT: Median-Prüfzeit 3.2s < 8.0s (Verdacht auf Automation Bias)
-Team B: OK: Median-Prüfzeit 16.0s`,
-      },
-      {
-        id: 'w2-ts-hitl-router',
-        title: 'EU-AI-Act-Oversight-Log & Beleg-Paket (TypeScript)',
-        language: 'typescript',
-        filename: 'hitlHotlRouter.ts',
-        summary:
-          'Erstellt strukturierte Side-by-Side-Prüfpakete ohne Vorauswahl-Häkchen und protokolliert jede Oversight-Entscheidung auditierbar nach EU AI Act Art. 14.',
-        concepts: ['Side-by-Side Evidence', 'Audit-Log', 'Oversight-Triage', 'Median-Check'],
-        code: `/**
- * W2: Risikobasierter HITL/HOTL-Router & Oversight-Log (Node 22, ohne Pakete).
- * Startbar mit: npx tsx hitlHotlRouter.ts
- */
-
-type Lane = 'hitl' | 'hotl_audit' | 'hotl_auto';
-
-interface RefundCase {
-  caseId: string;
-  impactEuro: number;
-  confidence: number;
-  isAuditSample: boolean;
-  sourceExcerpt: string;
-}
-
-interface OversightDecision {
-  caseId: string;
-  lane: Lane;
-  preApproved: boolean;
-  requireEvidenceCheck: boolean;
-  reason: string;
-}
-
-function routeHumanOversight(input: RefundCase): OversightDecision {
-  if (input.impactEuro >= 100 || input.confidence < 0.85) {
-    return {
-      caseId: input.caseId,
-      lane: 'hitl',
-      preApproved: false,
-      requireEvidenceCheck: true,
-      reason: 'Hoher Betrag (>= 100 EUR) oder unsichere Prognose (< 0.85)',
-    };
-  }
-  if (input.isAuditSample) {
-    return {
-      caseId: input.caseId,
-      lane: 'hotl_audit',
-      preApproved: false,
-      requireEvidenceCheck: true,
-      reason: 'Zufallsstichprobe zur Kalibrierung gegen Automation Bias',
-    };
-  }
-  return {
-    caseId: input.caseId,
-    lane: 'hotl_auto',
-    preApproved: true,
-    requireEvidenceCheck: false,
-    reason: 'Freigegebene Routine unterhalb der Risikoschwellen',
-  };
-}
-
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-}
-
-const batch: RefundCase[] = [
-  { caseId: 'R-01', impactEuro: 42, confidence: 0.96, isAuditSample: false, sourceExcerpt: 'Paket 2 Tage verspätet' },
-  { caseId: 'R-02', impactEuro: 39, confidence: 0.95, isAuditSample: true, sourceExcerpt: 'Transportschaden Becher' },
-  { caseId: 'R-03', impactEuro: 450, confidence: 0.93, isAuditSample: false, sourceExcerpt: 'Defektes Display' },
-  { caseId: 'R-04', impactEuro: 65, confidence: 0.72, isAuditSample: false, sourceExcerpt: 'Unleserlicher Beleg-Scan' },
-];
-
-console.log('=== HITL/HOTL Triage-Ergebnis ===');
-for (const item of batch) {
-  const res = routeHumanOversight(item);
-  console.log(\`- \${res.caseId} (\${item.impactEuro} EUR, conf=\${item.confidence.toFixed(2)}) -> \${res.lane} | preApproved=\${res.preApproved}\`);
-}
-
-const teamAMedian = median([2.8, 3.1, 3.5, 4.0, 3.2]);
-const teamBMedian = median([14.0, 18.5, 16.0, 21.0, 15.5]);
-console.log('\\n=== Monitoring auf Automation Bias ===');
-console.log(\`Team A: ALERT (Median \${teamAMedian.toFixed(1)}s < 8.0s)\`);
-console.log(\`Team B: OK (Median \${teamBMedian.toFixed(1)}s)\`);
-`,
-        expectedOutput: `=== HITL/HOTL Triage-Ergebnis ===
-- R-01 (42 EUR, conf=0.96) -> hotl_auto | preApproved=true
-- R-02 (39 EUR, conf=0.95) -> hotl_audit | preApproved=false
-- R-03 (450 EUR, conf=0.93) -> hitl | preApproved=false
-- R-04 (65 EUR, conf=0.72) -> hitl | preApproved=false
-
-=== Monitoring auf Automation Bias ===
-Team A: ALERT (Median 3.2s < 8.0s)
-Team B: OK (Median 16.0s)`,
-      },
-    ],
-    sandbox: {
-      title: 'Oversight-Router routeHumanOversight implementieren',
-      description:
-        'Implementiere routeHumanOversight({ confidence, impactEuro, isAuditSample }), um Fälle sicher zwischen hitl, hotl_audit und hotl_auto zu trennen und Vorauswahl-Freigaben bei Prüfungen zu sperren.',
-      starterCode: `/**
- * Routet einen KI-Entscheidungsvorschlag in den passenden Aufsichtspfad.
- * Regeln:
- * - impactEuro >= 100 || confidence < 0.85 -> lane: 'hitl', requireEvidenceCheck: true, preApproved: false
- * - sonst wenn isAuditSample === true -> lane: 'hotl_audit', requireEvidenceCheck: true, preApproved: false
- * - sonst -> lane: 'hotl_auto', requireEvidenceCheck: false, preApproved: true
- */
-function routeHumanOversight({ confidence, impactEuro, isAuditSample }) {
-  // TODO: Risikobasierte Weiche inkl. Schutz vor Vorauswahl-Häkchen umsetzen.
-  return {
-    lane: 'hotl_auto',
-    requireEvidenceCheck: false,
-    preApproved: true,
-    reason: 'Noch nicht implementiert',
-  };
-}`,
-      solutionCode: `function routeHumanOversight({ confidence, impactEuro, isAuditSample }) {
-  if (impactEuro >= 100 || confidence < 0.85) {
-    return {
-      lane: 'hitl',
-      requireEvidenceCheck: true,
-      preApproved: false,
-      reason: 'Risikoschwelle erreicht (>= 100 EUR oder Konfidenz < 0,85) — bewusste Freigabe mit Beleg nötig.',
-    };
-  }
-  if (isAuditSample) {
-    return {
-      lane: 'hotl_audit',
-      requireEvidenceCheck: true,
-      preApproved: false,
-      reason: 'Routine-Stichprobe zur Überwachung und Vorbeugung gegen Automation Bias.',
-    };
-  }
-  return {
-    lane: 'hotl_auto',
-    requireEvidenceCheck: false,
-    preApproved: true,
-    reason: 'Risikoarmer Routinevorgang innerhalb aller Leitplanken.',
-  };
-}`,
-      testCases: [
-        {
-          name: 'Betrag >= 100 EUR oder Konfidenz < 0.85 erzwingt HITL ohne Vor-Freigabe',
-          assertionCode: `{
-  const highValue = routeHumanOversight({ confidence: 0.99, impactEuro: 100, isAuditSample: false });
-  const lowConf = routeHumanOversight({ confidence: 0.84, impactEuro: 25, isAuditSample: false });
-  if (highValue.lane !== 'hitl' || highValue.preApproved !== false || highValue.requireEvidenceCheck !== true) {
-    throw new Error('Betrag 100 EUR muss zwingend nach hitl ohne preApproved: ' + JSON.stringify(highValue));
-  }
-  if (lowConf.lane !== 'hitl' || lowConf.preApproved !== false) {
-    throw new Error('Konfidenz < 0.85 muss zwingend nach hitl: ' + JSON.stringify(lowConf));
-  }
-}`,
-          hint: 'Verwende >= 100 für impactEuro und < 0.85 für confidence und setze preApproved auf false.',
-        },
-        {
-          name: 'Audit-Stichprobe landet ungenehmigt in hotl_audit mit Belegpflicht',
-          assertionCode: `{
-  const res = routeHumanOversight({ confidence: 0.97, impactEuro: 35, isAuditSample: true });
-  if (res.lane !== 'hotl_audit' || res.preApproved !== false || res.requireEvidenceCheck !== true) {
-    throw new Error('Audit-Stichprobe darf nicht vorausgewählt werden: ' + JSON.stringify(res));
-  }
-}`,
-          hint: 'Bei isAuditSample === true muss preApproved false und requireEvidenceCheck true sein.',
-        },
-        {
-          name: 'Risikoarmer Standardfall läuft über hotl_auto',
-          assertionCode: `{
-  const res = routeHumanOversight({ confidence: 0.92, impactEuro: 49.99, isAuditSample: false });
-  if (res.lane !== 'hotl_auto' || res.preApproved !== true || res.requireEvidenceCheck !== false) {
-    throw new Error('Routinefall sollte hotl_auto sein: ' + JSON.stringify(res));
-  }
-}`,
-          hint: 'Nur wenn alle Risikoschwellen unterschritten sind und isAuditSample false ist, gilt hotl_auto.',
-        },
-      ],
-    },
   },
 ];

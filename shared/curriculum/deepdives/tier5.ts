@@ -4,7 +4,213 @@ export const TIER_5_DEEP_DIVES: ModuleDeepDive[] = [
   {
     moduleId: 'T1',
     architectureSummary:
-      'Nachhaltige KI-Adoption scheitert selten am Modell, sondern am fehlenden Zusammenspiel aus psychologischer Sicherheit, Peer-Champions (mindestens 1 pro 20 Personen) und echten Prozess-Metriken. Aus der Human-Factors-Forschung (Parasuraman & Manzey) folgt zudem eine zentrale Telemetrie-Regel: Nicht nur zu niedrige Nutzung ist kritisch — auch eine auffällig hohe „blinde Akzeptanzrate“ (≥ 90 %) oder null gemeldete Fehler trotz intensiver Nutzung deuten auf gefährlichen Automation Bias statt gesunder Qualitätskultur hin.',
+      'Die meisten KI-Programme scheitern nicht am Sprachmodell, sondern an fehlender Akzeptanz, Unsicherheit im Arbeitsalltag und falscher Messung. Ein tragfähiges Rollout-Design kombiniert eine geschützte Spielwiese (Safe Sandbox mit echten Enterprise-Guardrails), feste Peer-Champions direkt in den Teams und rein team-aggregierte Adoption-Kennzahlen ohne Einzelüberwachung. Gleichzeitig schützt es vor einem oft übersehenen Risiko zuverlässig wirkender Systeme: dem Automation Bias, bei dem Mitarbeitende KI-Vorschläge aus Routine blind abnicken statt kritisch zu prüfen.',
+    mustKnowTakeaways: [
+      'Ohne psychologische Sicherheit („Fehler melden ist ausdrücklich erwünscht“) melden Teams Probleme nicht — und weichen im Stillen auf private Shadow-AI-Tools aus.',
+      'Richtwert für wirksame Begleitung: 1 Peer-Champion auf 10–15 Mitarbeitende (1:10–1:15) mit fest geblockter Wochenzeit statt „nebenbei nach Feierabend“.',
+      'Messen Sie Adoption immer team-aggregiert (z. B. Gruppengröße ≥ 10) und im Einklang mit dem Betriebsrat — niemals als Rangliste einzelner Mitarbeitender.',
+      'Vorsicht vor Automation Bias: Eine blinde Akzeptanzrate von ≥ 90 % oder „0 gemeldete Fehler“ trotz intensiver Nutzung ist kein Erfolgszeichen, sondern ein Warnsignal.',
+    ],
+    devTranslations: [
+      {
+        devSays: 'Psychologische Sicherheit & Safe Sandbox',
+        plainMeaning:
+          'Eine offiziell freigegebene, datenschutzsichere Testumgebung ohne Haftungsangst, kombiniert mit einer offenen Lern- und Fehlerkultur im Team.',
+        businessImpact:
+          'Trocknet Shadow AI sofort aus: Mitarbeitende probieren Neues im geschützten Firmenraum aus statt riskante Daten in private Web-Accounts zu kopieren.',
+      },
+      {
+        devSays: 'Peer-Champions (1:10–1:15)',
+        plainMeaning:
+          'Geschulte Kolleginnen und Kollegen aus der eigenen Abteilung, die konkrete Alltagsfragen auf Augenhöhe übersetzen, statt dass eine ferne IT-Abteilung abstrakte Schulungen hält.',
+        businessImpact:
+          'Vervielfacht die nachhaltige Nutzung in den ersten 90 Tagen — vorausgesetzt, die Champions bekommen echte Arbeitszeit dafür freigestellt.',
+      },
+      {
+        devSays: 'Team-aggregierte Adoption-Metriken (BR-konform)',
+        plainMeaning:
+          'Auswertungen erfolgen ausschließlich auf Abteilungs- oder Gruppenebene (Mindestgröße z. B. 10 Personen) statt als Einzelprotokoll pro Person.',
+        businessImpact:
+          'Ermöglicht zielgerichtete Unterstützung schwacher Bereiche, ohne gegen § 87 Abs. 1 Nr. 6 BetrVG oder das Vertrauen der Belegschaft zu verstoßen.',
+      },
+      {
+        devSays: 'Schutz vor Automation Bias',
+        plainMeaning:
+          'Eingebaute Stichproben, leichte Fehler-Meldeknöpfe und bewusste Prüf-Routine verhindern, dass Menschen bei überzeugend klingenden KI-Antworten aufhören mitzudenken.',
+        businessImpact:
+          'Schützt vor schleichenden Qualitätsverlusten und teuren Fehlentscheidungen — besonders bei hoch klingenden Quoten wie „95 % ungeprüft übernommen“.',
+      },
+    ],
+    blueprint: {
+      title: 'Team-aggregiertes Adoption- & Bias-Schema',
+      filename: 'aggregated-adoption-schema.json',
+      format: 'json',
+      subtitle:
+        'BR-konforme Rollout-Telemetrie auf Teamebene inklusive Champion-Quote und Frühwarnung für Automation Bias.',
+      code: `{
+  "reportingLevel": "team-aggregated",
+  "minGroupSizeForDisplay": 10,
+  "individualTrackingAllowed": false,
+  "worksCouncilApproved": true,
+  "enablement": {
+    "safeSandboxAvailable": true,
+    "championTargetRatio": "1:12",
+    "championDedicatedHoursPerWeek": 3
+  },
+  "teamMetrics": {
+    "weeklyActiveTeamSharePct": 74,
+    "reportedIssuesCount": 14,
+    "blindAcceptRatePct": 68,
+    "automationBiasAlertThresholdPct": 90
+  },
+  "reviewCadence": "bi-weekly-retrospective"
+}`,
+      annotations: [
+        {
+          label: 'reportingLevel / minGroupSizeForDisplay',
+          explanation:
+            'Erzwingt Datenschutz und Mitbestimmung direkt im Datenmodell: Gruppen unter 10 Personen werden nicht ausgewiesen, Individual-Tracking ist gesperrt.',
+        },
+        {
+          label: 'enablement',
+          explanation:
+            'Koppelt den Rollout an reale Befähigung: sichere Sandbox, ein Peer-Champion je 12 Personen und 3 fest eingeplante Wochenstunden.',
+        },
+        {
+          label: 'teamMetrics / automationBiasAlertThresholdPct',
+          explanation:
+            '14 gemeldete Fehler belegen gesunde Prüfkultur; steigt die blinde Annahmequote über 90 %, schlägt das System gezielt Alarm.',
+        },
+        {
+          label: 'reviewCadence',
+          explanation:
+            'Alle zwei Wochen werden Reibungspunkte offen im Team besprochen statt Quartalszahlen hinter verschlossenen Türen zu werten.',
+        },
+      ],
+    },
+    meetingQuestions: [
+      {
+        question:
+          'Wo genau können unsere Teams ab Tag 1 risikofrei üben — und haben wir mindestens einen freigestellten Peer-Champion pro 10–15 Mitarbeitende benannt?',
+        goodAnswer:
+          'Offizielle Safe Sandbox mit Enterprise-ZDR-Zugang, namentlich benannte Champions im Fachbereich und klar geblocktes Stundenkontingent pro Woche.',
+        redFlag:
+          '„Wir schicken eine Rundmail mit dem Link zu einem zweistündigen Video — das reicht als Enablement.“',
+      },
+      {
+        question:
+          'Wie messen wir den Rollout-Fortschritt, ohne auf Personenebene zu überwachen — und wie ist das mit dem Betriebsrat abgestimmt?',
+        goodAnswer:
+          'Rein team-aggregierte Kennzahlen ab einer Mindestgruppengröße (z. B. 10), vertraglich abgestimmt im Rahmen einer Betriebsvereinbarung.',
+        redFlag:
+          '„Ich exportiere einfach jeden Freitag eine Liste, welcher Kollege die wenigsten Prompts geschrieben hat.“',
+      },
+      {
+        question:
+          'Woran erkennen wir, ob Mitarbeitende die KI kritisch gegenprüfen statt Vorschläge nur noch blind durchzuklicken?',
+        goodAnswer:
+          'Beobachtung von blinder Annahmequote, gemeldeten Korrekturen (Ziel: nicht Null!) und regelmäßigen, schuld-freien Stichproben-Reviews.',
+        redFlag:
+          '„96 % Akzeptanzrate und null gemeldete Fehler seit zwei Monaten — damit können wir die Prüfung komplett abschaffen.“',
+      },
+    ],
+    dialogueCheck: {
+      title: 'Change- & Leadership-Dialog: Adoption & Kultur',
+      description:
+        'Sichern Sie echte Nutzung ab, ohne Vertrauen, Mitbestimmung oder Qualität zu opfern.',
+      scenarios: [
+        {
+          id: 'T1-DLG-1',
+          speakerRole: 'Bereichsleitung Vertrieb',
+          statement:
+            '„Im Team Einkauf klicken 94 % die KI-Vorschläge sofort ohne Änderung durch und es gab null Fehlermeldungen. Genau dieses Muster sollten alle Abteilungen kopieren!“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Großartig, dann sollten wir den Einkauf als Vorbild prämieren und alle Qualitätskontrollen halbieren.“',
+              rationale:
+                'Verkennt ein klassisches Warnzeichen für gefährliche Routine-Nachlässigkeit (Automation Bias).',
+            },
+            {
+              id: 'b',
+              label:
+                '„Vorsicht — 94 % Blindannahme und null Fehler-Meldungen sind ein klares Automation-Bias-Signal. Wir sollten sofort Stichproben ziehen und den Fehler-Meldebutton aktiv ermutigen.“',
+              rationale:
+                'Stützt sich auf die Human-Factors-Praxis (Parasuraman & Manzey) und schützt die Prozessqualität rechtzeitig.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Dann schalten wir die KI im Einkauf ab sofort komplett ab, die Mitarbeitenden sind offensichtlich zu unaufmerksam.“',
+              rationale:
+                'Bestraft das Team statt das Prüf- und Feedback-Design zu verbessern.',
+            },
+          ],
+          bestOptionId: 'b',
+        },
+        {
+          id: 'T1-DLG-2',
+          speakerRole: 'HR- & Enablement-Partner',
+          statement:
+            '„Für die 120 Leute im Kundenservice benennen wir zwei Freiwillige als KI-Champions — die sollen das einfach neben ihrem vollen Tagesgeschäft mitmachen.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Super effizient, das kostet uns null Stunden Produktivität.“',
+              rationale:
+                'Zwei Personen ohne Zeitbudget für 120 Kolleginnen und Kollegen (1:60) führt zwangsläufig zu Überlastung und verpuffender Wirkung.',
+            },
+            {
+              id: 'b',
+              label:
+                '„Champions bringen nichts — lieber stellen wir nur ein externes Schulungsvideo ins Intranet.“',
+              rationale:
+                'Reine Videos ändern selten eingespielte Arbeitsabläufe im Team.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Bei 120 Mitarbeitenden brauchen wir eher 8–12 Peer-Champions (Quote 1:10–1:15) und verbindlich geblockte Stunden pro Woche, damit das Netzwerk wirklich trägt.“',
+              rationale:
+                'Richtige Dimensionierung und echte Arbeitszeit-Freigabe sind der entscheidende Hebel für nachhaltige Adoption.',
+            },
+          ],
+          bestOptionId: 'c',
+        },
+        {
+          id: 'T1-DLG-3',
+          speakerRole: 'Abteilungsleiter Finanzen',
+          statement:
+            '„Die Nutzung stockt. Ich möchte ab Montag eine Einzel-Auswertung je Mitarbeiter bekommen, um gezielt nachzufragen, wer die KI verweigert.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Individuelles Tracking verletzt Mitbestimmung und zerstört sofort die psychologische Sicherheit. Lasst uns team-aggregierte Zahlen nutzen und in offenen Kurzgesprächen fragen, wo das Tool konkret hakt.“',
+              rationale:
+                'Behebt die eigentliche Hürde im Arbeitsalltag, statt Druck und Ausweichverhalten zu erzeugen.',
+            },
+            {
+              id: 'b',
+              label:
+                '„Gute Idee, wir hängen die Top- und Flop-Liste zusätzlich wöchentlich im Flur aus.“',
+              rationale:
+                'Rechtlich hochriskant (§ 87 Abs. 1 Nr. 6 BetrVG) und vergiftet jede Lernkultur.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Dann verzichten wir ab sofort auf jegliche Messzahlen, auch auf Teamebene.“',
+              rationale:
+                'Ohne aggregierte Team-Indikatoren erkennen Sie nicht, wo Enablement oder Prozessanpassung nötig ist.',
+            },
+          ],
+          bestOptionId: 'a',
+        },
+      ],
+    },
     primarySources: [
       {
         id: 't1-parasuraman-manzey',
@@ -43,258 +249,218 @@ export const TIER_5_DEEP_DIVES: ModuleDeepDive[] = [
           'Rollenbezogene Enablement- und Champion-Programme erfüllen Business-Adoption und rechtliche Kompetenzpflicht zugleich.',
       },
     ],
-    codeExamples: [
-      {
-        id: 't1-py',
-        title: 'Adoption-Health- & Automation-Bias-Monitor (Python)',
-        language: 'python',
-        filename: 'adoption_health_monitor.py',
-        summary:
-          'Bewertet wöchentliche Prozessnutzung, Champion-Abdeckung (≥ 1:20) und psychologische Sicherheit anhand gemeldeter Fehler inkl. Automation-Bias-Warnung (nur stdlib).',
-        concepts: ['Adoption-Metriken', 'Peer-Champions', 'Automation Bias', 'Change Management'],
-        code: `"""Adoption-Health-Monitor für 30/60/90-Tage-KI-Rollouts (stdlib only).
-
-Erkennt sowohl stille Verweigerung als auch gefährlichen Automation Bias.
-"""
-
-from dataclasses import dataclass
-import json
-import math
-
-
-@dataclass(frozen=True)
-class TeamMetrics:
-    name: str
-    headcount: int
-    weekly_active_users: int
-    champions: int
-    reported_issues: int
-    blind_accept_rate: float
-
-
-def evaluate_team(t: TeamMetrics) -> dict[str, object]:
-    adoption_rate = round((t.weekly_active_users / t.headcount) * 100.0, 1) if t.headcount > 0 else 0.0
-    required_champions = math.ceil(t.headcount / 20) if t.headcount > 0 else 0
-    champion_ok = t.champions >= required_champions
-
-    # Parasuraman & Manzey: fehlende Fehler-Meldungen oder >=90% Blindannahme signalisieren Bias
-    bias_warning = t.blind_accept_rate >= 0.9 or (t.reported_issues == 0 and adoption_rate >= 50.0)
-
-    if adoption_rate < 30.0 or (not champion_ok and adoption_rate < 50.0):
-        status = "critical"
-    elif adoption_rate >= 65.0 and champion_ok and not bias_warning:
-        status = "healthy"
-    else:
-        status = "at_risk"
-
-    return {
-        "team": t.name,
-        "adoption_rate": adoption_rate,
-        "champion_ratio_ok": champion_ok,
-        "automation_bias_warning": bias_warning,
-        "status": status,
-    }
-
-
-def main() -> None:
-    teams = [
-        TeamMetrics("Kundenservice", 54, 41, 3, 18, 0.72),
-        TeamMetrics("Vertriebsinnendienst", 80, 15, 1, 2, 0.65),
-        TeamMetrics("Einkauf", 35, 25, 2, 0, 0.94),
-    ]
-    results = [evaluate_team(t) for t in teams]
-    avg = round(sum(float(r["adoption_rate"]) for r in results) / len(results), 1)
-    print(json.dumps({"avg_adoption_rate": avg, "teams": results}, ensure_ascii=False, indent=2))
-
-
-if __name__ == "__main__":
-    main()
-`,
-        expectedOutput: `{
-  "avg_adoption_rate": 55.4,
-  "teams": [
-    {
-      "team": "Kundenservice",
-      "adoption_rate": 75.9,
-      "champion_ratio_ok": true,
-      "automation_bias_warning": false,
-      "status": "healthy"
-    },
-    {
-      "team": "Vertriebsinnendienst",
-      "adoption_rate": 18.8,
-      "champion_ratio_ok": false,
-      "automation_bias_warning": false,
-      "status": "critical"
-    },
-    {
-      "team": "Einkauf",
-      "adoption_rate": 71.4,
-      "champion_ratio_ok": true,
-      "automation_bias_warning": true,
-      "status": "at_risk"
-    }
-  ]
-}`,
-      },
-      {
-        id: 't1-ts',
-        title: '90-Tage-Rollout-Steuerung mit Interventions-Empfehlungen (TypeScript)',
-        language: 'typescript',
-        filename: 'adoptionHealthMonitor.ts',
-        summary:
-          'Ordnet Abteilungen automatisch in `healthy`, `at_risk` oder `critical` ein und leitet die passende Change-Maßnahme für Tag 30/60/90 ab (ohne externe Pakete).',
-        concepts: ['Psychologische Sicherheit', 'Champion-Netzwerk', 'Intervention', 'KPI-Steuerung'],
-        code: `// Rollout-Gesundheit & gezielte Change-Intervention (reines Node 22 / TypeScript)
-
-interface TeamSnapshot {
-  name: string;
-  headcount: number;
-  weeklyActiveUsers: number;
-  champions: number;
-  reportedIssues: number;
-  blindAcceptRate: number;
-}
-
-type HealthStatus = 'healthy' | 'at_risk' | 'critical';
-
-function diagnoseTeam(team: TeamSnapshot): {
-  status: HealthStatus;
-  adoptionRate: number;
-  intervention: string;
-} {
-  const adoptionRate = team.headcount > 0 ? Number(((team.weeklyActiveUsers / team.headcount) * 100).toFixed(1)) : 0;
-  const championOk = team.champions >= Math.ceil(team.headcount / 20);
-  const biasWarning = team.blindAcceptRate >= 0.9 || (team.reportedIssues === 0 && adoptionRate >= 50);
-
-  if (adoptionRate < 30 || (!championOk && adoptionRate < 50)) {
-    return { status: 'critical', adoptionRate, intervention: 'Zuhör-Interviews + Champions mit 3h/Woche einsetzen' };
-  }
-  if (biasWarning) {
-    return { status: 'at_risk', adoptionRate, intervention: 'Stichproben-Audits & Fehler-Meldebutton bewerben' };
-  }
-  if (adoptionRate >= 65 && championOk) {
-    return { status: 'healthy', adoptionRate, intervention: 'Erfolgsmuster dokumentieren & als Vorbild teilen' };
-  }
-  return { status: 'at_risk', adoptionRate, intervention: 'Wöchentliche 20-Min-Sprechstunde ausweiten' };
-}
-
-const snapshots: TeamSnapshot[] = [
-  { name: 'Service', headcount: 40, weeklyActiveUsers: 30, champions: 2, reportedIssues: 11, blindAcceptRate: 0.74 },
-  { name: 'Finance', headcount: 25, weeklyActiveUsers: 6, champions: 0, reportedIssues: 0, blindAcceptRate: 0.5 },
-  { name: 'Ops', headcount: 30, weeklyActiveUsers: 24, champions: 2, reportedIssues: 0, blindAcceptRate: 0.92 },
-];
-
-for (const snap of snapshots) {
-  const d = diagnoseTeam(snap);
-  console.log(\`\${snap.name}: \${d.status} (\${d.adoptionRate}%) -> \${d.intervention}\`);
-}
-`,
-        expectedOutput: `Service: healthy (75%) -> Erfolgsmuster dokumentieren & als Vorbild teilen
-Finance: critical (24%) -> Zuhör-Interviews + Champions mit 3h/Woche einsetzen
-Ops: at_risk (80%) -> Stichproben-Audits & Fehler-Meldebutton bewerben`,
-      },
-    ],
-    sandbox: {
-      title: 'Adoption-Health & Automation-Bias-Prüfung',
-      description:
-        'Implementiere `computeAdoptionHealth(teams)`. Bewerte jedes Team anhand der wöchentlichen Adoptionsrate, der Champion-Quote (`>= Math.ceil(headcount / 20)`), und erkenne Automation Bias (`blindAcceptRate >= 0.9` oder `0` gemeldete Fehler ab 50 % Adoption).',
-      starterCode: `/**
- * Berechnet den Adoptions-Zustand mehrerer Teams im 90-Tage-Rollout.
- *
- * Pro Team:
- * - adoptionRate = headcount > 0 ? Number(((weeklyActiveUsers / headcount) * 100).toFixed(1)) : 0
- * - championRatioOk = champions >= Math.ceil(headcount / 20)
- * - automationBiasWarning = blindAcceptRate >= 0.9 || (reportedIssues === 0 && adoptionRate >= 50)
- * - status:
- *   - 'critical' wenn adoptionRate < 30 || (!championRatioOk && adoptionRate < 50)
- *   - 'healthy'  wenn adoptionRate >= 65 && championRatioOk && !automationBiasWarning
- *   - 'at_risk'  sonst
- *
- * @returns {{ results: Array<{ name: string, adoptionRate: number, championRatioOk: boolean, status: string, automationBiasWarning: boolean }>, avgAdoptionRate: number, criticalTeams: string[] }}
- */
-function computeAdoptionHealth(teams) {
-  // TODO: Team-Kennzahlen, Bias-Warnung, Status, Durchschnitt und criticalTeams berechnen
-  return {
-    results: [],
-    avgAdoptionRate: 0,
-    criticalTeams: [],
-  };
-}`,
-      solutionCode: `function computeAdoptionHealth(teams) {
-  const results = teams.map((t) => {
-    const adoptionRate =
-      t.headcount > 0 ? Number(((t.weeklyActiveUsers / t.headcount) * 100).toFixed(1)) : 0;
-    const requiredChampions = t.headcount > 0 ? Math.ceil(t.headcount / 20) : 0;
-    const championRatioOk = t.champions >= requiredChampions;
-    const automationBiasWarning =
-      t.blindAcceptRate >= 0.9 || (t.reportedIssues === 0 && adoptionRate >= 50);
-
-    let status = 'at_risk';
-    if (adoptionRate < 30 || (!championRatioOk && adoptionRate < 50)) {
-      status = 'critical';
-    } else if (adoptionRate >= 65 && championRatioOk && !automationBiasWarning) {
-      status = 'healthy';
-    }
-
-    return {
-      name: t.name,
-      adoptionRate,
-      championRatioOk,
-      status,
-      automationBiasWarning,
-    };
-  });
-
-  const avgAdoptionRate =
-    results.length > 0
-      ? Number((results.reduce((sum, r) => sum + r.adoptionRate, 0) / results.length).toFixed(1))
-      : 0;
-  const criticalTeams = results.filter((r) => r.status === 'critical').map((r) => r.name);
-
-  return { results, avgAdoptionRate, criticalTeams };
-}`,
-      testCases: [
-        {
-          name: 'Gesundes Team mit Champion-Quote 1:18 und Feedback-Kultur',
-          assertionCode: `const out = computeAdoptionHealth([
-  { name: 'Service', headcount: 54, weeklyActiveUsers: 41, champions: 3, reportedIssues: 12, blindAcceptRate: 0.72 },
-]);
-const t = out.results[0];
-if (t.status !== 'healthy' || t.championRatioOk !== true || t.automationBiasWarning !== false || t.adoptionRate !== 75.9) {
-  throw new Error('Erwartet healthy/75.9/championOk=true/bias=false: ' + JSON.stringify(t));
-}`,
-          hint: '54 / 20 aufgerundet ergibt 3 benötigte Peer-Champions.',
-        },
-        {
-          name: 'Niedrige Adoption oder fehlende Champions liefern criticalTeams',
-          assertionCode: `const out = computeAdoptionHealth([
-  { name: 'Vertrieb', headcount: 60, weeklyActiveUsers: 12, champions: 3, reportedIssues: 1, blindAcceptRate: 0.6 },
-  { name: 'Logistik', headcount: 40, weeklyActiveUsers: 18, champions: 1, reportedIssues: 4, blindAcceptRate: 0.6 },
-]);
-if (out.criticalTeams.length !== 2 || !out.criticalTeams.includes('Vertrieb') || !out.criticalTeams.includes('Logistik')) {
-  throw new Error('Beide Teams müssen als critical erkannt werden: ' + JSON.stringify(out));
-}`,
-          hint: 'Prüfe `adoptionRate < 30 || (!championRatioOk && adoptionRate < 50)`.',
-        },
-        {
-          name: 'Hohe Blindannahme oder 0 gemeldete Fehler triggern Automation Bias',
-          assertionCode: `const out = computeAdoptionHealth([
-  { name: 'Einkauf', headcount: 20, weeklyActiveUsers: 16, champions: 1, reportedIssues: 5, blindAcceptRate: 0.91 },
-  { name: 'Recht', headcount: 20, weeklyActiveUsers: 15, champions: 1, reportedIssues: 0, blindAcceptRate: 0.7 },
-]);
-if (!out.results[0].automationBiasWarning || out.results[0].status !== 'at_risk' || !out.results[1].automationBiasWarning || out.results[1].status !== 'at_risk') {
-  throw new Error('Automation-Bias-Warnung muss Status von healthy auf at_risk senken: ' + JSON.stringify(out.results));
-}`,
-          hint: 'Ein Team darf nur dann `healthy` sein, wenn `!automationBiasWarning`.',
-        },
-      ],
-    },
   },
   {
     moduleId: 'T2',
     architectureSummary:
-      'Ein Hub-and-Spoke Center of Excellence (CoE) löst das Dilemma zwischen Elfenbeinturm-Bottleneck und ungesteuertem „Wild West“: Der schlanke zentrale Hub stellt wiederverwendbare Plattform-Verantwortlichkeiten bereit (Enterprise-LLM-Gateway, MCP-Standards & Observability via OpenTelemetry MCP-Semconv, Eval-Suite, FinOps und Governance-Blueprints), während die dezentralen Spokes Fachprozesse und Business-KPIs verantworten. Standardisierte 48-Stunden-Fast-Tracks geben risikoarme Spoke-Vorhaben sofort frei; knappe Hub-Kapazität fließt strikt nach Value-pro-Aufwandstag.',
+      'Ein Hub-and-Spoke Center of Excellence (CoE) vermeidet die zwei häufigsten Organisationsfehler: den langsamen Elfenbeinturm, bei dem jede Fachidee monatelang im Stau steht, und unkontrollierten Wildwuchs ohne Sicherheitsnetz. Der schlanke zentrale Hub stellt genau einmal die gemeinsamen Leitplanken bereit — vor allem das zentrale LLM- und MCP-Gateway für Kostentransparenz, Sicherheit und Anbieter-Unabhängigkeit sowie klare Test-Standards. Die dezentralen Fachbereiche (Spokes) entwickeln und verantworten ihre eigenen Anwendungsfälle direkt am Geschäftswert und kommen über ein klares Fast-Track-Intake in unter fünf Werktagen zur Entscheidung.',
+    mustKnowTakeaways: [
+      'Ein zentrales LLM- & MCP-Gateway bündelt FinOps-Limits, Sicherheitsprotokolle und Anbieter-Wechsel an genau einer Stelle — jeder Spoke nutzt es einfach mit.',
+      'Hub-and-Spoke statt Elfenbeinturm: Zentrale Plattform & Standards im Hub, Prozesswissen & KPI-Verantwortung in den dezentralen Spokes.',
+      'Fast-Track-Intake unter 5 Werktagen (< 5 Tage): Risikoarme Standardideen werden in ca. 48 Stunden durchgewunken, nur echte Hochrisiko-Fälle landen im Governance-Board.',
+      'Agentic Coding beschleunigt die Software-Erstellung stark — verschiebt den Engpass aber in Review, Tests und QA-Governance entlang des SDLC.',
+    ],
+    devTranslations: [
+      {
+        devSays: 'LLM- & MCP-Gateway',
+        plainMeaning:
+          'Eine einzige interne Schaltstelle, über die sämtliche KI-Anfragen und Tool-Verbindungen des Unternehmens laufen statt dutzender direkter Einzelverbindungen zu externen Anbietern.',
+        businessImpact:
+          'Schützt vor Vendor Lock-in, erzwingt Budgetgrenzen sowie Sicherheitsregeln zentral und spart den Fachbereichen wiederholte Einzelprüfungen.',
+      },
+      {
+        devSays: 'Hub-and-Spoke CoE vs. Elfenbeinturm',
+        plainMeaning:
+          'Statt dass ein zentrales Spezialisten-Team alle Ideen allein baut (Flaschenhals), stellt der Hub Plattform, Standards und Coaching bereit — die Fachbereiche (Spokes) liefern ihre Lösungen selbstständig.',
+        businessImpact:
+          'Skaliert KI in die Breite, ohne dass Fachbereichs-Initiativen an begrenzten IT-Ressourcen verhungern oder Sicherheitsregeln umgehen.',
+      },
+      {
+        devSays: 'Agentic Coding & SDLC/QA-Governance',
+        plainMeaning:
+          'Entwicklungsteams nutzen KI-Agenten zum Schreiben von Code und Tests. Dadurch entsteht Code viel schneller — der gesamte Software-Lebenszyklus (SDLC) braucht aber schärfere menschliche Reviews, Pflicht-Tests und Secret-Schutz.',
+        businessImpact:
+          'Der Flaschenhals verlagert sich vom Tippen zum Prüfen: Ohne QA-Governance wächst unbemerkte Sicherheits- und Wartungsschuld.',
+      },
+      {
+        devSays: 'Fast-Track-Intake (< 5 Tage)',
+        plainMeaning:
+          'Ein standardisierter Kurz-Check für neue KI-Ideen, der in unter fünf Werktagen (bei niedrigem Risiko oft in 48 Stunden) eine klare Entscheidung liefert: Selbstbau, Hub-Unterstützung oder Board-Prüfung.',
+        businessImpact:
+          'Nimmt Teams jeden Anreiz für heimliche Umgehungswege (Shadow AI), weil der offizielle Weg schnell, transparent und berechenbar ist.',
+      },
+    ],
+    blueprint: {
+      title: 'Gateway-, CoE- & Intake-Governance-Policy',
+      filename: 'llm-gateway-intake-policy.json',
+      format: 'json',
+      subtitle:
+        'Bündelt zentrale Plattform-Leitplanken, verbindliche Intake-SLAs (< 5 Tage) und Agentic-Coding-Prüfregeln.',
+      code: `{
+  "operatingModel": "hub-and-spoke-coe",
+  "gateway": {
+    "centralEndpoint": "https://ai-gw.internal/v1",
+    "allowedProviders": ["eu-cloud-api", "on-prem-open-weight"],
+    "mcpRegistryRequired": true,
+    "centralFinOpsAndSecurityLogs": true
+  },
+  "intakeSlaWorkdays": {
+    "lowRiskFastTrack": 2,
+    "standardReviewMax": 4,
+    "highRiskBoardEscalation": 10
+  },
+  "sdlcAgenticCoding": {
+    "requireHumanPrReview": true,
+    "mandatoryAutomatedTestGate": true,
+    "blockSecretsInPrompts": true
+  }
+}`,
+      annotations: [
+        {
+          label: 'gateway',
+          explanation:
+            'Alle Projekte laufen über einen einzigen internen Endpunkt mit zentralem FinOps-/Sicherheits-Logging und freigegebenen EU-/On-Prem-Anbietern.',
+        },
+        {
+          label: 'mcpRegistryRequired',
+          explanation:
+            'Neue MCP-Tool-Anbindungen werden einmal zentral registriert und geprüft — dann dürfen mehrere Spokes sie sofort sicher wiederverwenden.',
+        },
+        {
+          label: 'intakeSlaWorkdays',
+          explanation:
+            'Verbindliche Geschwindigkeitszusage: Risikoarme Ideen in 2 Tagen, Standard-Reviews maximal in 4 Tagen (< 5 Werktage).',
+        },
+        {
+          label: 'sdlcAgenticCoding',
+          explanation:
+            'Sichert Tempo durch KI-Coding-Agenten ab: kein Produktiv-Release ohne menschliches Code-Review, automatisierte Tests und Secret-Sperre.',
+        },
+      ],
+    },
+    meetingQuestions: [
+      {
+        question:
+          'Laufen alle Pilot- und Produktiv-Anfragen schon über ein gemeinsames LLM- und MCP-Gateway — oder pflegt jedes Team eigene API-Keys und Provider-Verträge?',
+        goodAnswer:
+          'Zentrales Gateway mit einheitlichem Logging, Budget-Limits pro Kostenstelle und austauschbaren Modell-Endpunkten.',
+        redFlag:
+          '„Jedes Team schließt einfach selbst den Vertrag ab, der ihm gefällt — Hauptsache es geht schnell voran.“',
+      },
+      {
+        question:
+          'Wie lange wartet ein Fachbereich vom Einreichen einer risikoarmen KI-Idee bis zur offiziellen Freigabe im CoE?',
+        goodAnswer:
+          'Verbindliches Fast-Track-SLA unter 5 Werktagen (z. B. 48 Stunden bei niedrigem Risiko), klares Self-Service-Template und nur Hochrisiko im Board.',
+        redFlag:
+          '„Alle Anfragen durchlaufen das monatliche Architektur-Gremium — im Schnitt dauert die Freigabe sechs bis acht Wochen.“',
+      },
+      {
+        question:
+          'Wie haben wir Review, Testabdeckung und Sicherheitsprüfung (SDLC/QA) angepasst, seit unsere Entwickler Agentic-Coding-Werkzeuge nutzen?',
+        goodAnswer:
+          'Pflicht zu menschlicher Code-Prüfung (PR-Review), automatisierten Test-/Sicherheits-Gates, Secret-Scanning und nachvollziehbaren Lizenz-/Qualitätsregeln.',
+        redFlag:
+          '„Die Agenten schreiben und deployen Code direkt schneller als je zuvor — so ausführliche Reviews brauchen wir nicht mehr.“',
+      },
+    ],
+    dialogueCheck: {
+      title: 'Operating-Model-Dialog: CoE, Gateway & SDLC',
+      description:
+        'Halten Sie das Gleichgewicht zwischen Tempo in den Fachbereichen und zentraler Sicherheit.',
+      scenarios: [
+        {
+          id: 'T2-DLG-1',
+          speakerRole: 'CIO',
+          statement:
+            '„Damit nichts schiefgeht, soll künftig ausschließlich unser 8-köpfiges zentrales KI-Team jede einzelne Idee aus dem gesamten Konzern selbst entwickeln.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Ein reines Zentralteam wird schnell zum Elfenbeinturm-Flaschenhals. Besser ist Hub-and-Spoke: Der Hub liefert Gateway, Standards und Sicherheit — die Spokes bauen ihre Fachfälle selbst über ein < 5-Tage-Intake.“',
+              rationale:
+                'Skaliert echte Umsetzungskraft, während Sicherheit, Kostenkontrolle und Architektur zentral verankert bleiben.',
+            },
+            {
+              id: 'b',
+              label:
+                '„Perfekt, acht Personen können problemlos gleichzeitig 50 Fachabteilungen bedienen und jede Rückfrage sofort lösen.“',
+              rationale:
+                'Erzeugt monatelange Rückstaus und zwingt motivierte Teams in inoffizielle Shadow AI.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Wir lösen das zentrale Team sofort komplett auf — jede Abteilung macht ab morgen komplett ihr eigenes Ding ohne Standards.“',
+              rationale:
+                'Verursacht Wildwuchs, Sicherheitslücken, doppelte Lizenzkosten und fehlende Daten-Governance.',
+            },
+          ],
+          bestOptionId: 'a',
+        },
+        {
+          id: 'T2-DLG-2',
+          speakerRole: 'VP Engineering',
+          statement:
+            '„Seit wir Agentic-Coding-Tools einsetzen, produzieren wir doppelt so viel Code pro Sprint. Um das Tempo zu halten, schlage ich vor, die menschlichen Pull-Request-Reviews zu überspringen.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Super Vorschlag, das spart sofort weitere 30 % Entwicklerzeit.“',
+              rationale:
+                'Lässt subtile Sicherheits-, Architektur- und Lizenzfehler ungeprüft in Produktion fließen.',
+            },
+            {
+              id: 'b',
+              label:
+                '„Dann verbieten wir Coding-Agenten sofort wieder im gesamten Unternehmen.“',
+              rationale:
+                'Verschenkt reale Produktivitätsgewinne statt die QA-Leitplanken an das höhere Tempo anzupassen.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Tempo ja, Blindflug nein: Mehr generierter Code macht automatische Test-Gates, Secret-Blocker und verbindliche menschliche Reviews sogar noch wichtiger als früher.“',
+              rationale:
+                'Verankert professionelle SDLC-Governance genau dort, wo sich der Engpass bei Agentic Coding hin verlagert.',
+            },
+          ],
+          bestOptionId: 'c',
+        },
+        {
+          id: 'T2-DLG-3',
+          speakerRole: 'Head of Marketing',
+          statement:
+            '„Warum müssen wir über ein internes LLM-Gateway gehen? Wenn ich mich direkt beim Anbieter anmelde, kann ich fünf Minuten später loslegen.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Weil wir neue Marketing-Ideen erst durch eine Grundsatz-Kommission bremsen wollen.“',
+              rationale:
+                'Verteidigt Bürokratie statt des tatsächlichen Business-Nutzens.',
+            },
+            {
+              id: 'b',
+              label:
+                '„Das Gateway ist kein Bremser, sondern Ihr Schutzschild: Datenschutz (ZDR), Budget-Schutz und spätere Anbieter-Wechsel funktionieren dort automatisch — und Ihr Fast-Track dauert unter 5 Tagen.“',
+              rationale:
+                'Macht den Mehrwert für Fachbereiche sofort greifbar und erhält gleichzeitig Architektur-Kontrolle.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Stimmt, nutzen Sie ruhig weiter eigene Kreditkarten-Konten — das sparen wir uns für die nächste Revision auf.“',
+              rationale:
+                'Akzeptiert offenen Datenabfluss, Kosten-Blindflug und Lock-in.',
+            },
+          ],
+          bestOptionId: 'b',
+        },
+      ],
+    },
     primarySources: [
       {
         id: 't2-nist-rmf',
@@ -333,240 +499,218 @@ if (!out.results[0].automationBiasWarning || out.results[0].status !== 'at_risk'
           'Einheitliches MCP-Tracing im Hub schafft FinOps-Transparenz und Sicherheitsaudits über sämtliche Spokes hinweg ohne Zusatzaufwand je Fachbereich.',
       },
     ],
-    codeExamples: [
-      {
-        id: 't2-py',
-        title: 'CoE-Intake-Router & Value-per-Day-Allokator (Python)',
-        language: 'python',
-        filename: 'coe_intake_router.py',
-        summary:
-          'Lenkt risikoarme Spoke-Self-Service-Fälle ins Fast-Track, Hochrisiko-Fälle ins Governance-Board und verteilt knappe Hub-Kapazität nach Value-Score pro Tag (nur stdlib).',
-        concepts: ['Hub-and-Spoke CoE', 'Fast-Track Intake', 'FinOps-Priorisierung', 'Governance-Board'],
-        code: `"""48h-Intake-Router und Kapazitätsplaner für ein Hub-and-Spoke AI CoE (stdlib only)."""
-
-from dataclasses import dataclass
-import json
-
-
-@dataclass(frozen=True)
-class IntakeRequest:
-    req_id: str
-    owner: str  # "hub" oder "spoke"
-    risk_level: str  # "low" | "medium" | "high"
-    hub_effort_days: int
-    value_score: int
-
-
-def allocate_coe(requests: list[IntakeRequest], hub_capacity_days: int) -> dict[str, object]:
-    fast_track: list[str] = []
-    escalated_board: list[str] = []
-    hub_candidates: list[IntakeRequest] = []
-
-    for r in requests:
-        if r.risk_level == "high":
-            escalated_board.append(r.req_id)
-        elif r.owner == "spoke" and r.risk_level == "low":
-            # Spoke darf selbst bauen, solange zentrale Hub-Guardrails grün sind
-            fast_track.append(r.req_id)
-        else:
-            hub_candidates.append(r)
-
-    # Greedy-Priorisierung nach Value pro Aufwandstag (Anti-Elfenbeinturm)
-    hub_candidates.sort(
-        key=lambda r: (-(r.value_score / max(1, r.hub_effort_days)), -r.value_score, r.req_id)
-    )
-
-    assigned: list[str] = []
-    deferred: list[str] = []
-    used_days = 0
-
-    for c in hub_candidates:
-        if used_days + c.hub_effort_days <= hub_capacity_days:
-            assigned.append(c.req_id)
-            used_days += c.hub_effort_days
-        else:
-            deferred.append(c.req_id)
-
-    return {
-        "fast_track": fast_track,
-        "assigned_to_hub": assigned,
-        "escalated_board": escalated_board,
-        "deferred": deferred,
-        "used_capacity": used_days,
-    }
-
-
-def main() -> None:
-    reqs = [
-        IntakeRequest("HR-CV-SCORE", "spoke", "high", 15, 95),
-        IntakeRequest("SALES-FAQ", "spoke", "low", 0, 40),
-        IntakeRequest("MCP-ERP", "hub", "medium", 8, 80),
-        IntakeRequest("EVAL-SUITE", "hub", "low", 5, 70),
-        IntakeRequest("OPS-TRIAGE", "spoke", "medium", 6, 48),
-    ]
-    print(json.dumps(allocate_coe(reqs, hub_capacity_days=14), ensure_ascii=False, indent=2))
-
-
-if __name__ == "__main__":
-    main()
-`,
-        expectedOutput: `{
-  "fast_track": [
-    "SALES-FAQ"
-  ],
-  "assigned_to_hub": [
-    "EVAL-SUITE",
-    "MCP-ERP"
-  ],
-  "escalated_board": [
-    "HR-CV-SCORE"
-  ],
-  "deferred": [
-    "OPS-TRIAGE"
-  ],
-  "used_capacity": 13
-}`,
-      },
-      {
-        id: 't2-ts',
-        title: '3-Stufen-Enablement & Art.-4-Readiness-Check (TypeScript)',
-        language: 'typescript',
-        filename: 'coeIntakeRouter.ts',
-        summary:
-          'Trackt den Fortschritt aller drei Enablement-Stufen (Basis/Alle, Practitioner/PMs, Deep Builders) inklusive Quote für die verbindliche KI-Kompetenzpflicht (ohne externe Pakete).',
-        concepts: ['3-Stufen-Enablement', 'Art. 4 AI Literacy', 'CoE-Governance', 'Skalierung'],
-        code: `// 3-Stufen-Enablement-Tracker für ein Hub-and-Spoke-CoE (reines Node 22 / TypeScript)
-
-interface EnablementCohort {
-  stage: 'Stufe 1: Alle MA (AI Literacy)' | 'Stufe 2: PMs & Champions' | 'Stufe 3: Tech & Governance';
-  targetCount: number;
-  completedCount: number;
-  minQuotaPct: number;
-}
-
-const cohorts: EnablementCohort[] = [
-  { stage: 'Stufe 1: Alle MA (AI Literacy)', targetCount: 1400, completedCount: 1218, minQuotaPct: 85 },
-  { stage: 'Stufe 2: PMs & Champions', targetCount: 120, completedCount: 96, minQuotaPct: 75 },
-  { stage: 'Stufe 3: Tech & Governance', targetCount: 25, completedCount: 17, minQuotaPct: 80 },
-];
-
-for (const c of cohorts) {
-  const pct = Number(((c.completedCount / c.targetCount) * 100).toFixed(1));
-  const status = pct >= c.minQuotaPct ? 'GRUEN' : 'AUFHOLBEDARF';
-  console.log(\`[\${status}] \${c.stage}: \${pct}% (Ziel >=\${c.minQuotaPct}%)\`);
-}
-`,
-        expectedOutput: `[GRUEN] Stufe 1: Alle MA (AI Literacy): 87% (Ziel >=85%)
-[GRUEN] Stufe 2: PMs & Champions: 80% (Ziel >=75%)
-[AUFHOLBEDARF] Stufe 3: Tech & Governance: 68% (Ziel >=80%)`,
-      },
-    ],
-    sandbox: {
-      title: 'Hub-and-Spoke CoE-Allokator bauen',
-      description:
-        'Implementiere `planCoeAllocation(requests, hubCapacity)`. Leite `high`-Risiko ins Governance-Board, risikoarme `spoke`-Vorhaben ins `fastTrack` und priorisiere alle übrigen Hub-Kandidaten nach `valueScore / Math.max(1, hubEffortDays)` innerhalb der `hubCapacity`.',
-      starterCode: `/**
- * Verteilt CoE-Intake-Anfragen auf Fast-Track, Hub, Governance-Board oder Backlog.
- *
- * Regeln:
- * 1. riskLevel === 'high' -> escalatedBoard
- * 2. owner === 'spoke' && riskLevel === 'low' -> fastTrack (verbraucht KEINE Hub-Kapazität)
- * 3. Alle übrigen Anfragen sortieren nach:
- *    - absteigend valueScore / Math.max(1, hubEffortDays)
- *    - Tie-Breaker: höherer valueScore, dann lexikografisch nach id
- * 4. Greedy in assignedToHub einplanen, solange usedCapacity + req.hubEffortDays <= hubCapacity; Rest -> deferred
- *
- * @returns {{ fastTrack: string[], assignedToHub: string[], escalatedBoard: string[], deferred: string[], usedCapacity: number }}
- */
-function planCoeAllocation(requests, hubCapacity) {
-  const fastTrack = [];
-  const assignedToHub = [];
-  const escalatedBoard = [];
-  const deferred = [];
-  let usedCapacity = 0;
-
-  // TODO: Klassifikation, Priorisierung und Greedy-Kapazitätsallokation umsetzen
-  return { fastTrack, assignedToHub, escalatedBoard, deferred, usedCapacity };
-}`,
-      solutionCode: `function planCoeAllocation(requests, hubCapacity) {
-  const fastTrack = [];
-  const assignedToHub = [];
-  const escalatedBoard = [];
-  const deferred = [];
-  const candidates = [];
-
-  for (const req of requests) {
-    if (req.riskLevel === 'high') {
-      escalatedBoard.push(req.id);
-    } else if (req.owner === 'spoke' && req.riskLevel === 'low') {
-      fastTrack.push(req.id);
-    } else {
-      candidates.push(req);
-    }
-  }
-
-  candidates.sort((a, b) => {
-    const ratioA = a.valueScore / Math.max(1, a.hubEffortDays);
-    const ratioB = b.valueScore / Math.max(1, b.hubEffortDays);
-    if (ratioB !== ratioA) return ratioB - ratioA;
-    if (b.valueScore !== a.valueScore) return b.valueScore - a.valueScore;
-    return a.id.localeCompare(b.id);
-  });
-
-  let usedCapacity = 0;
-  for (const req of candidates) {
-    if (usedCapacity + req.hubEffortDays <= hubCapacity) {
-      assignedToHub.push(req.id);
-      usedCapacity += req.hubEffortDays;
-    } else {
-      deferred.push(req.id);
-    }
-  }
-
-  return { fastTrack, assignedToHub, escalatedBoard, deferred, usedCapacity };
-}`,
-      testCases: [
-        {
-          name: 'Spoke-Low geht ins Fast-Track ohne Hub-Kapazität zu verbrauchen',
-          assertionCode: `const res = planCoeAllocation([
-  { id: 'FAQ-1', owner: 'spoke', riskLevel: 'low', hubEffortDays: 3, valueScore: 30 },
-  { id: 'HUB-1', owner: 'hub', riskLevel: 'low', hubEffortDays: 5, valueScore: 50 },
-], 5);
-if (res.fastTrack[0] !== 'FAQ-1' || res.assignedToHub[0] !== 'HUB-1' || res.usedCapacity !== 5) {
-  throw new Error('Fast-Track darf keine Hub-Kapazität belegen: ' + JSON.stringify(res));
-}`,
-          hint: 'Prüfe `owner === "spoke" && riskLevel === "low"` und lege es direkt in `fastTrack`.',
-        },
-        {
-          name: 'Hochrisiko landet unabhängig vom Owner im Governance-Board',
-          assertionCode: `const res = planCoeAllocation([
-  { id: 'HR-1', owner: 'spoke', riskLevel: 'high', hubEffortDays: 2, valueScore: 100 },
-  { id: 'CRED-2', owner: 'hub', riskLevel: 'high', hubEffortDays: 1, valueScore: 99 },
-], 10);
-if (res.escalatedBoard.length !== 2 || res.usedCapacity !== 0) {
-  throw new Error('High-Risk muss in escalatedBoard ohne Kapazitätsverbrauch: ' + JSON.stringify(res));
-}`,
-          hint: 'Prüfe `riskLevel === "high"` vor allen anderen Zweigen.',
-        },
-        {
-          name: 'Hub-Kandidaten werden nach Value-pro-Tag priorisiert und gedeckelt',
-          assertionCode: `const res = planCoeAllocation([
-  { id: 'BIG-SLOW', owner: 'hub', riskLevel: 'medium', hubEffortDays: 10, valueScore: 80 },
-  { id: 'QUICK-HIGH', owner: 'hub', riskLevel: 'low', hubEffortDays: 4, valueScore: 60 },
-  { id: 'MID-FIT', owner: 'spoke', riskLevel: 'medium', hubEffortDays: 6, valueScore: 60 },
-], 10);
-if (res.assignedToHub.join(',') !== 'QUICK-HIGH,MID-FIT' || res.deferred[0] !== 'BIG-SLOW' || res.usedCapacity !== 10) {
-  throw new Error('Erwartet QUICK-HIGH (15/d) + MID-FIT (10/d), deferred BIG-SLOW (8/d): ' + JSON.stringify(res));
-}`,
-          hint: 'Sortiere nach `valueScore / Math.max(1, hubEffortDays)` absteigend.',
-        },
-      ],
-    },
   },
   {
     moduleId: 'T3',
     architectureSummary:
-      'Das Executive Capstone führt alle Stränge in einem prüfbaren 90-Tage-Transformationsplan zusammen: Ein ausgewogenes 70/20/10-Portfolio schützt vor teuren Hype-Wetten (70 % Core/Quick Wins für frühen Payback und Shadow-AI-Ablösung, 20 % differenzierende Workflows mit I/O-Kontrakten, MCP und harten Eval-Gates, 10 % Sandbox-Agenten mit Circuit Breaker). Die 30/60/90-Tage-Taktung verankert an Tag 30 zwingend Baseline, Governance und Betriebsrat-Rahmen, bevor an Tag 60 der Leuchtturm live geht und an Tag 90 der CFO-Abgleich die CoE-Skalierung freigibt.',
+      'Als Transformations-Managerin oder Transformations-Manager führen Sie auf Vorstandsebene alle Stränge — Technik-Verständnis, Wirtschaftlichkeit, Risiko und Kultur — in einem belastbaren 90-Tage-Plan zusammen. Ein ausgewogenes 70/20/10-Portfolio schützt vor teurem Hype, indem der Großteil des Budgets schnelle, sichere Verbesserungen finanziert und autonome Experimente klar in einer kleinen Sandbox begrenzt bleiben. Klare 30/60/90-Tage Stop-Go-Gates und echte Ergebnis-Kennzahlen (Outcome-KPIs) ersetzen dabei jede Prestige-Zählung von „laufenden Piloten“.',
+    mustKnowTakeaways: [
+      '70/20/10-Portfolio-Regel: 70 % bewährte Core-/Quick-Win-Fälle (schneller Payback, Shadow-AI-Ablösung), 20 % strukturierte Workflows mit klaren Eval-Gates, maximal 10 % Sandbox-Agenten mit Circuit Breaker.',
+      'Harte 30/60/90-Tage Stop-Go-Gates: Tag 30 = Baseline, ZDR/GBV & Enablement; Tag 60 = Eval-Gate & Leuchtturm live; Tag 90 = CFO-Abgleich entscheidet nüchtern über Skalieren oder Abschalten.',
+      'Messen Sie ausschließlich Outcome-KPIs (Durchlaufzeit, Kosten pro Vorgang, Fehlerquote, Netto-Hebel) — niemals Eitelkeitskennzahlen wie „Anzahl gestarteter Piloten“ oder „Prompt-Klicks“.',
+      'Auf die Forderung „Wir brauchen sofort 20 autonome Agenten“ antworten Sie souverän mit Risikoschichtung, 70/20/10-Rahmen und messbarem Nachweis in einem ersten Leuchtturm-Prozess.',
+    ],
+    devTranslations: [
+      {
+        devSays: '70/20/10-Portfolio',
+        plainMeaning:
+          'Budget-Aufteilung in drei Risikoklassen: 70 % sichere Alltags-Entlastung, 20 % prozessintegrierte Workflows mit Schnittstellen und Prüf-Gates, 10 % kontrollierte Zukunftswetten in der Sandbox.',
+        businessImpact:
+          'Sichert frühen Cashflow und Belegschafts-Vertrauen ab, statt das gesamte Jahresbudget auf unausgereifte Agenten-Experimente zu setzen.',
+      },
+      {
+        devSays: '30/60/90-Tage Stop-Go-Gates',
+        plainMeaning:
+          'Verbindliche Prüfpunkte nach einem, zwei und drei Monaten mit harten Kriterien (Baseline, Recht/Betriebsrat, Eval-Qualität, CFO-Nachrechnung) statt offener Dauer-Piloten.',
+        businessImpact:
+          'Beendet „Pilotitis“: Vorhaben ohne messbaren Nutzen oder mit roten Sicherheitsampeln werden an Tag 60 oder 90 konsequent gestoppt.',
+      },
+      {
+        devSays: 'Outcome-KPIs statt „Anzahl Piloten“',
+        plainMeaning:
+          'Berichterstattung zeigt echte Prozessveränderung (z. B. -25 % Bearbeitungszeit, reale Kosten je Fall, Fehlerquote) statt Aktivitätszahlen wie laufender Testprojekte.',
+        businessImpact:
+          'Liefert Vorstand und CFO eine entscheidungsreife Grundlage — und schützt das Programm vor Kürzungen im nächsten Budget-Zyklus.',
+      },
+      {
+        devSays: 'Souveräne Antwort auf „Sofort 20 autonome Agenten“',
+        plainMeaning:
+          'Verzicht auf blinden Aktionismus: Statt 20 ungesicherter Projekte parallel zu starten, werden die stärksten Hebel zuerst als feste Workflows mit klarem Gate umgesetzt und Agenten nur in der 10-%-Sandbox bewiesen.',
+        businessImpact:
+          'Verhindert Kostenexplosionen, Sicherheitsvorfälle und Reputationsschäden — und bringt trotzdem schneller sichtbare Ergebnisse ins Geschäft.',
+      },
+    ],
+    blueprint: {
+      title: '90-Tage-Vorstands-Scorecard (70/20/10)',
+      filename: 'portfolio-70-20-10-gates.json',
+      format: 'json',
+      subtitle:
+        'Maschinenlesbare Vorstands-Leitplanke für Budget-Balance, Stage-Gates und messbare Outcome-KPIs.',
+      code: `{
+  "horizonDays": 90,
+  "portfolioSplitTargetPct": {
+    "coreQuickWins": 70,
+    "differentiatingWorkflows": 20,
+    "agenticSandboxBets": 10
+  },
+  "tolerancePctPoints": 5,
+  "stageGates": {
+    "day30": ["baseline_measured", "gbv_and_zdr_signed", "ai_literacy_started"],
+    "day60": ["eval_gate_passed", "lighthouse_live", "no_bloat_pilot_count"],
+    "day90": ["cfo_net_benefit_verified", "outcome_kpis_green", "scale_or_stop"]
+  },
+  "sandboxGuardrails": {
+    "requireCircuitBreaker": true,
+    "autonomousSwarmAllowed": false
+  },
+  "reportingKpis": ["cycle_time_reduction_pct", "cost_per_case_euro", "error_rate_pct"]
+}`,
+      annotations: [
+        {
+          label: 'portfolioSplitTargetPct',
+          explanation:
+            'Verankert die 70/20/10-Disziplin verbindlich mit nur ±5 Prozentpunkten Spielraum — schützt vor hype-lastiger Fehlallokation.',
+        },
+        {
+          label: 'stageGates',
+          explanation:
+            'Kein Schritt vor dem Fundament: Erst Tag-30-Baseline, ZDR und GBV, dann Eval-Gate an Tag 60, dann harte CFO-Entscheidung an Tag 90.',
+        },
+        {
+          label: 'sandboxGuardrails',
+          explanation:
+            'Auch im 10-%-Experimentierfeld gelten klare Sicherungen (Circuit Breaker Pflicht, keine unkontrollierten Schwärme).',
+        },
+        {
+          label: 'reportingKpis',
+          explanation:
+            'Ersetzt Eitelkeitsmetriken durch harte Geschäftsergebnisse: Durchlaufzeit, Vollkosten pro Vorgang und reale Fehlerquote.',
+        },
+      ],
+    },
+    meetingQuestions: [
+      {
+        question:
+          'Wie verteilt sich unser aktuelles KI-Budget konkret auf Core-/Quick-Wins, strukturierte Workflows und echte Sandbox-Agenten — liegen wir im 70/20/10-Korridor?',
+        goodAnswer:
+          'Transparente Aufteilung in Euro und Prozent (ca. 70/20/10), sodass schnelle Produktivitätsgewinne den riskanteren 10-%-Anteil mitfinanzieren.',
+        redFlag:
+          '„Ehrlich gesagt fließen über 60 % unseres Budgets in drei autonome Multi-Agent-Studienprojekte ohne Kunden-Go-Live.“',
+      },
+      {
+        question:
+          'Welche konkreten Abbruchkriterien lösen an Tag 60 oder Tag 90 ein verbindliches „Stop“ aus — und welche Baseline von Tag 30 dient als Vergleich?',
+        goodAnswer:
+          'Dokumentierte Ist-Werte von Tag 30, quantifizierte Eval- und Kosten-Schwellen sowie ein klarer Eigentümer, der erfolglose Piloten sauber beendet.',
+        redFlag:
+          '„Wir verlängern einfach jeden Piloten um ein weiteres Quartal, bis irgendwann gute Ergebnisse sichtbar werden.“',
+      },
+      {
+        question:
+          'Welche drei Outcome-KPIs zeigen dem Vorstand am Ende des Quartals den echten Netto-Nutzen statt nur die Zahl laufender Initiativen?',
+        goodAnswer:
+          'Messbare Prozesskennzahlen wie Durchlaufzeit, Vollkosten pro Vorgang inkl. HITL und Fehlerquote — abgeglichen mit den Finanzen.',
+        redFlag:
+          '„Unser wichtigstes Erfolgskriterium ist, dass wir dieses Jahr 25 verschiedene KI-Piloten gestartet haben.“',
+      },
+    ],
+    dialogueCheck: {
+      title: 'Vorstands-Dialog: Strategie, Fokus & Stop-Go-Gates',
+      description:
+        'Steuern Sie Top-Down-Ungeduld und Pilotitis ruhig, zahlenbasiert und umsetzungsstark.',
+      scenarios: [
+        {
+          id: 'T3-DLG-1',
+          speakerRole: 'CEO (nach einer Fachkonferenz)',
+          statement:
+            '„Unsere Konkurrenz spricht von KI-Agenten überall. Ich will, dass wir noch dieses Quartal sofort 20 autonome Agenten in allen Bereichen live schalten!“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Wird erledigt — wir beauftragen nächste Woche parallel fünf Beratungen und schalten überall sofort Vollautonomie scharf.“',
+              rationale:
+                'Verursacht massives Kosten-, Sicherheits- und Kontrollchaos ohne belastbares Fundament.',
+            },
+            {
+              id: 'b',
+              label:
+                '„Autonome Agenten sind noch überhaupt nicht marktreif — wir warten besser bis mindestens 2028.“',
+              rationale:
+                'Überlässt Wettbewerbern wertvolle Lern- und Effizienzvorsprünge in risikoarmen Workflows.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Das Ziel ‚echte Wirkung‘ teilen wir — den Weg schichten wir klug: 70 % schnelle Core-Gewinne, 20 % stabile Workflows mit Eval-Gate und 10 % für zwei scharf begrenzte Agenten-Leuchttürme mit 90-Tage-Beweis.“',
+              rationale:
+                'Nimmt den strategischen Impuls ernst und überführt ihn in eine sichere, CFO-feste Umsetzungslogik.',
+            },
+          ],
+          bestOptionId: 'c',
+        },
+        {
+          id: 'T3-DLG-2',
+          speakerRole: 'Programmleitung KI',
+          statement:
+            '„Unser Statusbericht fürs Board sieht stark aus: 18 aktive Piloten, 420 Workshop-Teilnehmende und 90.000 abgeschickte Prompts — das reicht doch als ROI-Nachweis!“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Das sind Aktivitätszahlen, keine Ergebnisse. Für den Vorstand übersetzen wir das in Outcome-KPIs: Durchlaufzeit, Vollkosten je Vorgang, Fehlerquote und verifizierten Netto-Wertbeitrag an Tag 90.“',
+              rationale:
+                'Verankert echte Ergebnisverantwortung statt oberflächlicher Eitelkeitskennzahlen.',
+            },
+            {
+              id: 'b',
+              label:
+                '„Wunderbar, zählen wir nächstes Quartal einfach 30 Piloten — das zeigt enorme Innovationskraft.“',
+              rationale:
+                'Zementiert klassische Pilotitis ohne Produktivsetzung oder finanziellen Ertrag.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Streichen wir alle Workshops und Prompts aus dem Projekt, die bringen eh keinen Nutzen.“',
+              rationale:
+                'Enablement bleibt eine notwendige Grundlage — sie darf nur nicht mit dem Geschäftsergebnis verwechselt werden.',
+            },
+          ],
+          bestOptionId: 'a',
+        },
+        {
+          id: 'T3-DLG-3',
+          speakerRole: 'Leitung Einkauf',
+          statement:
+            '„Unser Workflow-Pilot liegt an Tag 90 leider unter dem Ziel-Payback und reißt die Fehler-Schwellen — können wir trotzdem schon mal abteilungsweit skalieren? Es bessert sich bestimmt von allein.“',
+          options: [
+            {
+              id: 'a',
+              label:
+                '„Klar, bei der Skalierung sinken die Fehlerquoten erfahrungsgemäß immer automatisch.“',
+              rationale:
+                'Skaliert teure Fehler direkt ins Tagesgeschäft und untergräbt das Vertrauen aller Nutzer.',
+            },
+            {
+              id: 'b',
+              label:
+                '„Genau dafür haben wir das Stop-Go-Gate an Tag 90: keine Skalierung auf Hoffnung. Wir stoppen den Rollout, prüfen gezielt die Hauptfehlerquelle und geben erst wieder frei, wenn Eval und Unit Economics grün sind.“',
+              rationale:
+                'Zeigt echte Transformations-Disziplin: Stop-Gates schützen Budget, Qualität und Glaubwürdigkeit des Gesamtprogramms.',
+            },
+            {
+              id: 'c',
+              label:
+                '„Das scheitert anscheinend — wir beenden das gesamte KI-Programm im Unternehmen sofort.“',
+              rationale:
+                'Wirft das ganze Portfolio über Bord statt nur den konkret unreifen Einzel-Piloten zu stoppen.',
+            },
+          ],
+          bestOptionId: 'b',
+        },
+      ],
+    },
     primarySources: [
       {
         id: 't3-demystifying-evals',
@@ -617,260 +761,5 @@ if (res.assignedToHub.join(',') !== 'QUICK-HIGH,MID-FIT' || res.deferred[0] !== 
           'Messbare Gates statt „Anzahl laufender Piloten“ liefern dem Vorstand echte Risikotransparenz und Investitionssicherheit.',
       },
     ],
-    codeExamples: [
-      {
-        id: 't3-py',
-        title: '90-Tage-Portfolio-Validator (70/20/10 & Go/No-Go-Gates, Python)',
-        language: 'python',
-        filename: 'portfolio_90day_validator.py',
-        summary:
-          'Prüft einen Vorstandsplan automatisch auf 70/20/10-Balance (±5 %-Toleranz), Tag-30-Baseline, Eval-Gates für Workflows und Circuit Breaker für Sandbox-Agenten (nur stdlib).',
-        concepts: ['70/20/10-Portfolio', '30/60/90-Gates', 'Eval-Gate', 'Circuit Breaker'],
-        code: `"""Vorstands-Validator für das 70/20/10-KI-Portfolio und 30/60/90-Gates (stdlib only)."""
-
-from dataclasses import dataclass
-import json
-
-
-@dataclass(frozen=True)
-class Initiative:
-    init_id: str
-    bucket: str  # "core" | "workflow" | "sandbox"
-    budget_euro: float
-    phase: int  # 30 | 60 | 90
-    has_baseline: bool
-    has_eval_gate: bool
-    has_circuit_breaker: bool = False
-
-
-def validate_portfolio(items: list[Initiative]) -> dict[str, object]:
-    total = sum(i.budget_euro for i in items)
-    if total <= 0:
-        return {"valid": False, "shares": {"core": 0.0, "workflow": 0.0, "sandbox": 0.0}, "total_budget_euro": 0.0, "issues": ["empty_portfolio"]}
-
-    sums = {"core": 0.0, "workflow": 0.0, "sandbox": 0.0}
-    for i in items:
-        sums[i.bucket] += i.budget_euro
-
-    shares = {k: round((v / total) * 100.0, 1) for k, v in sums.items()}
-    issues: list[str] = []
-
-    if not (65.0 <= shares["core"] <= 75.0):
-        issues.append("core_share_out_of_range")
-    if not (15.0 <= shares["workflow"] <= 25.0):
-        issues.append("workflow_share_out_of_range")
-    if not (5.0 <= shares["sandbox"] <= 15.0):
-        issues.append("sandbox_share_out_of_range")
-
-    if not any(i.phase == 30 and i.has_baseline for i in items):
-        issues.append("missing_day30_baseline")
-    if any(i.bucket == "workflow" and not i.has_eval_gate for i in items):
-        issues.append("workflow_missing_eval_gate")
-    if any(i.bucket == "sandbox" and not i.has_circuit_breaker for i in items):
-        issues.append("sandbox_missing_circuit_breaker")
-
-    return {
-        "valid": len(issues) == 0,
-        "shares": shares,
-        "total_budget_euro": round(total, 2),
-        "issues": issues,
-    }
-
-
-def main() -> None:
-    balanced = [
-        Initiative("CORE-PORTAL", "core", 175000, 30, has_baseline=True, has_eval_gate=True),
-        Initiative("WF-TRIAGE", "workflow", 50000, 60, has_baseline=True, has_eval_gate=True),
-        Initiative("SBX-RESEARCH", "sandbox", 25000, 90, has_baseline=False, has_eval_gate=True, has_circuit_breaker=True),
-    ]
-    hype = [
-        Initiative("CORE-SMALL", "core", 100000, 60, has_baseline=False, has_eval_gate=False),
-        Initiative("SBX-SWARM", "sandbox", 150000, 30, has_baseline=False, has_eval_gate=False, has_circuit_breaker=False),
-    ]
-    print("Balanced:", json.dumps(validate_portfolio(balanced), ensure_ascii=False))
-    print("Hype:", json.dumps(validate_portfolio(hype), ensure_ascii=False))
-
-
-if __name__ == "__main__":
-    main()
-`,
-        expectedOutput: `Balanced: {"valid": true, "shares": {"core": 70.0, "workflow": 20.0, "sandbox": 10.0}, "total_budget_euro": 250000, "issues": []}
-Hype: {"valid": false, "shares": {"core": 40.0, "workflow": 0.0, "sandbox": 60.0}, "total_budget_euro": 250000, "issues": ["core_share_out_of_range", "workflow_share_out_of_range", "sandbox_share_out_of_range", "missing_day30_baseline", "sandbox_missing_circuit_breaker"]}`,
-      },
-      {
-        id: 't3-ts',
-        title: 'Executive Board-Check für 30/60/90-Roadmap (TypeScript)',
-        language: 'typescript',
-        filename: 'portfolio90DayValidator.ts',
-        summary:
-          'Erstellt eine kompakte Vorstands-Ampel über Portfolio-Balance, Gate-Abdeckung und Jahreshebel-Prognose (ohne externe Pakete).',
-        concepts: ['Executive Report', 'Portfolio-Balance', 'Go/No-Go-Gates', 'ROI-Fokus'],
-        code: `// Executive Board-Check für 70/20/10-Portfolio & 90-Tage-Gates (reines Node 22 / TypeScript)
-
-type Bucket = 'core' | 'workflow' | 'sandbox';
-
-interface PortfolioItem {
-  id: string;
-  bucket: Bucket;
-  budgetEuro: number;
-  phase: 30 | 60 | 90;
-  hasBaseline: boolean;
-  hasEvalGate: boolean;
-  hasCircuitBreaker?: boolean;
-}
-
-function summarizeBoardReport(items: PortfolioItem[]) {
-  const totalBudgetEuro = items.reduce((acc, item) => acc + item.budgetEuro, 0);
-  const bucketTotals: Record<Bucket, number> = { core: 0, workflow: 0, sandbox: 0 };
-  for (const item of items) {
-    bucketTotals[item.bucket] += item.budgetEuro;
-  }
-
-  const shares = {
-    core: Number(((bucketTotals.core / totalBudgetEuro) * 100).toFixed(1)),
-    workflow: Number(((bucketTotals.workflow / totalBudgetEuro) * 100).toFixed(1)),
-    sandbox: Number(((bucketTotals.sandbox / totalBudgetEuro) * 100).toFixed(1)),
-  };
-
-  const issues: string[] = [];
-  if (shares.core < 65 || shares.core > 75) issues.push('core_share_out_of_range');
-  if (shares.workflow < 15 || shares.workflow > 25) issues.push('workflow_share_out_of_range');
-  if (shares.sandbox < 5 || shares.sandbox > 15) issues.push('sandbox_share_out_of_range');
-  if (!items.some((i) => i.phase === 30 && i.hasBaseline)) issues.push('missing_day30_baseline');
-  if (items.some((i) => i.bucket === 'workflow' && !i.hasEvalGate)) issues.push('workflow_missing_eval_gate');
-  if (items.some((i) => i.bucket === 'sandbox' && !i.hasCircuitBreaker)) issues.push('sandbox_missing_circuit_breaker');
-
-  return { valid: issues.length === 0, totalBudgetEuro, shares, issues };
-}
-
-const roadmap: PortfolioItem[] = [
-  { id: 'CORE-ZDR-PORTAL', bucket: 'core', budgetEuro: 105000, phase: 30, hasBaseline: true, hasEvalGate: true },
-  { id: 'CORE-RAG-ACL', bucket: 'core', budgetEuro: 70000, phase: 30, hasBaseline: true, hasEvalGate: true },
-  { id: 'WF-VERTRAGSCHECK', bucket: 'workflow', budgetEuro: 50000, phase: 60, hasBaseline: true, hasEvalGate: true },
-  { id: 'SBX-ANGEBOTS-AGENT', bucket: 'sandbox', budgetEuro: 25000, phase: 90, hasBaseline: false, hasEvalGate: true, hasCircuitBreaker: true },
-];
-
-const report = summarizeBoardReport(roadmap);
-console.log(\`Board-Freigabe=\${report.valid} | Budget=\${report.totalBudgetEuro} EUR | Split=\${report.shares.core}/\${report.shares.workflow}/\${report.shares.sandbox}\`);
-console.log(\`Offene Punkte: \${report.issues.length === 0 ? 'keine' : report.issues.join(', ')}\`);
-`,
-        expectedOutput: `Board-Freigabe=true | Budget=250000 EUR | Split=70/20/10
-Offene Punkte: keine`,
-      },
-    ],
-    sandbox: {
-      title: '90-Tage-Portfolio & 70/20/10-Gate-Check',
-      description:
-        'Implementiere `validate90DayPortfolio(initiatives)`. Prüfe das 70/20/10-Toleranzband (±5 Prozentpunkte), die Tag-30-Baseline-Pflicht, Eval-Gates für `workflow`-Initiativen und Circuit Breaker für `sandbox`-Wetten.',
-      starterCode: `/**
- * Validiert ein 90-Tage-Transformationsportfolio auf Balance und Go/No-Go-Gates.
- *
- * Regeln:
- * - Leeres Portfolio oder totalBudgetEuro <= 0 -> valid: false, issues: ['empty_portfolio']
- * - Anteile in % (1 Nachkommastelle) für core, workflow, sandbox
- * - Toleranzband ±5 %-Punkte:
- *   - core außerhalb [65, 75]     -> 'core_share_out_of_range'
- *   - workflow außerhalb [15, 25] -> 'workflow_share_out_of_range'
- *   - sandbox außerhalb [5, 15]   -> 'sandbox_share_out_of_range'
- * - Mind. eine Initiative mit phase === 30 && hasBaseline === true -> sonst 'missing_day30_baseline'
- * - Jede workflow-Initiative braucht hasEvalGate === true -> sonst 'workflow_missing_eval_gate'
- * - Jede sandbox-Initiative braucht hasCircuitBreaker === true -> sonst 'sandbox_missing_circuit_breaker'
- *
- * @returns {{ valid: boolean, shares: { core: number, workflow: number, sandbox: number }, totalBudgetEuro: number, issues: string[] }}
- */
-function validate90DayPortfolio(initiatives) {
-  // TODO: Anteile berechnen und alle 6 Validierungsregeln prüfen
-  return {
-    valid: false,
-    shares: { core: 0, workflow: 0, sandbox: 0 },
-    totalBudgetEuro: 0,
-    issues: ['not_implemented'],
-  };
-}`,
-      solutionCode: `function validate90DayPortfolio(initiatives) {
-  const totalBudgetEuro = initiatives.reduce((sum, i) => sum + i.budgetEuro, 0);
-  if (totalBudgetEuro <= 0) {
-    return {
-      valid: false,
-      shares: { core: 0, workflow: 0, sandbox: 0 },
-      totalBudgetEuro: 0,
-      issues: ['empty_portfolio'],
-    };
-  }
-
-  const totals = { core: 0, workflow: 0, sandbox: 0 };
-  for (const item of initiatives) {
-    totals[item.bucket] += item.budgetEuro;
-  }
-
-  const pct = (val) => Number(((val / totalBudgetEuro) * 100).toFixed(1));
-  const shares = {
-    core: pct(totals.core),
-    workflow: pct(totals.workflow),
-    sandbox: pct(totals.sandbox),
-  };
-
-  const issues = [];
-  if (shares.core < 65 || shares.core > 75) issues.push('core_share_out_of_range');
-  if (shares.workflow < 15 || shares.workflow > 25) issues.push('workflow_share_out_of_range');
-  if (shares.sandbox < 5 || shares.sandbox > 15) issues.push('sandbox_share_out_of_range');
-
-  if (!initiatives.some((i) => i.phase === 30 && i.hasBaseline === true)) {
-    issues.push('missing_day30_baseline');
-  }
-  if (initiatives.some((i) => i.bucket === 'workflow' && !i.hasEvalGate)) {
-    issues.push('workflow_missing_eval_gate');
-  }
-  if (initiatives.some((i) => i.bucket === 'sandbox' && !i.hasCircuitBreaker)) {
-    issues.push('sandbox_missing_circuit_breaker');
-  }
-
-  return {
-    valid: issues.length === 0,
-    shares,
-    totalBudgetEuro,
-    issues,
-  };
-}`,
-      testCases: [
-        {
-          name: 'Ausgewogenes 70/20/10-Portfolio besteht alle Gates',
-          assertionCode: `const res = validate90DayPortfolio([
-  { id: 'c1', bucket: 'core', budgetEuro: 175000, phase: 30, hasBaseline: true, hasEvalGate: true },
-  { id: 'w1', bucket: 'workflow', budgetEuro: 50000, phase: 60, hasBaseline: true, hasEvalGate: true },
-  { id: 's1', bucket: 'sandbox', budgetEuro: 25000, phase: 90, hasBaseline: false, hasEvalGate: true, hasCircuitBreaker: true },
-]);
-if (!res.valid || res.shares.core !== 70 || res.shares.workflow !== 20 || res.shares.sandbox !== 10 || res.issues.length !== 0) {
-  throw new Error('Erwartet valid=true mit 70/20/10: ' + JSON.stringify(res));
-}`,
-          hint: 'Prüfe alle Toleranzgrenzen inklusiv (65..75, 15..25, 5..15).',
-        },
-        {
-          name: 'Hype-lastiges Portfolio verfehlt 70/20/10-Balance',
-          assertionCode: `const res = validate90DayPortfolio([
-  { id: 'c1', bucket: 'core', budgetEuro: 80000, phase: 30, hasBaseline: true, hasEvalGate: true },
-  { id: 'w1', bucket: 'workflow', budgetEuro: 40000, phase: 60, hasBaseline: true, hasEvalGate: true },
-  { id: 's1', bucket: 'sandbox', budgetEuro: 80000, phase: 90, hasBaseline: false, hasEvalGate: true, hasCircuitBreaker: true },
-]);
-if (res.valid || !res.issues.includes('core_share_out_of_range') || !res.issues.includes('sandbox_share_out_of_range')) {
-  throw new Error('Erwartet Verletzung bei core und sandbox: ' + JSON.stringify(res));
-}`,
-          hint: 'Bei 80k/40k/80k liegen core (40%) und sandbox (40%) außerhalb des Bands.',
-        },
-        {
-          name: 'Fehlende Tag-30-Baseline, Eval-Gate oder Circuit Breaker werden gemeldet',
-          assertionCode: `const res = validate90DayPortfolio([
-  { id: 'c1', bucket: 'core', budgetEuro: 70000, phase: 60, hasBaseline: false, hasEvalGate: true },
-  { id: 'w1', bucket: 'workflow', budgetEuro: 20000, phase: 60, hasBaseline: true, hasEvalGate: false },
-  { id: 's1', bucket: 'sandbox', budgetEuro: 10000, phase: 90, hasBaseline: false, hasEvalGate: true, hasCircuitBreaker: false },
-]);
-const must = ['missing_day30_baseline', 'workflow_missing_eval_gate', 'sandbox_missing_circuit_breaker'];
-for (const m of must) {
-  if (!res.issues.includes(m)) throw new Error('Fehlendes Issue ' + m + ' in: ' + JSON.stringify(res.issues));
-}`,
-          hint: 'Prüfe alle drei Pflicht-Gates unabhängig von den Budget-Anteilen.',
-        },
-      ],
-    },
   },
 ];

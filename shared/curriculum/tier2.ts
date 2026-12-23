@@ -23,7 +23,7 @@ export const TIER_2_MODULES: CurriculumModule[] = [
       description:
         'Wenn vor einer Mautstelle ein 5-Kilometer-Stau steht, hilft kein schnelleres Autoradio (nette Einzel-KI). Entweder man löst genau diese Mautstelle (echter Bottleneck), oder die Durchlaufzeit des Gesamtprozesses bewegt sich um keine Sekunde.',
     },
-    keyTerms: ['baseline', 'klassisches-ml', 'open-weight', 'unit-economics', 'eu-ai-act'],
+    keyTerms: ['baseline', 'klassisches-ml', 'open-weight', 'unit-economics', 'eu-ai-act', 'agent-swarm-vs-workflow', 'agentic-coding'],
     framework: {
       title: 'Die 4-Filter-Discovery-Matrix + Build/Buy/Orchestrate',
       summary: 'Nur Use Cases mit echtem Business-Hebel, prüfbaren Daten und passender Lieferstrategie bekommen Budget.',
@@ -185,7 +185,7 @@ export const TIER_2_MODULES: CurriculumModule[] = [
       description:
         'Ein Rauchmelder hat asymmetrische Fehlerkosten: Ein Fehlalarm (False Positive) nervt kurz beim Kochen; ein verpasster echter Brand (False Negative) ist katastrophal. Deshalb misst man nicht nur eine pauschale Trefferquote, sondern prüft gezielt beide Fehlerarten getrennt.',
     },
-    keyTerms: ['evals', 'golden-dataset', 'llm-as-a-judge', 'halluzination', 'observability'],
+    keyTerms: ['evals', 'golden-dataset', 'pass-at-k-vs-pass-pow-k', 'llm-as-a-judge', 'halluzination', 'observability'],
     framework: {
       title: 'Der 4-Schritte-Eval-Zyklus für PMs',
       summary: 'Wie Fachbereich und Engineering Qualität gemeinsam messbar machen — ohne Code schreiben zu müssen.',

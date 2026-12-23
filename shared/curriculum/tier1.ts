@@ -23,7 +23,7 @@ export const TIER_1_MODULES: CurriculumModule[] = [
       description:
         'Selbst wenn zehn Kolleginnen nacheinander eine Nachricht jeweils zu 95 % korrekt weitergeben, kommt am zehnten Schreibtisch in rund 40 % der Fälle eine verfälschte Botschaft an. Nur ein kurzer Rückcheck nach jedem zweiten Tisch rettet das Ergebnis.',
     },
-    keyTerms: ['fehlerkette', 'deterministisch', 'golden-dataset'],
+    keyTerms: ['fehlerkette', 'deterministisch', 'golden-dataset', 'pass-at-k-vs-pass-pow-k'],
     framework: {
       title: 'Die 4 Hebel gegen Fehlerketten',
       summary: 'Wie Projektmanager aus einer wackeligen 60-%-Kette einen stabilen 98-%-Produktionsprozess machen.',
@@ -185,7 +185,7 @@ export const TIER_1_MODULES: CurriculumModule[] = [
       description:
         'Enterprise-RAG ist keine offene Wühlkiste, sondern ein gut sortiertes Firmenarchiv: Jede Akte hat einen Stempel mit Datum und Zuständigkeit — und der Pförtner gibt dem Assistenten nur Akten heraus, für die der anfragende Mitarbeitende eine Freigabe besitzt.',
     },
-    keyTerms: ['context-engineering', 'rag', 'embeddings-hybrid-search', 'acl-rbac', 'context-window'],
+    keyTerms: ['context-engineering', 'rag', 'embeddings-hybrid-search', 'acl-rbac', 'context-window', 'context-rot', 'agent-memory'],
     framework: {
       title: 'Die 4 Säulen von Enterprise Data Readiness',
       summary: 'Ohne diese vier Grundlagen wird aus einem glänzenden RAG-Prototyp ein Sicherheits- oder Qualitätsproblem.',

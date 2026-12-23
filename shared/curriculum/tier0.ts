@@ -202,7 +202,7 @@ export const TIER_0_MODULES: CurriculumModule[] = [
       description:
         'Das Kontextfenster ist die Fläche deines Schreibtischs: Liegen 300 Seiten Akten darauf, übersiehst du schnell den wichtigen Absatz auf Seite 142. Die Temperatur entscheidet, ob am Tisch ein strenger Revisor (0,1) oder ein Brainstorming-Coach (0,9) sitzt.',
     },
-    keyTerms: ['token', 'context-window', 'temperatur', 'halluzination', 'reasoning-modelle', 'prompt-caching'],
+    keyTerms: ['token', 'context-window', 'context-rot', 'temperatur', 'halluzination', 'reasoning-modelle', 'prompt-caching', 'batch-api'],
     framework: {
       title: 'Die 5 Stellhebel für verlässliche & wirtschaftliche LLM-Ergebnisse',
       summary: 'Wer Tokens, Kontext, Temperatur, Faktenbasis und Modellwahl aktiv steuert, vermeidet 80 % typischer Qualitäts- und Kostenprobleme.',

@@ -23,7 +23,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'MCP ist die einheitliche USB-C-Buchse, damit nicht jedes Gerät ein eigenes Spezialkabel braucht. Least Privilege ist der Besucherausweis: Er öffnet nur genau den einen Besprechungsraum, nicht das Lager oder den Tresor.',
     },
-    keyTerms: ['mcp', 'a2a', 'api', 'least-privilege', 'acl-rbac', 'io-kontrakt'],
+    keyTerms: ['mcp', 'a2a', 'computer-use', 'nhi-agent-iam', 'api', 'least-privilege', 'acl-rbac', 'io-kontrakt'],
     framework: {
       title: 'Das 4-Schichten-Modell für sichere KI-Tools',
       summary: 'So genehmigst du Tool-Anbindungen gegenüber IT-Security und Architektur-Board ohne Reibungsverlust.',
@@ -185,7 +185,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Eine Bäckerei rechnet nicht „Wir backen bestimmt viel“ — sie prüft exakt Mehl-, Strom- und Personalkosten pro Brötchen (Unit Economics) plus Ofen-Investition und wie viele Brötchen real über die Theke gehen (Adoption).',
     },
-    keyTerms: ['baseline', 'unit-economics', 'token', 'prompt-caching', 'reasoning-modelle', 'evals'],
+    keyTerms: ['baseline', 'unit-economics', 'token', 'prompt-caching', 'batch-api', 'llm-gateway', 'reasoning-modelle', 'evals'],
     framework: {
       title: 'Die 4 Gleichungen für den Vorstand & CFO',
       summary: 'So präsentierst du KI-Investitionen konservativ, überprüfbar und glaubwürdig.',
@@ -347,7 +347,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Ein Agent ist wie ein Sonderermittler mit Notizblock (State), Handakte (Memory) und strikter Uhr (Stop-Rule): Nach maximal 5 Anrufen oder 30 Minuten muss er entweder einen klaren Befund abliefern oder den Fall sauber an die Leitung übergeben.',
     },
-    keyTerms: ['agent-loop', 'stop-rule', 'circuit-breaker', 'mcp', 'context-window'],
+    keyTerms: ['agent-loop', 'agent-memory', 'agent-swarm-vs-workflow', 'computer-use', 'context-rot', 'stop-rule', 'circuit-breaker', 'mcp', 'context-window'],
     framework: {
       title: 'Wann fester Workflow vs. Single-Agent Loop?',
       summary: 'Die wichtigste PM-Regel: So deterministisch wie möglich, so agentisch wie nötig.',
@@ -509,7 +509,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Der EU AI Act verbietet nicht das Autofahren, sondern stuft nach Risiko ab: Für ein Fahrrad reicht das Licht; ein Gefahrgut-LKW braucht Fahrtenschreiber, Spezialschein und jährliche Hauptuntersuchung.',
     },
-    keyTerms: ['eu-ai-act', 'ai-literacy', 'zero-data-retention', 'open-weight', 'shadow-ai', 'acl-rbac', 'defense-in-depth'],
+    keyTerms: ['eu-ai-act', 'ai-literacy', 'zero-data-retention', 'open-weight', 'nhi-agent-iam', 'dual-llm-quarantine', 'shadow-ai', 'acl-rbac', 'defense-in-depth'],
     framework: {
       title: 'DACH Governance-Fast-Track für Transformation Leads',
       summary: 'Recht, Mitbestimmung und Geschwindigkeit verbinden statt gegeneinander auszuspielen.',
@@ -671,7 +671,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Am Empfang sortiert die Triage-Stelle (Routing) den Fall. Blutbild und EKG laufen zeitgleich (Parallelization). Bei einem komplexen Befund koordiniert der Oberarzt Fachärzte (Orchestrator-Worker) und überträgt den Befund sauber im standardisierten Übergabebericht (Handoff).',
     },
-    keyTerms: ['multi-agent-patterns', 'handoff', 'a2a', 'reasoning-modelle', 'llm-as-a-judge', 'fehlerkette', 'evals', 'stop-rule'],
+    keyTerms: ['multi-agent-patterns', 'agent-swarm-vs-workflow', 'agent-memory', 'handoff', 'a2a', 'pass-at-k-vs-pass-pow-k', 'reasoning-modelle', 'llm-as-a-judge', 'fehlerkette', 'evals', 'stop-rule'],
     framework: {
       title: 'Die 5 Patterns im direkten Entscheidungsvergleich',
       summary: 'Immer das einfachste Pattern wählen, das das Fachproblem sauber löst.',
@@ -833,7 +833,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Defense-in-Depth bedeutet: Wer an der Pförtnerkontrolle vorbeikommt, scheitert noch an der Schlüsselkarte, der Code-Tür und der Kamera. Und der Circuit Breaker ist der FI-Schutzschalter im Keller, der bei Kurzschluss in Millisekunden abschaltet.',
     },
-    keyTerms: ['defense-in-depth', 'prompt-injection', 'observability', 'circuit-breaker', 'least-privilege'],
+    keyTerms: ['defense-in-depth', 'prompt-injection', 'dual-llm-quarantine', 'nhi-agent-iam', 'llm-gateway', 'observability', 'circuit-breaker', 'least-privilege'],
     framework: {
       title: 'Die 4 Production-Readiness-Säulen vor Go-Live',
       summary: 'Kein produktiver KI-Launch ohne Nachweis über Sicherheit, Sichtbarkeit und Not-Aus.',

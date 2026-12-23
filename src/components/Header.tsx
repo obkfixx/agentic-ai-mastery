@@ -97,7 +97,7 @@ export function Header({
                 Agentic AI Mastery
               </span>
               <span className="block text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                Dual-Track · {masteredCount}/{totalCount} Mastered
+                Transformation Track · {masteredCount}/{totalCount} Mastered
               </span>
             </div>
           </button>

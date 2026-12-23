@@ -240,38 +240,62 @@ export interface PrimarySource {
   keyTakeaway: string;
 }
 
-export type CodeLanguage = 'python' | 'typescript';
+export type BlueprintFormat = 'json' | 'yaml' | 'text';
 
-export interface CodeExample {
-  id: string;
+export interface DevTranslation {
+  devSays: string;
+  plainMeaning: string;
+  businessImpact: string;
+}
+
+export interface BlueprintAnnotation {
+  label: string;
+  explanation: string;
+}
+
+export interface ArchitectureBlueprint {
   title: string;
-  language: CodeLanguage;
   filename: string;
-  summary: string;
-  concepts: string[];
+  format: BlueprintFormat;
+  subtitle: string;
   code: string;
-  expectedOutput: string;
+  annotations: BlueprintAnnotation[];
 }
 
-export interface SandboxTestCase {
-  name: string;
-  assertionCode: string;
-  hint: string;
+export interface MeetingQuestion {
+  question: string;
+  goodAnswer: string;
+  redFlag: string;
 }
 
-export interface InteractiveSandboxConfig {
+export interface DevDialogueOption {
+  id: string;
+  label: string;
+  rationale: string;
+}
+
+export interface DevDialogueScenario {
+  id: string;
+  speakerRole: string;
+  statement: string;
+  options: DevDialogueOption[];
+  bestOptionId: string;
+}
+
+export interface DevDialogueCheckConfig {
   title: string;
   description: string;
-  starterCode: string;
-  solutionCode: string;
-  testCases: SandboxTestCase[];
+  scenarios: [DevDialogueScenario, DevDialogueScenario, DevDialogueScenario];
 }
 
 export interface ModuleDeepDive {
   moduleId: ModuleId;
   architectureSummary: string;
+  mustKnowTakeaways: string[];
+  devTranslations: DevTranslation[];
+  blueprint: ArchitectureBlueprint;
+  meetingQuestions: MeetingQuestion[];
+  dialogueCheck: DevDialogueCheckConfig;
   primarySources: PrimarySource[];
-  codeExamples: [CodeExample, CodeExample];
-  sandbox: InteractiveSandboxConfig;
 }
 

@@ -1,8 +1,8 @@
 import {
   ArrowRight,
-  Code2,
   Download,
   FastForward,
+  MessageSquareText,
   Play,
   Sparkles,
   Upload,
@@ -85,7 +85,7 @@ export function StarterBanner({
           />
           <div className="space-y-0.5">
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
-              {masteredCount}/{totalCount} Module gemeistert · {codeChallengesPassed}/19 Code-Challenges
+              {masteredCount}/{totalCount} Module gemeistert · {codeChallengesPassed}/19 Tech-Dialoge
             </p>
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
               {nextZpdModuleId
@@ -124,7 +124,7 @@ export function StarterBanner({
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Dual-Track: Management + Python/TS Code &amp; Primärquellen
+              Für Transformation Manager · Ohne Programmieren · Mit Primärquellen
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
               {masteredCount === 0
@@ -132,12 +132,12 @@ export function StarterBanner({
                 : `Willkommen zurück — ${masteredCount} von ${totalCount} Modulen gemeistert`}
             </h1>
             <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-              19 hierarchische Module mit verständlicher Management-Sicht, kommentiertem Python- &amp; TypeScript-Code, interaktiver Browser-Sandbox, 19 Labs &amp; Grafiken sowie geprüften ArXiv-/Standard-Primärquellen.
+              19 hierarchische Module von den Grundlagen bis zu Agents, Multi-Agents, Governance &amp; 90-Tage-Rollout: mit Grafiken, 19 interaktiven Labs, Entwickler-Übersetzer, Tech-Meeting-Fragen &amp; verifizierten Primärquellen.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container)] px-2.5 py-1 text-[var(--md-sys-color-on-surface)]">
-                <Code2 className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" aria-hidden="true" />
-                {codeChallengesPassed}/19 Code-Challenges bestanden
+                <MessageSquareText className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" aria-hidden="true" />
+                {codeChallengesPassed}/19 Tech-Dialoge bestanden
               </span>
             </div>
           </div>

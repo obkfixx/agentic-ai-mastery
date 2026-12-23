@@ -330,8 +330,8 @@ export function useLearningState() {
       if (newlyPassed) {
         const modTitle = MODULE_MAP[moduleId]?.shortTitle ?? moduleId;
         showToast(
-          `Code-Challenge in ${moduleId} bestanden!`,
-          `Alle Tests für „${modTitle}“ erfolgreich durchlaufen.`,
+          `Tech-Dialog in ${moduleId} bestanden!`,
+          `Alle 3 Szenarien für „${modTitle}“ souverän gelöst.`,
           'success'
         );
       }

@@ -1,22 +1,23 @@
 # Bestandsaufnahme & Verifizierte Primärquellen
 
-Dokumentation der strukturierten Analyse des bestehenden Curriculums (`agentic-ai-mastery`) sowie des vollständigen Quellenkatalogs für alle 19 Module im Dual-Track-Ausbau (Management + Engineering).
+Dokumentation der strukturierten Analyse des bestehenden Curriculums (`agentic-ai-mastery`) sowie des vollständigen Quellenkatalogs für alle 19 Module im Transformation-Manager-Track (Tech-Klartext & Dev-Dialog ohne Programmieren).
 
 ---
 
-## 1. Bestandsaufnahme (Vorher → Nachher)
+## 1. Bestandsaufnahme (Transformation-Manager-Ausrichtung)
 
 ### Stärken des bestehenden Repos
 - **Solider DAG-Lehrplan:** 19 hierarchische Module (Tier 0–5), strikt top-down validiert (`scripts/verify-data.ts`).
-- **Starke Didaktik:** Jedes Modul hatte bereits Plain-Language-Erklärungen, Alltagsanalogien, 4-Säulen-Frameworks, Worked Examples, Anti-Patterns, 2 Diagnostic Drills, Praxisaufgaben mit KI-Coach-Rubrik, Sokratischen Mastery-Check und FIRe-Spaced-Repetition.
-- **Visualisierung & Interaktion:** 19 eigene Light/Dark-SVG-Diagramme (`src/components/diagrams/*`), 19 interaktive Mini-Labs/Spiele (`src/components/labs/*`) und 47 Glossarbegriffe.
+- **Starke Didaktik:** Jedes Modul bietet Plain-Language-Erklärungen, Alltagsanalogien, 4-Säulen-Frameworks, Worked Examples, Anti-Patterns, 2 Diagnostic Drills, Praxisaufgaben mit KI-Coach-Rubrik, Sokratischen Mastery-Check und FIRe-Spaced-Repetition.
+- **Visualisierung & Interaktion:** 19 eigene Light/Dark-SVG-Diagramme (`src/components/diagrams/*`), 19 interaktive Mini-Labs/Spiele (`src/components/labs/*`) und 57 Glossarbegriffe.
 - **Produktionsreifes Backend:** Express 5, PostgreSQL + JSON-Fallback, Google OAuth SSO, Gemini REST Client (`server/gemini.ts`), Dockerfile für Railway / Cloud Run.
 
-### Identifizierte Lücken (durch diesen Ausbau geschlossen)
-1. **Kein kommentierter, lauffähiger Referenz-Code:** Bisher fehlten ausführbare Python- und TypeScript-Implementierungen zu den Architekturmustern (RAG/RRF/ACL, JSON Schema, ReAct-Loop, MCP Firewall, EU-AI-Act-Klassifikator, Circuit Breaker).
-2. **Keine interaktive Code-Sandbox:** Lernende konnten Architektur-Logik nicht direkt im Browser ausführen und gegen automatisierte Tests prüfen.
-3. **Keine verlinkten Primärquellen:** ArXiv-Papers, offizielle Spezifikationen (MCP, OpenAPI 3.1.1, OpenTelemetry GenAI, OWASP Top 10, EUR-Lex) und OSS-Repos waren bisher nicht pro Modul verknüpft und nicht über `⌘K` durchsuchbar.
-4. **Visuelle Konsistenz & M3-Tiefe:** Keine Material-Design-3-Tonal-Surface-Hierarchie, keine Material-You-Akzentthemen-Wahl, kein semantischer `<progress>` Progress Ring, keine Syntax-Hervorhebung (`highlight.js`) und keine kompakte Tier-Fortschrittsansicht im Start-Hero.
+### Geschlossene Lücken für nicht-programmierende Transformation Manager
+1. **Kein Coding-Zwang, dafür echte Tech-Literacy:** Statt Python-/TypeScript-Implementierungsaufgaben übersetzt Schritt 2 (`2. Tech-Klartext & Dev-Dialog`) in jedem Modul 3–4 echte Entwickler-/Anbieter-Begriffe in Klartext plus Business-Impact.
+2. **Kompakte, lesbare Architektur-Blueprints:** Pro Modul zeigt ein kurzer, kommentierter JSON-Konfigurationsausschnitt (10–24 Zeilen, nur lesen — kein Coden!), was Entwickler tatsächlich konfigurieren (z. B. MCP-Rechte, FinOps-Routing, Agent-Stop-Rules, A2A-Handoff, EU-AI-Act-Manifest).
+3. **Meeting-Fragen & interaktiver Dev-Dialog:** 57 konkrete Rückfragen fürs Tech-/Vendor-Meeting (Gute Antwort vs. Red Flag) und 57 interaktive Risiko-Check-Szenarien schulen Urteilskraft auf Augenhöhe mit Tech, CISO, Betriebsrat und CFO.
+4. **Verifizierte Primärquellen & 2026-Begriffe:** Alle 40 eindeutigen ArXiv-/Standard-/Doku-Quellen (62 Modul-Referenzen) sind pro Modul verlinkt und über `⌘K` durchsuchbar; das Glossar deckt u. a. `pass@k` vs. `pass^k`, `Agent Memory`, `Context Rot & Compaction`, `Non-Human Identity (NHI)`, `Dual-LLM-Quarantäne (CaMeL)`, `Computer Use`, `LLM-Gateway`, `Batch-API` und `Agentic Coding` ab.
+5. **Visuelle Konsistenz & M3-Tiefe:** Material-Design-3-Tonal-Surface-Hierarchie, 4 Material-You-Akzentthemen, semantischer `<progress>` Progress Ring, Syntax-Hervorhebung (`highlight.js`) und kompakte Tier-Fortschrittsansicht im Start-Hero.
 
 ---
 
@@ -115,8 +116,9 @@ Dokumentation der strukturierten Analyse des bestehenden Curriculums (`agentic-a
 
 ---
 
-## 3. Verifizierung der Code-Beispiele & Sandboxes
-Alle 19 Module werden automatisiert durch `npm run verify:code` (`scripts/verify-code-examples.ts`) geprüft:
-- **Python 3.12 (Stdlib only):** Alle 19 Skripte laufen direkt mit `python3` ohne Drittpakete oder API-Keys.
-- **TypeScript (Node 22, Stdlib only):** Alle 19 Skripte laufen direkt mit `tsx` ohne Drittpakete oder API-Keys.
-- **Browser-Sandbox:** Alle 19 Musterlösungen bestehen 100 % ihrer Test-Assertions in einem isolierten Kontext; alle 19 Starter-Templates enthalten echte Übungslücken.
+## 3. Verifizierung der Tech-Klartext-Inhalte & Quellen
+Alle 19 Module werden automatisiert durch `npm run verify:deepdives` (`scripts/verify-deepdives.ts`, Alias `npm run verify:code`) geprüft:
+- **Vollständigkeit & Struktur:** Alle 19 `ModuleDeepDive`-Einträge, mindestens 3 `mustKnowTakeaways`, mindestens 3 `devTranslations` und exakt 3 `meetingQuestions` (Gute Antwort vs. Red Flag).
+- **Kompakte Blueprints:** Alle 19 JSON-Konfigurationsausschnitte sind zwischen 5 und 32 Zeilen lang, enthalten mindestens 3 Klartext-Annotationen und bestehen `JSON.parse()`.
+- **Dev-Dialog & Risiko-Check:** Alle 19 Module enthalten exakt 3 realistische Szenarien mit eindeutigen IDs und gültiger `bestOptionId` (57 Szenarien insgesamt).
+- **Primärquellen-Integrität:** Mindestens 40 eindeutige `https://`-Primärquellen (mindestens 3 pro Modul).

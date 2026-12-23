@@ -185,7 +185,7 @@ export const TIER_5_MODULES: CurriculumModule[] = [
       description:
         'Der Hub betreibt Landebahn, Sicherheitskontrolle, Tower und Tankstellen (Plattform, Security, Standards). Die Spokes sind die Fach-Teams, die ihre eigenen Routen fliegen — schnell, nah am Kunden, aber immer auf sicherer gemeinsamer Infrastruktur.',
     },
-    keyTerms: ['hub-and-spoke-coe', 'ai-literacy', 'eu-ai-act', 'unit-economics', 'mcp'],
+    keyTerms: ['hub-and-spoke-coe', 'llm-gateway', 'agentic-coding', 'ai-literacy', 'eu-ai-act', 'unit-economics', 'mcp'],
     framework: {
       title: 'Aufgabenteilung im Hub-and-Spoke-CoE + 3-Stufen-Enablement',
       summary: 'Klare Rollen zwischen Zentral-Plattform und Fachbereich verhindern sowohl Bottlenecks als auch Chaos.',

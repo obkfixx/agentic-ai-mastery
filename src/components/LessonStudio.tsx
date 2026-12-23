@@ -1,4 +1,5 @@
 import {
+  AlertOctagon,
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
@@ -6,14 +7,16 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
-  Code2,
   Compass,
   FlaskConical,
+  HelpCircle,
   Layers,
   Lightbulb,
   Lock,
+  MessageSquareText,
   RefreshCw,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Unlock,
   XCircle,
@@ -32,14 +35,13 @@ import {
 import type {
   CoachEvaluation,
   CoachProvider,
-  CodeLanguage,
   ModuleId,
   SocraticCheckRecord,
   UserProgressPayload,
 } from '../../shared/types.ts';
 import { api } from '../lib/api.ts';
-import { CodeBlock } from './CodeBlock.tsx';
-import { CodeSandbox } from './CodeSandbox.tsx';
+import { ArchitectureBlueprintCard } from './ArchitectureBlueprintCard.tsx';
+import { DevDialogueCheck } from './DevDialogueCheck.tsx';
 import { ModuleVisualDiagram } from './diagrams/ModuleVisualDiagram.tsx';
 import { MiniLabHost } from './labs/MiniLabHost.tsx';
 import { PrimarySourcesSection } from './PrimarySourcesSection.tsx';
@@ -85,7 +87,6 @@ export function LessonStudio({
   onMarkTier0Known,
 }: LessonStudioProps) {
   const [step, setStep] = useState<StudioStep>(initialStep);
-  const [codeLang, setCodeLang] = useState<CodeLanguage>('python');
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachError, setCoachError] = useState<string | null>(null);
   const [creditedBanner, setCreditedBanner] = useState<ModuleId[] | null>(null);
@@ -109,9 +110,6 @@ export function LessonStudio({
   ).length;
   const hasDraft = modState.practiceDraft.trim().length >= 15;
   const codePassed = Boolean(modState.codeChallengePassed);
-
-  const activeCodeExample =
-    deepDive.codeExamples.find((ex) => ex.language === codeLang) ?? deepDive.codeExamples[0];
 
   const goToStep = (next: StudioStep) => {
     setStep(next);
@@ -254,8 +252,8 @@ export function LessonStudio({
               </span>
             )}
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-0.5 text-xs font-semibold text-[var(--md-sys-color-on-tertiary-container)]">
-              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Python + TS + {deepDive.primarySources.length} Quellen
+              <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
+              Tech-Klartext · {deepDive.primarySources.length} Quellen
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
@@ -266,7 +264,7 @@ export function LessonStudio({
           </p>
         </div>
 
-        {/* 4-Step Dual-Track M3 Segmented Pill Navigation */}
+        {/* 4-Step Transformation Manager M3 Segmented Pill Navigation */}
         <div className="border-t border-[var(--md-sys-color-outline-variant)]/70 pt-3">
           <ul
             role="tablist"
@@ -275,11 +273,11 @@ export function LessonStudio({
           >
             {(
               [
-                { id: 1 as StudioStep, label: '1. Verstehen & Lab', sub: 'Management & Grafik' },
+                { id: 1 as StudioStep, label: '1. Verstehen & Lab', sub: 'Konzept, Grafik & Lab' },
                 {
                   id: 2 as StudioStep,
-                  label: `2. Code & Architektur${codePassed ? ' ✓' : ''}`,
-                  sub: 'Python, TS & Quellen',
+                  label: `2. Tech-Klartext & Dev-Dialog${codePassed ? ' ✓' : ''}`,
+                  sub: 'Hintergründe & Quellen',
                 },
                 { id: 3 as StudioStep, label: `3. Drills & Praxis (${drillsDone}/2)`, sub: 'Transfer & KI-Coach' },
                 {
@@ -334,7 +332,7 @@ export function LessonStudio({
               Voraussetzungen noch nicht abgeschlossen ({missingPrereqs.join(', ')})
             </p>
             <p className="text-xs text-[var(--md-sys-color-on-surface)]">
-              Du kannst Inhalte, Code und Primärquellen schon ansehen — das Mastery-Gate öffnet sich, sobald alle Vorgänger-Knoten gemeistert sind.
+              Du kannst Inhalte, Tech-Klartext und Primärquellen schon ansehen — das Mastery-Gate öffnet sich, sobald alle Vorgänger-Knoten gemeistert sind.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -568,83 +566,159 @@ export function LessonStudio({
 
           <div className="flex justify-end">
             <button type="button" onClick={() => goToStep(2)} className="m3-btn-filled text-sm">
-              Weiter zu Schritt 2: Code &amp; Architektur
+              Weiter zu Schritt 2: Tech-Klartext &amp; Dev-Dialog
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
 
-      {/* STEP 2: CODE, ARCHITEKTUR & PRIMÄRQUELLEN */}
+      {/* STEP 2: TECH-KLARTEXT, ARCHITEKTUR, DEV-DIALOG & PRIMÄRQUELLEN */}
       {step === 2 && (
         <div className="space-y-6">
-          {/* Architecture Summary */}
-          <section className="m3-card-tonal p-5 sm:p-6 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
-                  <Layers className="h-5 w-5" aria-hidden="true" />
+          {/* 1. Architecture Summary & Must-Know Takeaways */}
+          <section className="m3-card-tonal p-5 sm:p-6 space-y-5">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
+                <Layers className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
+                  Was unter der Haube passiert · Ohne Programmieren
                 </span>
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
-                    Technische Vertiefung · Dual-Track
-                  </span>
-                  <h2 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">
-                    Architektur-Blaupause für {mod.id}: {mod.shortTitle}
-                  </h2>
-                </div>
-              </div>
-
-              {/* Language Switcher Pills */}
-              <div
-                role="group"
-                aria-label="Programmiersprache wählen"
-                className="inline-flex rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-1"
-              >
-                <button
-                  type="button"
-                  aria-pressed={codeLang === 'python'}
-                  onClick={() => setCodeLang('python')}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    codeLang === 'python'
-                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
-                      : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-                  }`}
-                >
-                  Python 3.12
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={codeLang === 'typescript'}
-                  onClick={() => setCodeLang('typescript')}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    codeLang === 'typescript'
-                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
-                      : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-                  }`}
-                >
-                  TypeScript
-                </button>
+                <h2 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">
+                  Architektur-Klartext für {mod.id}: {mod.shortTitle}
+                </h2>
               </div>
             </div>
 
-            <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)] max-w-[78ch]">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--md-sys-color-on-surface-variant)] max-w-[78ch]">
               {deepDive.architectureSummary}
             </p>
+
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
+                Muss man im Meeting wissen
+              </p>
+              <div className="grid gap-3 md:grid-cols-2">
+                {deepDive.mustKnowTakeaways.map((fact, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2.5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-3.5 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)]"
+                  >
+                    <CheckCircle2
+                      className="h-4 w-4 shrink-0 mt-0.5 text-[var(--md-sys-color-primary)]"
+                      aria-hidden="true"
+                    />
+                    <span>{fact}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </section>
 
-          {/* Syntax-Highlighted Code Walkthrough */}
-          <CodeBlock example={activeCodeExample} />
+          {/* 2. Dev-Translator: Was Coder & Anbieter sagen -> Was es wirklich bedeutet */}
+          <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+                <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
+                  Dev-Übersetzer
+                </span>
+                <h2 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">
+                  Was Coder &amp; Anbieter sagen → Was es wirklich bedeutet
+                </h2>
+              </div>
+            </div>
 
-          {/* Interactive Browser Sandbox */}
-          <CodeSandbox
+            <div className="grid gap-4 md:grid-cols-2">
+              {deepDive.devTranslations.map((item) => (
+                <article
+                  key={item.devSays}
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4"
+                >
+                  <div className="space-y-2">
+                    <span className="inline-block rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-0.5 font-mono text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)]">
+                      „{item.devSays.trim().replace(/^„+|“+$/g, '')}“
+                    </span>
+                    <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface)]">
+                      {item.plainMeaning}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-[var(--md-sys-color-primary-container)] px-3 py-2 text-xs leading-relaxed text-[var(--md-sys-color-on-primary-container)]">
+                    <strong>Warum es fürs Geschäft zählt:</strong> {item.businessImpact}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* 3. Read-only compact JSON Blueprint */}
+          <ArchitectureBlueprintCard blueprint={deepDive.blueprint} />
+
+          {/* 4. Top 3 Questions for Tech & Vendor Meetings */}
+          <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
+                <HelpCircle className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
+                  Meeting-Spickzettel
+                </span>
+                <h2 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">
+                  Die 3 wichtigsten Rückfragen fürs Tech- &amp; Vendor-Meeting
+                </h2>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {deepDive.meetingQuestions.map((mq, idx) => (
+                <article
+                  key={idx}
+                  className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5 space-y-3"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] font-mono text-xs font-bold text-[var(--md-sys-color-on-primary)]">
+                      {idx + 1}
+                    </span>
+                    <h3 className="text-sm sm:text-base font-semibold text-[var(--md-sys-color-on-surface)]">
+                      „{mq.question.trim().replace(/^„+|“+$/g, '')}“
+                    </h3>
+                  </div>
+
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div className="rounded-2xl border border-[var(--md-sys-color-tertiary)]/50 bg-[var(--md-sys-color-tertiary-container)]/45 p-3.5 text-xs leading-relaxed text-[var(--md-sys-color-on-surface)] space-y-1">
+                      <div className="inline-flex items-center gap-1.5 font-semibold text-[var(--md-sys-color-tertiary)]">
+                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                        Gute Antwort (Grünes Signal)
+                      </div>
+                      <p>{mq.goodAnswer}</p>
+                    </div>
+                    <div className="rounded-2xl border border-[var(--md-sys-color-error)]/50 bg-[var(--md-sys-color-error-container)]/50 p-3.5 text-xs leading-relaxed text-[var(--md-sys-color-on-surface)] space-y-1">
+                      <div className="inline-flex items-center gap-1.5 font-semibold text-[var(--md-sys-color-error)]">
+                        <AlertOctagon className="h-4 w-4" aria-hidden="true" />
+                        Warnsignal (Red Flag)
+                      </div>
+                      <p>{mq.redFlag}</p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* 5. Interactive Dev-Dialog & Risiko-Check */}
+          <DevDialogueCheck
             moduleId={mod.id}
-            sandbox={deepDive.sandbox}
+            config={deepDive.dialogueCheck}
             alreadyPassed={codePassed}
-            onAllTestsPassed={() => onCodeChallengePassed(mod.id)}
+            onAllPassed={() => onCodeChallengePassed(mod.id)}
           />
 
-          {/* Verified Primary Sources */}
+          {/* 6. Verified Primary Sources */}
           <PrimarySourcesSection sources={deepDive.primarySources} />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -951,7 +1025,7 @@ export function LessonStudio({
             {/* Readiness summary */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
-                <div className="text-[var(--md-sys-color-on-surface-variant)]">Code-Challenge</div>
+                <div className="text-[var(--md-sys-color-on-surface-variant)]">Tech-Dialog</div>
                 <div
                   className={`mt-1 font-mono text-base font-bold ${
                     codePassed

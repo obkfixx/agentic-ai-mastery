@@ -14,7 +14,8 @@
     "build": "npm run build:client && npm run build:server",
     "start": "node dist/server/server/index.js",
     "verify:data": "tsx scripts/verify-data.ts",
-    "verify:code": "tsx scripts/verify-code-examples.ts",
+    "verify:deepdives": "tsx scripts/verify-deepdives.ts",
+    "verify:code": "tsx scripts/verify-deepdives.ts",
     "test:smoke": "tsx scripts/smoke-test.ts"
   },
   "dependencies": {

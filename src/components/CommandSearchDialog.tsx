@@ -1,19 +1,19 @@
-import { ArrowRight, BookOpen, Code2, FileText, FlaskConical, Network, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, FileText, FlaskConical, MessageSquareText, Network, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MODULES } from '../../shared/curriculum/index.ts';
-import { ALL_PRIMARY_SOURCES } from '../../shared/curriculum/deepdives/index.ts';
+import { ALL_PRIMARY_SOURCES, MODULE_DEEP_DIVES } from '../../shared/curriculum/deepdives/index.ts';
 import { GLOSSARY_TERMS } from '../../shared/glossary.ts';
 import type { ModuleId } from '../../shared/types.ts';
 import { attachDialogHelpers, closeDialogWithMotion } from '../lib/dialog.ts';
 
 interface SearchEntry {
   key: string;
-  kind: 'module' | 'lab' | 'term' | 'source' | 'code';
+  kind: 'module' | 'lab' | 'term' | 'source' | 'tech';
   badge: string;
   title: string;
   subtitle: string;
   moduleId?: ModuleId;
-  openCodeTab?: boolean;
+  openTechTab?: boolean;
   termId?: string;
 }
 
@@ -66,15 +66,19 @@ export function CommandSearchDialog({
       moduleId: m.id,
     }));
 
-    const codeEntries: SearchEntry[] = MODULES.map((m) => ({
-      key: `code-${m.id}`,
-      kind: 'code',
-      badge: `Code & Sandbox · ${m.id}`,
-      title: `${m.id}: Python, TypeScript & Sandbox`,
-      subtitle: `Kommentierter Code & Primärquellen für ${m.shortTitle}`,
-      moduleId: m.id,
-      openCodeTab: true,
-    }));
+    const techEntries: SearchEntry[] = MODULES.map((m) => {
+      const dd = MODULE_DEEP_DIVES[m.id];
+      const devTerms = dd?.devTranslations.map((t) => t.devSays).join(' · ') ?? m.shortTitle;
+      return {
+        key: `tech-${m.id}`,
+        kind: 'tech',
+        badge: `Tech-Klartext · ${m.id}`,
+        title: `${m.id}: Tech-Klartext, Dev-Übersetzer & Meeting-Fragen`,
+        subtitle: devTerms,
+        moduleId: m.id,
+        openTechTab: true,
+      };
+    });
 
     const labEntries: SearchEntry[] = MODULES.filter((m) => Boolean(m.labId)).map((m) => ({
       key: `lab-${m.id}`,
@@ -92,7 +96,7 @@ export function CommandSearchDialog({
       title: s.title,
       subtitle: `${s.authorsOrOrg} (${s.year}) — ${s.keyTakeaway}`,
       moduleId: s.moduleIds[0],
-      openCodeTab: true,
+      openTechTab: true,
     }));
 
     const termEntries: SearchEntry[] = GLOSSARY_TERMS.map((t) => ({
@@ -104,7 +108,7 @@ export function CommandSearchDialog({
       termId: t.id,
     }));
 
-    return [...modEntries, ...sourceEntries, ...codeEntries, ...labEntries, ...termEntries];
+    return [...modEntries, ...techEntries, ...sourceEntries, ...labEntries, ...termEntries];
   }, []);
 
   const results = useMemo(() => {
@@ -124,7 +128,7 @@ export function CommandSearchDialog({
     const dialog = dialogRef.current;
     void closeDialogWithMotion(dialog);
     if (entry.moduleId) {
-      onSelectModule(entry.moduleId, entry.openCodeTab ? 2 : 1);
+      onSelectModule(entry.moduleId, entry.openTechTab ? 2 : 1);
     } else if (entry.termId) {
       onSelectGlossaryTerm(entry.termId);
     }
@@ -154,7 +158,7 @@ export function CommandSearchDialog({
       <div className="border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-4">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h2 id={titleId} className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
-            Schnellsuche · Module, Code, Primärquellen &amp; Glossar
+            Schnellsuche · Module, Tech-Klartext, Quellen &amp; Glossar
           </h2>
           <button
             type="button"
@@ -184,7 +188,7 @@ export function CommandSearchDialog({
               setActiveIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Suche z. B. ReAct, OWASP, MCP, LoRA, Sandbox, EU AI Act…"
+            placeholder="Suche z. B. Multi-Agent, MCP, A2A, pass^k, NHI, OWASP, EU AI Act…"
             className="w-full rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] py-2.5 pl-11 pr-4 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]"
           />
         </div>
@@ -203,8 +207,8 @@ export function CommandSearchDialog({
                 ? Network
                 : entry.kind === 'lab'
                   ? FlaskConical
-                  : entry.kind === 'code'
-                    ? Code2
+                  : entry.kind === 'tech'
+                    ? MessageSquareText
                     : entry.kind === 'source'
                       ? FileText
                       : BookOpen;

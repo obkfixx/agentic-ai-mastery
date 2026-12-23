@@ -24,6 +24,39 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     moduleIds: ['F3', 'A1', 'G1'],
   },
   {
+    id: 'agent-memory',
+    term: 'Agent Memory (Kurzzeit-State, Langzeit-Gedächtnis & Compaction)',
+    letter: 'A',
+    category: 'Orchestrierung & Agenten',
+    shortDefinition: 'Mehrschichtiges Gedächtnis eines Agenten aus aktivem Zwischenstand, verdichtetem Kontext und langfristigen Fakten.',
+    plainExplanation:
+      'Ein verlässlicher Agent unterscheidet vier Gedächtnisebenen: den flüchtigen Kurzzeit-State (aktueller Auftrag), Episodic Memory (was hat in früheren Fällen funktioniert?), Semantic Memory (Firmenwissen via RAG) und Procedural Memory (feste Regeln/Skills). Durch Compaction wird langer Verlauf gezielt verdichtet, statt das Kontextfenster zu sprengen. Langzeit-Memory braucht strikte Mandantentrennung und DSGVO-Löschfristen.',
+    analogy: 'Der Notizblock für den heutigen Fall (State), die Fallakten-Ablage (Episodic), das Firmenhandbuch (Semantic) und die Arbeitsanweisung (Procedural).',
+    moduleIds: ['A2', 'F3', 'A3'],
+  },
+  {
+    id: 'agent-swarm-vs-workflow',
+    term: 'Autonomie-Spektrum: Workflow vs. Single-Agent vs. Multi-Agent',
+    letter: 'A',
+    category: 'Orchestrierung & Agenten',
+    shortDefinition: 'Architektur-Entscheidungshilfe: So deterministisch wie möglich, so autonom wie fachlich nötig.',
+    plainExplanation:
+      'Nicht jede Aufgabe braucht einen Agenten-Schwarm. Feste Workflows erledigen bekannte Abläufe schneller, günstiger und sicherer. Single-Agents lohnen sich erst, wenn der Weg vom Zwischenergebnis abhängt. Multi-Agent-Systeme sind nur bei klar trennbaren Spezialrollen oder echten Kontextgrenzen sinnvoll — unkontrollierte „Agent Swarms“ scheitern oft an Koordinationskosten und pⁿ-Fehlerketten.',
+    analogy: 'Ein eingespieltes Fließband (Workflow), eine Projekt-Detektivin (Single-Agent) oder ein Lenkungskreis mit klaren Rollen (Multi-Agent) — nicht fünf Leute, die gleichzeitig durcheinanderreden.',
+    moduleIds: ['W1', 'A2', 'A3'],
+  },
+  {
+    id: 'agentic-coding',
+    term: 'Agentic Coding & Background Agents',
+    letter: 'A',
+    category: 'Value & Transformation',
+    shortDefinition: 'Entwicklungs-Agenten, die eigenständig Code-Änderungen planen, Tests ausführen und Pull Requests vorbereiten.',
+    plainExplanation:
+      'Im Software-Engineering arbeiten Agenten heute in isolierten Sandboxes über ganze Repositories hinweg: Sie schreiben Features, laufen Testsuiten durch und liefern überprüfbare Änderungsvorschläge. Für Transformation Manager verschiebt das den Engpass vom reinen Tippen hin zu sauberen Spezifikationen, Architektur-Reviews, Sicherheitstests und Qualitätssicherung.',
+    analogy: 'Wie ein fleißiger Junior-Entwickler in einer eigenen Testwerkstatt, dessen Arbeit vor der Auslieferung immer von einer erfahrenen Architektin abgenommen wird.',
+    moduleIds: ['W1', 'T2'],
+  },
+  {
     id: 'agent-loop',
     term: 'Agent-Loop (ReAct / Plan-Execute)',
     letter: 'A',
@@ -79,6 +112,39 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     moduleIds: ['W1', 'G2'],
   },
   {
+    id: 'batch-api',
+    term: 'Batch-API & Async Inference',
+    letter: 'B',
+    category: 'Daten & Architektur',
+    shortDefinition: 'Zeitversetzte Stapelverarbeitung großer KI-Aufgabenmengen über Nacht zum halben Token-Preis.',
+    plainExplanation:
+      'Muss eine Antwort nicht binnen zwei Sekunden auf dem Bildschirm erscheinen — etwa beim Klassifizieren von 50.000 Bestandsverträgen oder nächtlichen Eval-Läufen — bündelt eine Batch-API die Anfragen asynchron. Anbieter geben dafür typischerweise rund 50 % Rabatt auf die regulären Token-Kosten.',
+    analogy: 'Wie ein Nacht-Paketdienst oder günstiger Nachtstrom: Nicht sofort in der Minute da, aber deutlich billiger für große Mengen.',
+    moduleIds: ['B2', 'G2'],
+  },
+  {
+    id: 'computer-use',
+    term: 'Computer Use / Browser-Agenten (GUI-Fallback)',
+    letter: 'C',
+    category: 'Orchestrierung & Agenten',
+    shortDefinition: 'Agenten, die Bildschirme sehen und Maus/Tastatur bedienen — Notlösung für Altsysteme ohne API.',
+    plainExplanation:
+      'Computer-Use-Modelle lesen Screenshots und klicken sich durch Weboberflächen oder Desktop-Programme. Das ist hilfreich bei abgeschotteten Legacy-Systemen ohne Schnittstelle, aber langsamer, teurer, fehleranfälliger bei Design-Änderungen und sicherheitssensibler als echte API- oder MCP-Anbindungen.',
+    analogy: 'Ein Roboterarm, der einen Lichtschalter drückt, weil das Gebäude noch kein Smart-Home-Kabel (API/MCP) hat.',
+    moduleIds: ['A1', 'A2'],
+  },
+  {
+    id: 'context-rot',
+    term: 'Context Rot & Compaction',
+    letter: 'C',
+    category: 'Daten & Architektur',
+    shortDefinition: 'Qualitätsverlust bei überfülltem Kontextfenster und das gezielte Verdichten auf relevante Fakten.',
+    plainExplanation:
+      'Selbst wenn Modelle Millionen Tokens akzeptieren, sinkt die Treffsicherheit spürbar, wenn veraltete Nachrichten, doppelte PDFs oder unwichtige Tool-Antworten das Fenster verstopfen („Lost in the Middle“ / Context Rot). Compaction fasst alte Zwischenschritte strukturiert zusammen und behält nur aktuelle Ziele, Fakten und Quellen.',
+    analogy: 'Wie ein Meeting-Protokoll: Statt 40 Seiten Wortprotokoll weiterzureichen, bringt man die 10 beschlossenen Fakten und offenen Punkte mit.',
+    moduleIds: ['B2', 'F3', 'A2'],
+  },
+  {
     id: 'circuit-breaker',
     term: 'Circuit Breaker (Schutzschalter)',
     letter: 'C',
@@ -132,6 +198,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Klassische Software rechnet deterministisch: Gleiche Eingabe ergibt immer exakt das gleiche Ergebnis (z. B. MwSt. = 19 %). LLMs arbeiten probabilistisch: Sie berechnen die wahrscheinlichste Fortsetzung und können bei gleicher Eingabe variieren.',
     analogy: 'Taschenrechner (deterministisch: 7 × 8 ist immer 56) vs. erfahrene Redakteurin (probabilistisch: jede Formulierung des Briefes fällt leicht anders aus).',
     moduleIds: ['B1', 'F1'],
+  },
+  {
+    id: 'dual-llm-quarantine',
+    term: 'Dual-LLM- & Quarantäne-Muster (CaMeL)',
+    letter: 'D',
+    category: 'Governance & Sicherheit',
+    shortDefinition: 'Architektur-Trennung zwischen einem isolierten Lese-Modell für Fremddaten und einem geschützten Steuer-Modell.',
+    plainExplanation:
+      'Um indirekte Prompt Injections technisch einzudämmen, liest ein „Quarantäne“-LLM unvertaute E-Mails oder Webseiten komplett ohne Werkzeug-Rechte und extrahiert nur streng geprüfte Datenfelder. Erst das privilegierte Steuer-Modell darf anhand vertrauenswürdiger Regeln Aktionen oder API-Aufrufe auslösen.',
+    analogy: 'Die Poststelle öffnet verdächtige Pakete in einem Schutzraum und legt nur das geprüfte Inhaltsverzeichnis auf den Schreibtisch der Geschäftsführung.',
+    moduleIds: ['A4', 'G1'],
   },
   {
     id: 'embeddings-hybrid-search',
@@ -321,6 +398,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     moduleIds: ['B1', 'B2', 'B4'],
   },
   {
+    id: 'llm-gateway',
+    term: 'LLM-Gateway (Zentrale Modell-Weiche)',
+    letter: 'L',
+    category: 'Daten & Architektur',
+    shortDefinition: 'Zentrale Zwischenschicht zwischen internen Apps und KI-Anbietern für Sicherheit, Kostenkontrolle und Anbieter-Unabhängigkeit.',
+    plainExplanation:
+      'Statt dass jede Fachabteilung direkt Schlüssel bei einzelnen KI-Anbietern einbindet, laufen alle Anfragen über ein zentrales LLM-Gateway. Es verwaltet API-Keys, erzwingt PII-Filter und Budget-Limits, protokolliert Kosten pro Team und erlaubt den nahtlosen Wechsel zwischen Modellen oder EU-/Open-Weight-Endpunkten ohne App-Umbau.',
+    analogy: 'Wie eine zentrale Telefon- und Sicherheitszentrale im Konzern: Ein einheitlicher Anschluss, zentrale Kontrolle und jederzeit wechselbare Leitungen.',
+    moduleIds: ['T2', 'A4', 'G2'],
+  },
+  {
     id: 'llm-as-a-judge',
     term: 'LLM-as-a-Judge',
     letter: 'L',
@@ -354,6 +442,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     moduleIds: ['A3', 'A4'],
   },
   {
+    id: 'nhi-agent-iam',
+    term: 'Non-Human Identity (NHI) & Agent-IAM',
+    letter: 'N',
+    category: 'Governance & Sicherheit',
+    shortDefinition: 'Eigene, eng begrenzte digitale Identität für jeden Agenten statt geteilter Admin-Passwörter.',
+    plainExplanation:
+      'Wenn Agenten eigenständig Systeme aufrufen, brauchen sie prüfbare Identitäten (NHI) mit eigener Laufzeit, minimalen Rechten und lückenlosem Audit-Log — idealerweise mit delegierten Nutzerrechten („handelt nur im Rahmen dessen, was die anfragende Person selbst darf“). Geteilte Sammel-Keys sind ein kritisches Sicherheitsrisiko.',
+    analogy: 'Jeder Werk-Roboter bekommt seinen eigenen fälschungssicheren Dienstausweis mit klarer Tür-Liste statt dem Generalschlüssel der IT-Leitung.',
+    moduleIds: ['A1', 'A4', 'G1'],
+  },
+  {
     id: 'observability',
     term: 'Observability & Tracing',
     letter: 'O',
@@ -374,6 +473,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Proprietäre Modelle (z. B. Gemini, Claude, GPT) bieten schnellste Time-to-Value über fertige Cloud-APIs ohne eigene GPU-Wartung. Open-Weight-Modelle lassen sich hingegen selbst oder in souveränen EU-Rechenzentren betreiben — ideal bei strengsten Geheimhaltungs- oder Unabhängigkeitsanforderungen.',
     analogy: 'Strom komfortabel aus der Steckdose beziehen vs. ein eigenes Blockheizwerk auf dem Firmengelände betreiben.',
     moduleIds: ['W1', 'G1'],
+  },
+  {
+    id: 'pass-at-k-vs-pass-pow-k',
+    term: 'pass@k vs. pass^k (Zuverlässigkeitsmetriken)',
+    letter: 'P',
+    category: 'Value & Transformation',
+    shortDefinition: 'Misst den Unterschied zwischen „klappt einmal in k Versuchen“ (Demo) und „klappt k-mal zuverlässig in Folge“ (Produktion).',
+    plainExplanation:
+      'Ein Agent mit 75 % Erfolgsquote pro Lauf erreicht bei 3 Versuchen mit pass@3 beeindruckende 98 % Chance auf mindestens einen Treffer — toll fürs Brainstorming. Für produktive Unternehmensprozesse zählt jedoch pass^3 (drei fehlerfreie Durchläufe hintereinander): 0,75³ ≈ 42 %. Wer nur pass@k präsentiert, verschleiert die echte Betriebsreife.',
+    analogy: 'pass@3 heißt: Beim dritten Elfmeter einmal getroffen. pass^3 heißt: Drei Elfmeter in Folge sicher verwandelt.',
+    moduleIds: ['W3', 'F1', 'A3'],
   },
   {
     id: 'prompt-caching',
