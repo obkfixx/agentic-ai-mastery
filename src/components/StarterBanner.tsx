@@ -72,7 +72,7 @@ export function StarterBanner({
     return (
       <section
         aria-label="Fortschritts-Kurzübersicht"
-        className="m3-card-tonal px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-4"
+        className="lms-card px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-4"
       >
         <div className="flex items-center gap-3.5">
           <ProgressRing
@@ -84,7 +84,7 @@ export function StarterBanner({
             centerPrimary={`${percentComplete}%`}
           />
           <div className="space-y-0.5">
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)] tabular-nums">
               {masteredCount}/{totalCount} Module gemeistert · {codeChallengesPassed}/19 Tech-Dialoge
             </p>
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
@@ -107,14 +107,14 @@ export function StarterBanner({
   return (
     <section
       aria-label="Lern-Cockpit und Schnellstart"
-      className="m3-card-elevated p-5 sm:p-6 space-y-5"
+      className="lms-card lms-cq-card p-5 sm:p-6 space-y-5"
     >
       <div className="flex items-start justify-between gap-3 sm:gap-5">
         <div className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
           <ProgressRing
             value={percentComplete}
-            size={108}
-            thickness={10}
+            size={104}
+            thickness={8}
             label="Gesamtfortschritt des Curriculums"
             valueText={`${masteredCount} von ${totalCount} Modulen gemeistert (${percentComplete}%)`}
             centerPrimary={`${percentComplete}%`}
@@ -126,7 +126,7 @@ export function StarterBanner({
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Für Transformation Manager · Ohne Programmieren · Mit Primärquellen
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+            <h1 className="lms-fluid-h1 font-bold text-[var(--md-sys-color-on-surface)]">
               {masteredCount === 0
                 ? 'Dein strukturierter Pfad zu Agentic AI & Transformationsführung'
                 : `Willkommen zurück — ${masteredCount} von ${totalCount} Modulen gemeistert`}
@@ -135,9 +135,15 @@ export function StarterBanner({
               19 hierarchische Module von den Grundlagen bis zu Agents, Multi-Agents, Governance &amp; 90-Tage-Rollout: mit Grafiken, 19 interaktiven Labs, Entwickler-Übersetzer, Tech-Meeting-Fragen &amp; verifizierten Primärquellen.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container)] px-2.5 py-1 text-[var(--md-sys-color-on-surface)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container)] px-2.5 py-1 text-[var(--md-sys-color-on-surface)] tabular-nums">
                 <MessageSquareText className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" aria-hidden="true" />
                 {codeChallengesPassed}/19 Tech-Dialoge bestanden
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+                <kbd className="lms-kbd">⌘K</kbd> Suche
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+                <kbd className="lms-kbd">1–4</kbd> Schritte im Studio
               </span>
             </div>
           </div>
@@ -160,13 +166,13 @@ export function StarterBanner({
           return (
             <div
               key={t.tier}
-              className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 space-y-1.5"
+              className="rounded-xl border border-[var(--md-sys-color-outline-variant)]/75 bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 space-y-1.5"
             >
               <div className="flex items-center justify-between gap-1 text-[11px] font-semibold">
                 <span className="truncate text-[var(--md-sys-color-on-surface)]">
                   Tier {t.tier}
                 </span>
-                <span className="font-mono text-[var(--md-sys-color-on-surface-variant)]">
+                <span className="font-mono text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
                   {t.mastered}/{t.total}
                 </span>
               </div>

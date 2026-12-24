@@ -123,6 +123,23 @@ export function LessonStudio({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [moduleId, initialStep]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return;
+      }
+      if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
+        e.preventDefault();
+        goToStep(Number(e.key) as StudioStep);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const handleModuleChange = (nextId: ModuleId, nextStep: StudioStep = 1) => {
     setCreditedBanner(null);
     setCoachError(null);

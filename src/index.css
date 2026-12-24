@@ -963,3 +963,175 @@ input[type="range"].studio-slider:focus-visible {
 .react-flow__attribution {
   display: none;
 }
+
+/* =====================================================================
+   Modern Web Guidance & Clean Focused LMS Polish (Linear / Math Academy)
+   ===================================================================== */
+
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* View Transitions API — crisp cross-fade honoring reduced motion */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 170ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* State-Aware Sticky Header (progressive enhancement via scroll-state query) */
+.lms-header-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  container-type: scroll-state;
+  container-name: app-header;
+}
+
+.lms-header-bar {
+  border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 68%, transparent);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 92%, transparent);
+  backdrop-filter: blur(12px);
+  transition: box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+@container app-header scroll-state(stuck: top) {
+  .lms-header-bar {
+    border-bottom-color: var(--md-sys-color-outline-variant);
+    background: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 94%, transparent);
+    box-shadow: var(--md-sys-elevation-1);
+  }
+}
+
+/* Scroll-Driven Lesson Progress Indicator */
+.lms-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  width: 100%;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes lms-grow-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .lms-scroll-progress {
+      animation: lms-grow-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* CSS Anchor Positioning active tab underline (with static fallback) */
+.anchor-nav {
+  position: relative;
+}
+
+.anchor-nav li[data-active='true'] {
+  anchor-name: --active-nav-tab;
+}
+
+.anchor-nav::before {
+  content: '';
+  position: absolute;
+  position-anchor: --active-nav-tab;
+  inset-block-start: calc(anchor(self-end) - 2px);
+  inset-inline-start: anchor(self-start);
+  inset-inline-end: anchor(self-end);
+  border-block-end: 2px solid var(--md-sys-color-primary);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anchor-nav::before {
+    transition: inset 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@supports not (position-anchor: --active-nav-tab) {
+  .anchor-nav::before {
+    content: none;
+  }
+
+  .anchor-nav li[data-active='true'] > button {
+    border-block-end: 2px solid var(--md-sys-color-primary);
+  }
+}
+
+/* Clean Linear / Math Academy hairline cards + Container Queries */
+.lms-card {
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 85%, transparent);
+  background: var(--md-sys-color-surface-container-lowest);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.lms-card-interactive:hover {
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 55%, var(--md-sys-color-outline-variant));
+  box-shadow: var(--md-sys-elevation-2);
+}
+
+.lms-cq-card {
+  container-type: inline-size;
+}
+
+.lms-fluid-h1 {
+  font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2.05rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.lms-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+@container (min-width: 340px) {
+  .lms-kpi-grid {
+    gap: 0.75rem;
+  }
+}
+
+.lms-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: 1;
+}

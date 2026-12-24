@@ -80,60 +80,61 @@ export function Header({
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap xl:flex-nowrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
-        {/* Brand */}
-        <div className="flex shrink-0 items-center">
-          <button
-            type="button"
-            onClick={() => onChangeView('graph')}
-            className="flex items-center gap-2.5 rounded-2xl pr-2 text-left transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
-          >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-mono text-sm font-bold shadow-[var(--md-sys-elevation-1)]">
-              AI
-            </span>
-            <div className="whitespace-nowrap">
-              <span className="block font-[var(--font-display)] text-sm font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
-                Agentic AI Mastery
+    <div className="lms-header-sticky">
+      <header className="lms-header-bar">
+        <div className="mx-auto flex max-w-7xl flex-wrap xl:flex-nowrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
+          {/* Brand */}
+          <div className="flex shrink-0 items-center">
+            <button
+              type="button"
+              onClick={() => onChangeView('graph')}
+              className="flex items-center gap-2.5 rounded-2xl pr-2 text-left transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
+            >
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-mono text-sm font-bold shadow-[var(--md-sys-elevation-1)]">
+                AI
               </span>
-              <span className="block text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                Transformation Track · {masteredCount}/{totalCount} Mastered
-              </span>
-            </div>
-          </button>
-        </div>
+              <div className="whitespace-nowrap">
+                <span className="block font-[var(--font-display)] text-sm font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+                  Agentic AI Mastery
+                </span>
+                <span className="block text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
+                  Transformation Track · {masteredCount}/{totalCount} Mastered
+                </span>
+              </div>
+            </button>
+          </div>
 
-        {/* Primary M3 Pill Navigation */}
-        <nav aria-label="Hauptnavigation" className="order-3 w-full xl:order-2 xl:w-auto">
-          <ul className="flex flex-wrap xl:flex-nowrap items-center gap-1 list-none m-0 p-0">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeView === item.id;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => onChangeView(item.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs sm:text-[13px] font-medium transition-colors ${
-                      isActive
-                        ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
-                        : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
-                    {item.badge !== undefined && (
-                      <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--md-sys-color-warning-container)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--md-sys-color-on-warning-container)]">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+          {/* Primary M3 Pill Navigation with CSS Anchor Positioning active underline */}
+          <nav aria-label="Hauptnavigation" className="order-3 w-full xl:order-2 xl:w-auto">
+            <ul className="anchor-nav flex flex-wrap xl:flex-nowrap items-center gap-1 list-none m-0 p-0">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeView === item.id;
+                return (
+                  <li key={item.id} data-active={isActive ? 'true' : undefined}>
+                    <button
+                      type="button"
+                      onClick={() => onChangeView(item.id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs sm:text-[13px] font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[var(--md-sys-color-secondary-container)]/75 text-[var(--md-sys-color-on-secondary-container)] font-semibold'
+                          : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                      {item.badge !== undefined && (
+                        <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--md-sys-color-warning-container)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--md-sys-color-on-warning-container)] tabular-nums">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
         {/* Utilities */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 xl:order-3">
@@ -240,6 +241,7 @@ export function Header({
           </button>
         </div>
       </div>
-    </header>
+      </header>
+    </div>
   );
 }
