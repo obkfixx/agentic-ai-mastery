@@ -8,6 +8,7 @@ interface ProgressRingProps {
   valueText?: string;
   centerPrimary: string;
   centerSecondary?: string;
+  accentVar?: string;
   className?: string;
 }
 
@@ -19,6 +20,7 @@ export function ProgressRing({
   valueText,
   centerPrimary,
   centerSecondary,
+  accentVar,
   className = '',
 }: ProgressRingProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(value)));
@@ -26,7 +28,11 @@ export function ProgressRing({
     ['--size' as string]: `${size}px`,
     ['--thickness' as string]: `${thickness}px`,
     ['--value' as string]: clamped,
+    ...(accentVar ? { ['--fill-color' as string]: accentVar } : {}),
   } as CSSProperties;
+
+  const primarySizeClass =
+    size <= 56 ? 'text-[11px]' : size <= 72 ? 'text-sm' : 'text-xl';
 
   return (
     <div className={`m3-progress-ring-wrapper ${className}`}>
@@ -39,11 +45,13 @@ export function ProgressRing({
         style={style}
       />
       <div className="m3-progress-ring-content" aria-hidden="true">
-        <span className="font-mono text-xl font-bold leading-none text-[var(--md-sys-color-on-surface)]">
+        <span
+          className={`font-mono ${primarySizeClass} font-bold leading-none tabular-nums text-[var(--md-sys-color-on-surface)]`}
+        >
           {centerPrimary}
         </span>
         {centerSecondary && (
-          <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
+          <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
             {centerSecondary}
           </span>
         )}

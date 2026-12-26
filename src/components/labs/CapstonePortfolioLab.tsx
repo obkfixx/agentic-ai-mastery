@@ -1,5 +1,5 @@
 import { Award, CheckCircle2, XCircle } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 
 interface GateOption {
   id: string;
@@ -155,16 +155,25 @@ export function CapstonePortfolioLab() {
       {/* 70/20/10 Sliders + Stacked Bar */}
       <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-3">
         <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-          <div className="bg-[var(--status-mastered)] transition-all" style={{ width: `${corePct}%` }} />
-          <div className="bg-[var(--accent)] transition-all" style={{ width: `${adjacentPct}%` }} />
-          <div className="bg-[var(--status-review)] transition-all" style={{ width: `${moonshotPct}%` }} />
+          <div
+            className="bg-[var(--status-mastered)] motion-safe:transition-[flex-basis] duration-200"
+            style={{ flexBasis: `${corePct}%` }}
+          />
+          <div
+            className="bg-[var(--accent)] motion-safe:transition-[flex-basis] duration-200"
+            style={{ flexBasis: `${adjacentPct}%` }}
+          />
+          <div
+            className="bg-[var(--status-review)] motion-safe:transition-[flex-basis] duration-200"
+            style={{ flexBasis: `${moonshotPct}%` }}
+          />
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">
           <label className="block space-y-1 text-xs">
-            <div className="flex justify-between font-semibold">
+            <div className="flex justify-between font-semibold gap-2">
               <span className="text-[var(--status-mastered)]">Core Quick-Wins (Ziel ~70%)</span>
-              <span className="font-mono">{corePct}%</span>
+              <span className="font-mono tabular-nums">{corePct}%</span>
             </div>
             <input
               type="range"
@@ -172,15 +181,16 @@ export function CapstonePortfolioLab() {
               max={95}
               step={5}
               value={corePct}
+              style={{ '--attr-min': 10, '--attr-max': 95, '--control-value': corePct } as CSSProperties}
               onChange={(e) => handleCoreChange(Number(e.target.value))}
-              className="w-full h-2 cursor-pointer accent-[var(--accent)]"
+              className="studio-slider"
             />
           </label>
 
           <label className="block space-y-1 text-xs">
-            <div className="flex justify-between font-semibold">
+            <div className="flex justify-between font-semibold gap-2">
               <span className="text-[var(--accent)]">Agentic Plattform (Ziel ~20%)</span>
-              <span className="font-mono">{adjacentPct}%</span>
+              <span className="font-mono tabular-nums">{adjacentPct}%</span>
             </div>
             <input
               type="range"
@@ -188,15 +198,16 @@ export function CapstonePortfolioLab() {
               max={100 - corePct}
               step={5}
               value={adjacentPct}
+              style={{ '--attr-min': 0, '--attr-max': Math.max(1, 100 - corePct), '--control-value': adjacentPct } as CSSProperties}
               onChange={(e) => setAdjacentPct(Number(e.target.value))}
-              className="w-full h-2 cursor-pointer accent-[var(--accent)]"
+              className="studio-slider"
             />
           </label>
 
           <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 text-xs flex flex-col justify-center">
-            <div className="flex justify-between font-semibold">
+            <div className="flex justify-between font-semibold gap-2">
               <span className="text-[var(--status-review)]">Moonshots / R&amp;D (Ziel ~10%)</span>
-              <span className="font-mono">{moonshotPct}%</span>
+              <span className="font-mono tabular-nums">{moonshotPct}%</span>
             </div>
             <span className="text-[11px] text-[var(--text-muted)]">Rest zu 100 % Budget-Summe</span>
           </div>
@@ -218,12 +229,13 @@ export function CapstonePortfolioLab() {
                   <button
                     key={opt.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => setGates((p) => ({ ...p, [gate.phase]: opt.id }))}
-                    className={`w-full rounded-lg border p-2 text-left text-[11px] leading-snug transition-colors ${
+                    className={`w-full rounded-lg border p-2 text-left text-[11px] font-semibold leading-snug transition-colors ${
                       selected
                         ? opt.isOptimal
-                          ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] text-[var(--status-mastered)] font-semibold'
-                          : 'border-[var(--status-danger)] bg-[var(--status-danger-soft)] text-[var(--status-danger)] font-semibold'
+                          ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
+                          : 'border-[var(--status-danger)] bg-[var(--status-danger-soft)] text-[var(--status-danger)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
                     }`}
                   >

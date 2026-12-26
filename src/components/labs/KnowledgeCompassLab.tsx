@@ -61,7 +61,7 @@ export function KnowledgeCompassLab() {
         <p className="text-sm text-[var(--text-secondary)]">
           Wähle für alle 3 Unternehmensfälle die treffende Methode — prüfe danach das Alltagsbild:
         </p>
-        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 font-mono text-xs font-semibold">
+        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 font-mono text-xs font-semibold tabular-nums">
           Treffer: {score}/{SCENARIOS.length}
         </span>
       </div>
@@ -104,6 +104,7 @@ export function KnowledgeCompassLab() {
                     <button
                       key={method}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setPicks((prev) => ({ ...prev, [sc.id]: method }))}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                         active

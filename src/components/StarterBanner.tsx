@@ -60,7 +60,7 @@ export function StarterBanner({
             centerPrimary={`${percentComplete}%`}
           />
           <div className="space-y-0.5">
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+            <p className="text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-surface)]">
               {masteredCount}/{totalCount} Module gemeistert · {codeChallengesPassed}/19 Tech-Dialoge
             </p>
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
@@ -110,7 +110,7 @@ export function StarterBanner({
               19 hierarchische Module von den Grundlagen bis zu Agents, Multi-Agents, Governance &amp; 90-Tage-Rollout: mit Grafiken, 19 interaktiven Labs, Entwickler-Übersetzer, Tech-Meeting-Fragen &amp; verifizierten Primärquellen.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              <span className="inline-flex items-center gap-1.5 text-[var(--md-sys-color-on-surface)]">
+              <span className="inline-flex items-center gap-1.5 tabular-nums text-[var(--md-sys-color-on-surface)]">
                 <MessageSquareText className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" aria-hidden="true" />
                 {codeChallengesPassed}/19 Tech-Dialoge bestanden
               </span>
@@ -122,7 +122,7 @@ export function StarterBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Willkommens-Details kompakt einklappen"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -144,9 +144,9 @@ export function StarterBanner({
               </div>
               <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-highest)]">
                 <div
-                  className="h-full rounded-full transition-all duration-300"
+                  className="h-full w-full origin-left rounded-full motion-safe:transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
                   style={{
-                    width: `${pct}%`,
+                    transform: `scaleX(${pct / 100})`,
                     backgroundColor:
                       pct === 100
                         ? 'var(--md-sys-color-tertiary)'

@@ -116,7 +116,7 @@ export function PromptInjectionGame() {
           }`}
         >
           <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-          Abgewehrt: {defendedCount}/{ATTACKS.length}
+          <span className="tabular-nums">Abgewehrt: {defendedCount}/{ATTACKS.length}</span>
         </span>
       </div>
 
@@ -128,6 +128,7 @@ export function PromptInjectionGame() {
             <button
               key={layer.id}
               type="button"
+              aria-pressed={on}
               onClick={() => toggle(layer.id)}
               className={`rounded-xl border p-3 text-left transition-colors ${
                 on
@@ -139,7 +140,9 @@ export function PromptInjectionGame() {
                 <span className="text-xs font-semibold text-[var(--text-primary)]">{layer.title}</span>
                 <span
                   className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                    on ? 'bg-[var(--status-mastered)] text-white' : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                    on
+                      ? 'bg-[var(--status-mastered)] text-[var(--md-sys-color-on-tertiary)]'
+                      : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                   }`}
                 >
                   {on ? 'AKTIV' : 'AUS'}

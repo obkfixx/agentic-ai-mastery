@@ -78,7 +78,7 @@ export function ErrorChainLab() {
               <label htmlFor={pSliderId} className="text-[var(--text-secondary)]">
                 Einzel-Genauigkeit je Schritt (p)
               </label>
-              <span className="font-mono text-sm text-[var(--accent)]">{stepAccuracy}%</span>
+              <span className="font-mono text-sm text-[var(--accent)] tabular-nums">{stepAccuracy}%</span>
             </div>
             <input
               id={pSliderId}
@@ -105,7 +105,7 @@ export function ErrorChainLab() {
               <label htmlFor={nSliderId} className="text-[var(--text-secondary)]">
                 Anzahl unkontrollierter KI-Schritte (n)
               </label>
-              <span className="font-mono text-sm text-[var(--accent)]">{stepsCount} Schritte</span>
+              <span className="font-mono text-sm text-[var(--accent)] tabular-nums">{stepsCount} Schritte</span>
             </div>
             <input
               id={nSliderId}
@@ -130,13 +130,13 @@ export function ErrorChainLab() {
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
               <div className="text-xs text-[var(--text-muted)]">Gesamt-Erfolg (pⁿ)</div>
-              <div className="mt-0.5 font-mono text-2xl font-bold text-[var(--text-primary)]">
+              <div className="mt-0.5 font-mono text-2xl font-bold text-[var(--text-primary)] tabular-nums">
                 {chainPct.toFixed(1)}%
               </div>
             </div>
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
               <div className="text-xs text-[var(--text-muted)]">Vorgänge mit Fehler (1−pⁿ)</div>
-              <div className="mt-0.5 font-mono text-2xl font-bold text-[var(--status-danger)]">
+              <div className="mt-0.5 font-mono text-2xl font-bold text-[var(--status-danger)] tabular-nums">
                 {failPct.toFixed(1)}%
               </div>
             </div>
@@ -150,20 +150,20 @@ export function ErrorChainLab() {
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)] tabular-nums">
               Verfallskurve Schritt 1 → {stepsCount}
             </p>
-            <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+            <div className="space-y-1.5 h-56 overflow-y-auto pr-1">
               {stepSeries.map((point) => (
                 <div key={point.step} className="flex items-center gap-2 text-xs">
-                  <span className="w-16 shrink-0 font-mono text-[var(--text-muted)]">
+                  <span className="w-16 shrink-0 font-mono text-[var(--text-muted)] tabular-nums">
                     Schritt {point.step}
                   </span>
                   <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                     <div
-                      className="h-full rounded-full transition-[width] duration-200"
+                      className="h-full w-full origin-left rounded-full motion-safe:transition-[transform,background-color] duration-200"
                       style={{
-                        width: `${point.pct}%`,
+                        transform: `scaleX(${point.pct / 100})`,
                         backgroundColor:
                           point.pct >= 85
                             ? 'var(--status-mastered)'
@@ -173,7 +173,7 @@ export function ErrorChainLab() {
                       }}
                     />
                   </div>
-                  <span className="w-12 text-right font-mono font-semibold text-[var(--text-primary)]">
+                  <span className="w-12 text-right font-mono font-semibold text-[var(--text-primary)] tabular-nums">
                     {point.pct.toFixed(1)}%
                   </span>
                 </div>

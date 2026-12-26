@@ -1,8 +1,9 @@
-import { ArrowRight, BookOpen, Check, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { MODULE_MAP } from '../../shared/curriculum/index.ts';
 import { GLOSSARY_TERMS } from '../../shared/glossary.ts';
 import type { GlossaryTerm, ModuleId } from '../../shared/types.ts';
+import { scrollIntoViewSafe } from '../lib/viewTransition.ts';
 
 interface GlossaryViewProps {
   highlightedTermId?: string | null;
@@ -26,10 +27,14 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
 
   useEffect(() => {
     if (!highlightedTermId) return;
-    const el = document.getElementById(`glossary-term-${highlightedTermId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    setQuery('');
+    setCategory('Alle');
+    setActiveLetter('Alle');
+    const raf = window.requestAnimationFrame(() => {
+      const el = document.getElementById(`glossary-term-${highlightedTermId}`);
+      scrollIntoViewSafe(el, 'center');
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, [highlightedTermId]);
 
   const letters = useMemo(() => {
@@ -57,7 +62,7 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
       <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-primary-container)]">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               {GLOSSARY_TERMS.length} Fachbegriffe verständlich erklärt
             </div>
@@ -86,14 +91,14 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Begriff suchen (z. B. RAG, Fehlerkette, MCP, EU AI Act, JSON)…"
-              className="w-full rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-2.5 pl-11 pr-10 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]"
+              className="w-full rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-2.5 pl-11 pr-12 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Suche leeren"
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -109,13 +114,12 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
                   type="button"
                   aria-pressed={active}
                   onClick={() => setCategory(cat)}
-                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors border ${
+                  className={`inline-flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-semibold transition-colors border ${
                     active
-                      ? 'border-transparent bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
+                      ? 'border-transparent bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
                       : 'border-[var(--md-sys-color-outline-variant)] bg-transparent text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]'
                   }`}
                 >
-                  {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                   {cat}
                 </button>
               );
@@ -158,10 +162,10 @@ export function GlossaryView({ highlightedTermId, onOpenModule }: GlossaryViewPr
               <article
                 key={term.id}
                 id={`glossary-term-${term.id}`}
-                className={`rounded-3xl border-2 bg-[var(--md-sys-color-surface-container-lowest)] p-5 shadow-[var(--md-sys-elevation-1)] flex flex-col justify-between gap-3.5 transition-colors ${
+                className={`rounded-2xl border bg-[var(--md-sys-color-surface-container-lowest)] p-5 flex flex-col justify-between gap-3.5 transition-colors ${
                   isHighlighted
-                    ? 'border-[var(--md-sys-color-primary)]'
-                    : 'border-[var(--md-sys-color-outline-variant)]/70'
+                    ? 'border-[var(--md-sys-color-primary)] ring-1 ring-[var(--md-sys-color-primary)]/40'
+                    : 'border-[var(--md-sys-color-outline-variant)]'
                 }`}
               >
                 <div className="space-y-2">

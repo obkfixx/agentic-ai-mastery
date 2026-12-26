@@ -66,7 +66,7 @@ export function DevDialogueCheck({
 
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-xs font-semibold tabular-nums ${
               allCorrect || alreadyPassed
                 ? 'bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]'
                 : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)]'
@@ -77,12 +77,15 @@ export function DevDialogueCheck({
             )}
             {alreadyPassed && !allCorrect ? 'Bestanden ✓' : `${correctCount}/${total} richtig`}
           </span>
-          {Object.keys(answers).length > 0 && (
-            <button type="button" onClick={handleReset} className="m3-btn-outlined text-xs">
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Neu starten
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={Object.keys(answers).length === 0}
+            className="m3-btn-outlined text-xs disabled:opacity-40"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Neu starten
+          </button>
         </div>
       </div>
 
@@ -98,7 +101,7 @@ export function DevDialogueCheck({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--md-sys-color-on-secondary-container)]">
+                  <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">
                     Szene {idx + 1}/{total}
                   </span>
                   <span className="rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-0.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
@@ -152,16 +155,16 @@ export function DevDialogueCheck({
                           : 'border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-lowest)] hover:border-[var(--md-sys-color-primary)]'
                       }`}
                     >
-                      <div className="flex items-start gap-2.5 text-sm">
-                        <span className="font-mono font-bold uppercase text-[var(--md-sys-color-on-surface-variant)]">
+                      <div className="flex items-start gap-2.5 text-sm min-w-0">
+                        <span className="font-mono font-bold uppercase text-[var(--md-sys-color-on-surface-variant)] shrink-0">
                           {opt.id})
                         </span>
-                        <span className="font-medium text-[var(--md-sys-color-on-surface)]">
+                        <span className="font-medium text-[var(--md-sys-color-on-surface)] min-w-0 break-words">
                           {opt.label}
                         </span>
                       </div>
                       {selected && (
-                        <p className="mt-2 ml-6 text-xs leading-relaxed text-[var(--md-sys-color-on-surface)]/90">
+                        <p className="mt-2 sm:ml-6 text-xs leading-relaxed text-[var(--md-sys-color-on-surface)]/90">
                           {opt.rationale}
                         </p>
                       )}

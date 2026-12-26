@@ -6,12 +6,12 @@ const SAMPLE_PROMPTS = [
   'Zusammenfassung für den Vorstand: Projektstatus gelb wegen fehlender DSGVO-Freigabe.',
 ];
 
-const TOKEN_COLORS = [
-  'bg-sky-500/15 border-sky-500/35 text-sky-900 dark:text-sky-200',
-  'bg-emerald-500/15 border-emerald-500/35 text-emerald-900 dark:text-emerald-200',
-  'bg-amber-500/15 border-amber-500/35 text-amber-900 dark:text-amber-200',
-  'bg-indigo-500/15 border-indigo-500/35 text-indigo-900 dark:text-indigo-200',
-  'bg-rose-500/15 border-rose-500/35 text-rose-900 dark:text-rose-200',
+const TOKEN_STYLES: CSSProperties[] = [
+  { backgroundColor: 'var(--tok-1-bg)', borderColor: 'var(--tok-1-border)', color: 'var(--tok-1-fg)' },
+  { backgroundColor: 'var(--tok-2-bg)', borderColor: 'var(--tok-2-border)', color: 'var(--tok-2-fg)' },
+  { backgroundColor: 'var(--tok-3-bg)', borderColor: 'var(--tok-3-border)', color: 'var(--tok-3-fg)' },
+  { backgroundColor: 'var(--tok-4-bg)', borderColor: 'var(--tok-4-border)', color: 'var(--tok-4-fg)' },
+  { backgroundColor: 'var(--tok-5-bg)', borderColor: 'var(--tok-5-border)', color: 'var(--tok-5-fg)' },
 ];
 
 function tokenizeGermanPreview(text: string): string[] {
@@ -99,7 +99,7 @@ export function TokenTempLab() {
             <label htmlFor={textId} className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               1. Text in Token-Bausteine zerlegen
             </label>
-            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--accent)]">
+            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">
               {tokens.length} Tokens · ~{text.length} Zeichen
             </span>
           </div>
@@ -134,9 +134,8 @@ export function TokenTempLab() {
                 tokens.map((tok, i) => (
                   <span
                     key={`${tok}-${i}`}
-                    className={`inline-block rounded border px-1.5 py-0.5 font-mono text-xs ${
-                      TOKEN_COLORS[i % TOKEN_COLORS.length]
-                    }`}
+                    style={TOKEN_STYLES[i % TOKEN_STYLES.length]}
+                    className="inline-block rounded border px-1.5 py-0.5 font-mono text-xs"
                   >
                     {tok}
                   </span>
@@ -154,7 +153,7 @@ export function TokenTempLab() {
             <label htmlFor={sliderId} className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               2. Temperatur-Regler (Wortwahl-Streuung)
             </label>
-            <span className="font-mono text-sm font-bold text-[var(--accent)]">
+            <span className="font-mono text-sm font-bold text-[var(--accent)] tabular-nums">
               T = {temperature.toFixed(2)}
             </span>
           </div>
@@ -172,7 +171,9 @@ export function TokenTempLab() {
             aria-valuetext={`Temperatur ${temperature.toFixed(2)}`}
           />
 
-          <p className={`text-xs font-semibold ${tempProfile.color}`}>{tempProfile.label}</p>
+          <p className={`min-h-[2.75rem] text-xs font-semibold ${tempProfile.color}`}>
+            {tempProfile.label}
+          </p>
 
           <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
             <p className="text-xs text-[var(--text-secondary)]">
@@ -180,21 +181,21 @@ export function TokenTempLab() {
             </p>
             {probabilities.map((cand) => (
               <div key={cand.word} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-semibold text-[var(--text-primary)]">
+                <div className="flex items-center justify-between text-xs gap-2">
+                  <span className="font-mono font-semibold text-[var(--text-primary)] min-w-0">
                     {cand.word}
                     <span className="ml-2 font-sans font-normal text-[var(--text-muted)]">
                       {cand.note}
                     </span>
                   </span>
-                  <span className="font-mono font-semibold text-[var(--text-primary)]">
+                  <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums shrink-0">
                     {cand.prob.toFixed(1)}%
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                   <div
-                    className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200"
-                    style={{ width: `${Math.min(100, cand.prob)}%` }}
+                    className="h-full w-full origin-left rounded-full bg-[var(--accent)] motion-safe:transition-transform duration-200"
+                    style={{ transform: `scaleX(${Math.min(1, cand.prob / 100)})` }}
                   />
                 </div>
               </div>

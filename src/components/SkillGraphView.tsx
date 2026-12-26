@@ -14,7 +14,6 @@ import {
 } from '@xyflow/react';
 import {
   ArrowRight,
-  Check,
   CheckCircle2,
   Clock,
   Compass,
@@ -47,6 +46,7 @@ import type {
   UserProgressPayload,
 } from '../../shared/types.ts';
 import { resolveTheme, subscribeThemeChanges } from '../lib/theme.ts';
+import { prefersReducedMotion } from '../lib/viewTransition.ts';
 
 type FocusFilter = 'all' | 'zpd' | 'open' | 'review' | 'mastered';
 
@@ -108,12 +108,11 @@ function SkillNodeCard({ data }: NodeProps<SkillFlowNode>) {
 
   return (
     <div
-      className={`w-[235px] rounded-2xl border bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2.5 text-left transition-all ${
+      className={`w-[235px] rounded-2xl border-2 bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2.5 text-left select-none transition-[opacity,border-color] duration-150 motion-reduce:transition-none ${
         dimmed ? 'opacity-30' : 'opacity-100'
       }`}
       style={{
         borderColor: isSelected ? 'var(--accent)' : cfg.border,
-        borderWidth: isSelected || isZpd ? '2px' : '1px',
         boxShadow: isSelected
           ? '0 0 0 3px var(--accent-soft), var(--shadow-md)'
           : isZpd
@@ -167,16 +166,16 @@ function SkillNodeCard({ data }: NodeProps<SkillFlowNode>) {
         </div>
 
         {(status === 'mastered' || status === 'review') && (
-          <span className="font-mono text-[var(--text-muted)]">Mem {memoryStrength}%</span>
+          <span className="font-mono tabular-nums text-[var(--text-muted)]">Mem {memoryStrength}%</span>
         )}
       </div>
 
       {(status === 'mastered' || status === 'review') && (
         <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <div
-            className="h-full rounded-full"
+            className="h-full w-full origin-left rounded-full"
             style={{
-              width: `${memoryStrength}%`,
+              transform: `scaleX(${memoryStrength / 100})`,
               backgroundColor:
                 status === 'mastered' ? 'var(--status-mastered)' : 'var(--status-review)',
             }}
@@ -201,7 +200,7 @@ function FitViewOnTrigger({ trigger }: { trigger: number }) {
   const { fitView } = useReactFlow();
   useEffect(() => {
     if (trigger > 0) {
-      fitView({ padding: 0.16, duration: 260 });
+      fitView({ padding: 0.16, duration: prefersReducedMotion() ? 0 : 260 });
     }
   }, [fitView, trigger]);
   return null;
@@ -292,6 +291,7 @@ export function SkillGraphView({
   }, [moduleMetaMap, selectedModuleId, focusFilter, tierFilter]);
 
   const edges: Edge[] = useMemo(() => {
+    const reduce = prefersReducedMotion();
     const result: Edge[] = [];
     for (const mod of MODULES) {
       for (const prereq of mod.prerequisites) {
@@ -307,7 +307,7 @@ export function SkillGraphView({
           source: prereq,
           target: mod.id,
           type: 'smoothstep',
-          animated: connectedToSelected,
+          animated: connectedToSelected && !reduce,
           markerEnd: {
             type: MarkerType.ArrowClosed,
             width: 16,
@@ -368,13 +368,12 @@ export function SkillGraphView({
                 type="button"
                 onClick={() => setFocusFilter(f.id)}
                 aria-pressed={active}
-                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-9 items-center rounded-full border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${
                   active
-                    ? 'border-transparent bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
+                    ? 'border-transparent bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
                     : 'border-[var(--md-sys-color-outline-variant)] bg-transparent text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]'
                 }`}
               >
-                {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                 {f.label}
               </button>
             );
@@ -382,14 +381,14 @@ export function SkillGraphView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1" role="group" aria-label="Tier-Filter">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Tier-Filter">
             <button
               type="button"
               onClick={() => setTierFilter('all')}
               aria-pressed={tierFilter === 'all'}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`min-h-8 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
                 tierFilter === 'all'
-                  ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
+                  ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
                   : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]'
               }`}
             >
@@ -401,9 +400,9 @@ export function SkillGraphView({
                 type="button"
                 onClick={() => setTierFilter(t)}
                 aria-pressed={tierFilter === t}
-                className={`rounded-full px-2 py-1 font-mono text-xs font-medium transition-colors ${
+                className={`min-h-8 rounded-full px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
                   tierFilter === t
-                    ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
+                    ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
                     : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]'
                 }`}
               >
@@ -419,9 +418,9 @@ export function SkillGraphView({
               type="button"
               onClick={() => setViewMode('graph')}
               aria-pressed={viewMode === 'graph'}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                 viewMode === 'graph'
-                  ? 'bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-1)] font-semibold'
+                  ? 'bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-1)]'
                   : 'text-[var(--md-sys-color-on-surface-variant)]'
               }`}
             >
@@ -432,9 +431,9 @@ export function SkillGraphView({
               type="button"
               onClick={() => setViewMode('list')}
               aria-pressed={viewMode === 'list'}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-1)] font-semibold'
+                  ? 'bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-1)]'
                   : 'text-[var(--md-sys-color-on-surface-variant)]'
               }`}
             >
@@ -462,7 +461,7 @@ export function SkillGraphView({
                 Ansicht einpassen
               </button>
             </div>
-            <div className="h-[680px] w-full">
+            <div className="h-[440px] sm:h-[580px] lg:h-[680px] w-full">
               <ReactFlowProvider>
                 <ReactFlow
                   nodes={nodes}
@@ -482,20 +481,37 @@ export function SkillGraphView({
                   <Background gap={28} size={1} color="var(--border-subtle)" style={{ opacity: 0.35 }} />
                   <Controls showInteractive={false} />
                   <MiniMap
+                    className="hidden sm:block"
                     pannable
                     zoomable
                     nodeColor={(n) => {
                       const status = (n.data as SkillNodeData | undefined)?.status;
-                      if (status === 'mastered') return '#166534';
-                      if (status === 'review') return '#a16207';
-                      if (status === 'open') return '#1d4ed8';
-                      return '#8c8578';
+                      if (status === 'mastered') return renderedTheme === 'dark' ? '#86efac' : '#166534';
+                      if (status === 'review') return renderedTheme === 'dark' ? '#fcd34d' : '#92400e';
+                      if (status === 'open') return renderedTheme === 'dark' ? '#93c5fd' : '#1d4ed8';
+                      return renderedTheme === 'dark' ? '#a69f92' : '#8c8578';
                     }}
                   />
                   <FitViewOnTrigger trigger={fitTrigger} />
                 </ReactFlow>
               </ReactFlowProvider>
             </div>
+          </div>
+        ) : filteredModulesList.length === 0 ? (
+          <div className="lms-card p-8 text-center space-y-3">
+            <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+              Keine Module entsprechen dem aktuellen Filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setFocusFilter('all');
+                setTierFilter('all');
+              }}
+              className="m3-btn-outlined text-xs"
+            >
+              Filter zurücksetzen
+            </button>
           </div>
         ) : (
           <div className="space-y-4">
@@ -584,7 +600,7 @@ export function SkillGraphView({
         )}
 
         {/* Right: Sticky Inspector + ZPD/FIRe Panel */}
-        <aside className="space-y-4 lg:sticky lg:top-20" aria-label="Modul-Inspektor und Lernsteuerung">
+        <aside className="space-y-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)]" aria-label="Modul-Inspektor und Lernsteuerung">
           {/* Selected Module Inspector */}
           <div className="lms-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -636,15 +652,15 @@ export function SkillGraphView({
                   <span className="font-medium text-[var(--text-secondary)]">
                     FIRe-Erinnerungsstärke
                   </span>
-                  <span className="font-mono font-semibold text-[var(--text-primary)]">
+                  <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
                     {selectedMeta.memoryStrength}%
                   </span>
                 </div>
                 <div className="h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-[width] duration-200"
+                    className="h-full w-full origin-left rounded-full motion-safe:transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                     style={{
-                      width: `${selectedMeta.memoryStrength}%`,
+                      transform: `scaleX(${selectedMeta.memoryStrength / 100})`,
                       backgroundColor:
                         selectedMeta.status === 'mastered'
                           ? 'var(--status-mastered)'
@@ -716,7 +732,7 @@ export function SkillGraphView({
             <button
               type="button"
               onClick={() => onOpenLesson(selectedModule.id)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]"
+              className="m3-btn-filled w-full text-sm"
             >
               <Play className="h-4 w-4" aria-hidden="true" />
               Im Lernstudio öffnen
@@ -724,21 +740,21 @@ export function SkillGraphView({
           </div>
 
           {/* ZPD & FIRe Control Card */}
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-sm)] space-y-3">
+          <div className="lms-card p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 <Compass className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                 ZPD &amp; FIRe-Steuerung
               </div>
-              <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+              <span className="font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
                 {stats.percentComplete}%
               </span>
             </div>
 
             <div className="h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[var(--status-mastered)] transition-[width] duration-300"
-                style={{ width: `${stats.percentComplete}%` }}
+                className="h-full w-full origin-left rounded-full bg-[var(--status-mastered)] motion-safe:transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                style={{ transform: `scaleX(${stats.percentComplete / 100})` }}
               />
             </div>
 
@@ -746,7 +762,7 @@ export function SkillGraphView({
               <button
                 type="button"
                 onClick={() => onOpenLesson(zpdModuleId)}
-                className="flex w-full items-center justify-between rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-2 text-left text-xs font-semibold text-[var(--accent)] hover:brightness-95"
+                className="flex w-full items-center justify-between rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-2 text-left text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]/80"
               >
                 <span>
                   Nächster optimaler Knoten (ZPD):{' '}

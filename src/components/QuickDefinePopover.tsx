@@ -6,7 +6,7 @@ import type { GlossaryTerm, ModuleId } from '../../shared/types.ts';
 interface QuickDefinePopoverProps {
   popoverRef: RefObject<HTMLDialogElement | null>;
   term: GlossaryTerm | null;
-  onClose: () => void;
+  onClose: (options?: { restoreFocus?: boolean }) => void;
   onOpenModule: (moduleId: ModuleId) => void;
   onOpenGlossary: (termId: string) => void;
 }
@@ -24,7 +24,7 @@ export function QuickDefinePopover({
       id="quick-define-popover"
       {...({ popover: 'auto' } as Record<string, string>)}
       aria-labelledby="quick-define-title"
-      className="studio-popover fixed inset-x-4 bottom-4 sm:inset-auto sm:top-20 sm:right-6 z-50 w-auto sm:w-[26rem] max-w-[calc(100vw-2rem)] rounded-[28px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-5 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-3)] m-0"
+      className="studio-popover fixed top-auto inset-x-4 bottom-4 sm:inset-auto sm:top-20 sm:right-6 w-auto sm:w-[26rem] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-5 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-3)] m-0"
     >
       {term ? (
         <div className="space-y-3.5">
@@ -42,9 +42,9 @@ export function QuickDefinePopover({
             </div>
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => onClose()}
               aria-label="Begriffs-Erklärung schließen"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-subtle)]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-subtle)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -72,7 +72,7 @@ export function QuickDefinePopover({
                   key={modId}
                   type="button"
                   onClick={() => {
-                    onClose();
+                    onClose({ restoreFocus: false });
                     onOpenModule(modId);
                   }}
                   className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -87,7 +87,7 @@ export function QuickDefinePopover({
             <button
               type="button"
               onClick={() => {
-                onClose();
+                onClose({ restoreFocus: false });
                 onOpenGlossary(term.id);
               }}
               className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"

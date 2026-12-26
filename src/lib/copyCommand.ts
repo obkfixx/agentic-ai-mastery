@@ -35,7 +35,6 @@ function report(button: HTMLElement, ok: boolean): void {
   if (tip) {
     tip.textContent = '';
   }
-  void button.offsetWidth;
   button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
   if (tip) {
     requestAnimationFrame(() => {
@@ -54,10 +53,13 @@ function report(button: HTMLElement, ok: boolean): void {
 }
 
 async function copyFromTarget(button: HTMLElement, target: HTMLElement): Promise<void> {
+  const rawCopy = target.dataset.copyText;
   const text =
-    target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
-      ? target.value
-      : target.innerText.trim();
+    rawCopy !== undefined
+      ? rawCopy.trim()
+      : target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+        ? target.value
+        : target.innerText.trim();
   if (!text) return;
 
   try {

@@ -34,7 +34,7 @@ export function ArchitectureBlueprintCard({ blueprint }: ArchitectureBlueprintCa
   return (
     <article
       aria-label={`Architektur-Steckbrief ${blueprint.filename}`}
-      className="rounded-3xl border border-[var(--code-border)] bg-[var(--code-bg)] overflow-hidden shadow-[var(--md-sys-elevation-1)]"
+      className="rounded-2xl border border-[var(--code-border)] bg-[var(--code-bg)] overflow-hidden"
     >
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--code-border)] bg-[var(--code-header-bg)] px-4 py-3.5 sm:px-5">
@@ -87,7 +87,7 @@ export function ArchitectureBlueprintCard({ blueprint }: ArchitectureBlueprintCa
           aria-label={`Leseansicht ${blueprint.filename}`}
           className="m-0 py-4 text-xs sm:text-[13px] leading-relaxed focus-visible:outline-offset-[-2px]"
         >
-          <code id={codeId} className="hljs block min-w-max">
+          <code id={codeId} data-copy-text={blueprint.code.trimEnd()} className="hljs block min-w-max">
             {highlightedLines.map((lineHtml, idx) => (
               <span key={idx} className="flex px-4 hover:bg-[var(--code-header-bg)]/50">
                 <span

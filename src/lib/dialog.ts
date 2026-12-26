@@ -50,6 +50,10 @@ export function attachDialogHelpers(
   onCloseComplete?: () => void
 ): () => void {
   const handleCancel = (event: Event) => {
+    if (dialog.getAttribute('closedby') === 'none') {
+      event.preventDefault();
+      return;
+    }
     if (!supportsTopLayerExit()) {
       event.preventDefault();
       void closeDialogWithMotion(dialog);
@@ -78,9 +82,17 @@ export function attachDialogHelpers(
       );
     };
     const onPointerDown = (e: PointerEvent) => {
+      if (dialog.getAttribute('closedby') === 'none') {
+        pressedOutside = false;
+        return;
+      }
       pressedOutside = isOutside(e);
     };
     const onPointerUp = (e: PointerEvent) => {
+      if (dialog.getAttribute('closedby') === 'none') {
+        pressedOutside = false;
+        return;
+      }
       if (pressedOutside && isOutside(e)) {
         void closeDialogWithMotion(dialog);
       }

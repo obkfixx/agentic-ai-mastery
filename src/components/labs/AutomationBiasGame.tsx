@@ -100,11 +100,12 @@ export function AutomationBiasGame() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            aria-pressed={blindFirst}
             onClick={() => {
               setBlindFirst((v) => !v);
               setRevealedAi({});
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-w-[8.25rem] items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
               blindFirst
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
@@ -115,8 +116,9 @@ export function AutomationBiasGame() {
 
           <button
             type="button"
+            aria-pressed={showHighlights}
             onClick={() => setShowHighlights((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-w-[11rem] items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
               showHighlights
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
@@ -126,23 +128,22 @@ export function AutomationBiasGame() {
             {showHighlights ? 'Quellen-Belege markiert' : 'Belege markieren'}
           </button>
 
-          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold">
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold tabular-nums">
             {correctCount}/{CARDS.length} korrekt
           </span>
 
-          {answered > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setDecisions({});
-                setRevealedAi({});
-              }}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Neu
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={answered === 0}
+            onClick={() => {
+              setDecisions({});
+              setRevealedAi({});
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Neu
+          </button>
         </div>
       </div>
 
@@ -161,7 +162,7 @@ export function AutomationBiasGame() {
                 <span className="text-xs font-semibold text-[var(--text-primary)]">{card.title}</span>
                 <div className="flex items-center gap-2">
                   {isAiVisible && (
-                    <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                       KI-Konfidenz: {card.confidencePct}%
                     </span>
                   )}

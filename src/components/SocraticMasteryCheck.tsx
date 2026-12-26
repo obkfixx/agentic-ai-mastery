@@ -17,6 +17,7 @@ import type {
   SocraticTurnResponse,
 } from '../../shared/types.ts';
 import { api } from '../lib/api.ts';
+import { prefersReducedMotion } from '../lib/viewTransition.ts';
 
 interface SocraticMasteryCheckProps {
   module: CurriculumModule;
@@ -48,8 +49,11 @@ export function SocraticMasteryCheck({
 
   const inputId = useId();
   const logRef = useRef<HTMLDivElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
     setIsOpen(false);
     setMessages([]);
     setLastTurn(null);
@@ -59,14 +63,24 @@ export function SocraticMasteryCheck({
   }, [module.id]);
 
   useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!logRef.current) return;
     logRef.current.scrollTo({
       top: logRef.current.scrollHeight,
-      behavior: 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   }, [messages, loading]);
 
   const startSession = async () => {
+    if (loading) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setIsOpen(true);
     setMessages([]);
     setLastTurn(null);
@@ -75,21 +89,31 @@ export function SocraticMasteryCheck({
     setLoading(true);
 
     try {
-      const { turn } = await api.socraticTurn({
-        moduleId: module.id,
-        messages: [],
-        practiceDraft,
-      });
+      const { turn } = await api.socraticTurn(
+        {
+          moduleId: module.id,
+          messages: [],
+          practiceDraft,
+        },
+        controller.signal
+      );
+      if (controller.signal.aborted) return;
       setMessages([{ role: 'tutor', content: turn.reply }]);
       setLastTurn(turn);
     } catch (err) {
+      if ((err as { name?: string })?.name === 'AbortError' || controller.signal.aborted) {
+        return;
+      }
       setError(
         err instanceof Error
           ? err.message
           : 'Sokratischer Check konnte nicht gestartet werden.'
       );
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -97,6 +121,8 @@ export function SocraticMasteryCheck({
     const trimmed = (textOverride ?? input).trim();
     if (!trimmed || loading || lastTurn?.status !== 'in_progress') return;
 
+    const prevMessages = messages;
+    const prevInput = input;
     const nextMessages: SocraticMessage[] = [
       ...messages,
       { role: 'user', content: trimmed },
@@ -106,14 +132,21 @@ export function SocraticMasteryCheck({
       setInput('');
     }
     setError(null);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setLoading(true);
 
     try {
-      const { turn } = await api.socraticTurn({
-        moduleId: module.id,
-        messages: nextMessages,
-        practiceDraft,
-      });
+      const { turn } = await api.socraticTurn(
+        {
+          moduleId: module.id,
+          messages: nextMessages,
+          practiceDraft,
+        },
+        controller.signal
+      );
+      if (controller.signal.aborted) return;
       setMessages([...nextMessages, { role: 'tutor', content: turn.reply }]);
       setLastTurn(turn);
 
@@ -129,13 +162,23 @@ export function SocraticMasteryCheck({
         });
       }
     } catch (err) {
+      if ((err as { name?: string })?.name === 'AbortError' || controller.signal.aborted) {
+        return;
+      }
+      setMessages(prevMessages);
+      if (!textOverride) {
+        setInput(prevInput);
+      }
       setError(
         err instanceof Error
           ? err.message
           : 'Antwort konnte nicht ausgewertet werden.'
       );
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -226,7 +269,7 @@ export function SocraticMasteryCheck({
           {/* Status bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono font-semibold text-[var(--text-primary)]">
+              <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
                 Runde {lastTurn?.round ?? 1} / {lastTurn?.maxRounds ?? 8}
               </span>
               <span className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
@@ -282,7 +325,7 @@ export function SocraticMasteryCheck({
                   className={`flex ${isTutor ? 'justify-start' : 'justify-end'}`}
                 >
                   <div
-                    className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
+                    className={`min-w-0 max-w-[88%] break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
                       isTutor
                         ? 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
                         : 'bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--accent)]/25'
@@ -329,13 +372,14 @@ export function SocraticMasteryCheck({
                   disabled={loading}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
                       void sendAnswer();
                     }
                   }}
                   placeholder="Begründe kurz mit eigenen Worten (Enter zum Senden, Shift+Enter für Zeilenumbruch)…"
-                  className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-60"
+                  className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -402,7 +446,7 @@ export function SocraticMasteryCheck({
                 )}
                 <div className="space-y-1 text-sm">
                   <p
-                    className={`font-semibold ${
+                    className={`font-semibold tabular-nums ${
                       lastTurn.status === 'passed'
                         ? 'text-[var(--status-mastered)]'
                         : 'text-[var(--status-review)]'
@@ -425,7 +469,7 @@ export function SocraticMasteryCheck({
                       <button
                         type="button"
                         onClick={onAcceptAndMaster}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--status-mastered)] px-3.5 py-2 text-xs font-semibold text-white hover:brightness-95"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--status-mastered)] px-3.5 py-2 text-xs font-semibold text-[var(--md-sys-color-on-tertiary)] hover:opacity-90"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Kriterien übernehmen &amp; als Mastered abschließen

@@ -212,15 +212,16 @@ export function RagAclGuardLab() {
               <button
                 key={r.id}
                 type="button"
+                aria-pressed={role === r.id}
                 onClick={() => setRole(r.id)}
-                className={`w-full flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                className={`w-full flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                   role === r.id
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
                 }`}
               >
                 <span>{r.label}</span>
-                <span className="font-mono text-[10px] opacity-80">{r.permissions.join(', ')}</span>
+                <span className="font-mono text-[10px] opacity-80 break-all">{r.permissions.join(', ')}</span>
               </button>
             ))}
           </div>
@@ -236,6 +237,7 @@ export function RagAclGuardLab() {
                 <button
                   key={mode}
                   type="button"
+                  aria-pressed={searchMode === mode}
                   onClick={() => setSearchMode(mode)}
                   className={`rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
                     searchMode === mode
@@ -250,6 +252,7 @@ export function RagAclGuardLab() {
 
             <button
               type="button"
+              aria-pressed={aclEnabled}
               onClick={() => setAclEnabled((prev) => !prev)}
               className={`w-full flex items-center justify-between rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
                 aclEnabled
@@ -275,10 +278,11 @@ export function RagAclGuardLab() {
               <button
                 key={s.id}
                 type="button"
+                aria-pressed={scenarioId === s.id}
                 onClick={() => setScenarioId(s.id)}
-                className={`w-full rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors ${
+                className={`w-full rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
                   scenarioId === s.id
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
                 }`}
               >
@@ -294,9 +298,9 @@ export function RagAclGuardLab() {
 
       {/* Live Output Simulation */}
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[var(--text-primary)]">
+        <div className="min-h-[11rem] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[var(--text-primary)] tabular-nums">
               Gefundene Wissens-Chunks ({visibleChunks.length})
             </span>
             <span className="text-[11px] text-[var(--text-muted)]">{scenario.hint}</span>
@@ -324,18 +328,18 @@ export function RagAclGuardLab() {
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="font-mono font-semibold text-[var(--text-primary)]">{chunk.title}</span>
-                      <div className="flex items-center gap-1.5">
+                      <span className="font-mono font-semibold text-[var(--text-primary)] break-all">{chunk.title}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <span
                           className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                             leaked
-                              ? 'bg-[var(--status-danger)] text-white'
+                              ? 'bg-[var(--status-danger)] text-[var(--md-sys-color-on-error)]'
                               : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                           }`}
                         >
                           ACL: {chunk.acl}
                         </span>
-                        <span className="font-mono text-[10px] text-[var(--text-muted)]">Score {chunk.score}%</span>
+                        <span className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">Score {chunk.score}%</span>
                       </div>
                     </div>
                     <p className="mt-1 text-[var(--text-secondary)]">{chunk.snippet}</p>
@@ -346,7 +350,7 @@ export function RagAclGuardLab() {
           )}
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-2.5">
+        <div className="min-h-[11rem] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[var(--text-primary)]">Ergebnis im Enterprise-Bot</span>
             {hasDataLeak ? (

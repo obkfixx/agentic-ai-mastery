@@ -41,6 +41,8 @@ const SEED_STORAGE_KEY = 'm3-seed-theme';
 const VALID_SEEDS = new Set<string>(M3_SEED_THEMES.map((t) => t.id));
 const listeners = new Set<() => void>();
 let initialized = false;
+let memoryThemePref: ThemePreference | null = null;
+let memorySeedTheme: M3SeedTheme | null = null;
 
 export function getSystemTheme(): ResolvedTheme {
   if (typeof window === 'undefined' || !window.matchMedia) return 'light';
@@ -48,9 +50,13 @@ export function getSystemTheme(): ResolvedTheme {
 }
 
 export function getStoredThemePreference(): ThemePreference {
+  if (memoryThemePref) return memoryThemePref;
   try {
     const val = localStorage.getItem(STORAGE_KEY);
-    if (val === 'light' || val === 'dark') return val;
+    if (val === 'light' || val === 'dark') {
+      memoryThemePref = val;
+      return val;
+    }
   } catch {
     // Ignore storage block
   }
@@ -63,10 +69,12 @@ export function resolveTheme(pref = getStoredThemePreference()): ResolvedTheme {
 }
 
 export function getStoredSeedTheme(): M3SeedTheme {
+  if (memorySeedTheme) return memorySeedTheme;
   try {
     const val = localStorage.getItem(SEED_STORAGE_KEY);
     if (val && VALID_SEEDS.has(val)) {
-      return val as M3SeedTheme;
+      memorySeedTheme = val as M3SeedTheme;
+      return memorySeedTheme;
     }
   } catch {
     // Ignore storage block
@@ -81,6 +89,7 @@ function applySeedDataset(seed: M3SeedTheme): void {
 }
 
 export function setSeedTheme(seed: M3SeedTheme): void {
+  memorySeedTheme = seed;
   try {
     localStorage.setItem(SEED_STORAGE_KEY, seed);
   } catch {
@@ -98,6 +107,7 @@ function applyMetaContent(pref: ThemePreference): void {
 }
 
 export function setThemePreference(pref: ThemePreference): void {
+  memoryThemePref = pref;
   try {
     if (pref === 'system') {
       localStorage.removeItem(STORAGE_KEY);
@@ -141,6 +151,8 @@ export function initThemeListeners(): void {
 
   window.addEventListener('storage', (e) => {
     if (e.key === STORAGE_KEY || e.key === SEED_STORAGE_KEY || e.key === null) {
+      memoryThemePref = null;
+      memorySeedTheme = null;
       applyMetaContent(getStoredThemePreference());
       applySeedDataset(getStoredSeedTheme());
       notify();

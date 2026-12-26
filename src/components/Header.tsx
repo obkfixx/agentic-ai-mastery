@@ -29,6 +29,7 @@ interface HeaderProps {
   activeModuleId: ModuleId;
   user: AuthUser | null;
   syncStatus: SyncStatus;
+  accessLocked?: boolean;
   onOpenSearch: () => void;
   onOpenAccountModal: () => void;
 }
@@ -42,6 +43,7 @@ export function Header({
   activeModuleId,
   user,
   syncStatus,
+  accessLocked = false,
   onOpenSearch,
   onOpenAccountModal,
 }: HeaderProps) {
@@ -71,6 +73,15 @@ export function Header({
     { id: 'glossary', label: 'Glossar A–Z', icon: BookOpen },
   ];
 
+  const syncLabel =
+    syncStatus === 'synced'
+      ? 'In Datenbank synchronisiert'
+      : syncStatus === 'syncing'
+        ? 'Synchronisiert...'
+        : syncStatus === 'error'
+          ? 'Sync-Fehler (lokal gespeichert)'
+          : 'Lokal im Browser gespeichert';
+
   return (
     <div className="lms-header-sticky">
       <header className="lms-header-bar">
@@ -89,7 +100,7 @@ export function Header({
                 <span className="block font-display text-sm font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">
                   Agentic AI Mastery
                 </span>
-                <span className="block text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
+                <span className="hidden sm:block text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
                   Transformation Track · {masteredCount}/{totalCount} Mastered
                 </span>
               </div>
@@ -108,10 +119,10 @@ export function Header({
                       type="button"
                       onClick={() => onChangeView(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs sm:text-[13px] transition-colors ${
+                      className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs sm:text-[13px] font-semibold transition-colors ${
                         isActive
-                          ? 'font-semibold text-[var(--md-sys-color-on-surface)]'
-                          : 'font-medium text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                          ? 'text-[var(--md-sys-color-on-surface)]'
+                          : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -132,8 +143,9 @@ export function Header({
         <div className="order-2 flex shrink-0 items-center gap-1.5 xl:order-3">
           <button
             type="button"
+            disabled={accessLocked}
             onClick={onOpenSearch}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-on-surface)]"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:border-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-on-surface)] disabled:opacity-45"
             aria-label="Schnellsuche öffnen (Strg+K oder Cmd+K)"
           >
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
@@ -163,7 +175,8 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAccountModal}
-            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:border-[var(--md-sys-color-primary)]"
+            aria-label={`Konto & Backup öffnen (${user ? user.displayName : 'Gast'}, ${syncLabel})`}
+            className="inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-2.5 sm:px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:border-[var(--md-sys-color-primary)]"
           >
             {user ? (
               <UserCheck
@@ -176,7 +189,7 @@ export function Header({
                 aria-hidden="true"
               />
             )}
-            <span className="max-w-[7rem] truncate">
+            <span className="hidden sm:inline max-w-[7rem] truncate">
               {user ? user.displayName : 'Gast · Konto'}
             </span>
             <span
@@ -189,16 +202,10 @@ export function Header({
                       ? 'bg-[var(--md-sys-color-error)]'
                       : 'bg-[var(--md-sys-color-outline)]'
               }`}
-              title={
-                syncStatus === 'synced'
-                  ? 'In Datenbank synchronisiert'
-                  : syncStatus === 'syncing'
-                    ? 'Synchronisiert...'
-                    : syncStatus === 'error'
-                      ? 'Sync-Fehler (lokal gespeichert)'
-                      : 'Lokal im Browser gespeichert'
-              }
+              title={syncLabel}
+              aria-hidden="true"
             />
+            <span className="sr-only">{syncLabel}</span>
           </button>
         </div>
       </div>

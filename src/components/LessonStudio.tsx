@@ -20,7 +20,7 @@ import {
   Unlock,
   XCircle,
 } from 'lucide-react';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MODULES, MODULE_MAP } from '../../shared/curriculum/index.ts';
 import { getModuleDeepDive } from '../../shared/curriculum/deepdives/index.ts';
 import { GLOSSARY_MAP } from '../../shared/glossary.ts';
@@ -39,6 +39,7 @@ import type {
   UserProgressPayload,
 } from '../../shared/types.ts';
 import { api } from '../lib/api.ts';
+import { scrollToTopSafe } from '../lib/viewTransition.ts';
 import { ArchitectureBlueprintCard } from './ArchitectureBlueprintCard.tsx';
 import { DevDialogueCheck } from './DevDialogueCheck.tsx';
 import { ModuleVisualDiagram } from './diagrams/ModuleVisualDiagram.tsx';
@@ -92,6 +93,9 @@ export function LessonStudio({
 
   const switcherId = useId();
   const draftAreaId = useId();
+  const tabIdPrefix = useId();
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const coachAbortRef = useRef<AbortController | null>(null);
 
   const mod = MODULE_MAP[moduleId] ?? MODULE_MAP.B1;
   const deepDive = useMemo(() => getModuleDeepDive(mod.id), [mod.id]);
@@ -112,18 +116,28 @@ export function LessonStudio({
 
   const goToStep = (next: StudioStep) => {
     setStep(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   };
 
   useEffect(() => {
+    coachAbortRef.current?.abort();
+    coachAbortRef.current = null;
+    setCoachLoading(false);
     setStep(initialStep);
     setCreditedBanner(null);
     setCoachError(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, [moduleId, initialStep]);
 
   useEffect(() => {
+    return () => {
+      coachAbortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       const tag = t?.tagName;
@@ -138,6 +152,9 @@ export function LessonStudio({
   }, []);
 
   const handleModuleChange = (nextId: ModuleId, nextStep: StudioStep = 1) => {
+    coachAbortRef.current?.abort();
+    coachAbortRef.current = null;
+    setCoachLoading(false);
     setCreditedBanner(null);
     setCoachError(null);
     setStep(nextStep);
@@ -145,6 +162,7 @@ export function LessonStudio({
   };
 
   const handleRequestCoach = async () => {
+    if (coachLoading) return;
     setCoachError(null);
     const trimmed = modState.practiceDraft.trim();
     if (trimmed.length < 15) {
@@ -153,18 +171,28 @@ export function LessonStudio({
       );
       return;
     }
+    coachAbortRef.current?.abort();
+    const controller = new AbortController();
+    coachAbortRef.current = controller;
     setCoachLoading(true);
     try {
-      const { evaluation } = await api.evaluateCoach(mod.id, trimmed);
+      const { evaluation } = await api.evaluateCoach(mod.id, trimmed, controller.signal);
+      if (controller.signal.aborted) return;
       onSaveCoachFeedback(mod.id, evaluation);
     } catch (err) {
+      if ((err as { name?: string })?.name === 'AbortError' || controller.signal.aborted) {
+        return;
+      }
       setCoachError(
         err instanceof Error
           ? err.message
           : 'KI-Coach-Abruf fehlgeschlagen. Bitte versuche es erneut.'
       );
     } finally {
-      setCoachLoading(false);
+      if (coachAbortRef.current === controller) {
+        coachAbortRef.current = null;
+        setCoachLoading(false);
+      }
     }
   };
 
@@ -211,18 +239,46 @@ export function LessonStudio({
 
   const StatusIcon = statusBadge.Icon;
 
+  const studioTabs: ReadonlyArray<{ id: StudioStep; label: string; sub: string }> = [
+    { id: 1, label: '1 · Verstehen & Lab', sub: 'Konzept, Grafik & Lab' },
+    {
+      id: 2,
+      label: `2 · Dev-Dialog${codePassed ? ' ✓' : ''}`,
+      sub: 'Tech-Klartext & Quellen',
+    },
+    { id: 3, label: `3 · Drills & Praxis (${drillsDone}/2)`, sub: 'Transfer & KI-Coach' },
+    {
+      id: 4,
+      label: `4 · Mastery (${checkedCount}/${criteriaCount})`,
+      sub: 'Sokratik & Abnahme',
+    },
+  ];
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % studioTabs.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + studioTabs.length) % studioTabs.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = studioTabs.length - 1;
+    if (nextIdx === null) return;
+    e.preventDefault();
+    const target = studioTabs[nextIdx];
+    goToStep(target.id);
+    tabRefs.current[nextIdx]?.focus();
+  };
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       {/* Studio Top Bar */}
       <div className="lms-card p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <button type="button" onClick={onBackToGraph} className="m3-btn-outlined text-xs">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Wissensgraph
             </button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2 w-full sm:w-auto">
               <label htmlFor={switcherId} className="visually-hidden">
                 Modul wechseln
               </label>
@@ -230,7 +286,7 @@ export function LessonStudio({
                 id={switcherId}
                 value={mod.id}
                 onChange={(e) => handleModuleChange(e.target.value as ModuleId)}
-                className="min-h-9 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)]"
+                className="min-h-9 min-w-0 max-w-full w-full sm:w-auto rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)]"
               >
                 {MODULES.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -242,11 +298,11 @@ export function LessonStudio({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+            <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
               {mod.tierLabel} · ~{mod.durationMinutes} Min.
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusBadge.cls}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums ${statusBadge.cls}`}
             >
               <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
               {statusBadge.label}
@@ -272,37 +328,29 @@ export function LessonStudio({
           aria-label="Lernstudio Schritte"
           className="grid grid-cols-2 sm:grid-cols-4 border-b border-[var(--md-sys-color-outline-variant)] -mb-px list-none m-0 p-0"
         >
-          {(
-            [
-              { id: 1 as StudioStep, label: '1 · Verstehen & Lab', sub: 'Konzept, Grafik & Lab' },
-              {
-                id: 2 as StudioStep,
-                label: `2 · Dev-Dialog${codePassed ? ' ✓' : ''}`,
-                sub: 'Tech-Klartext & Quellen',
-              },
-              { id: 3 as StudioStep, label: `3 · Drills & Praxis (${drillsDone}/2)`, sub: 'Transfer & KI-Coach' },
-              {
-                id: 4 as StudioStep,
-                label: `4 · Mastery (${checkedCount}/${criteriaCount})`,
-                sub: 'Sokratik & Abnahme',
-              },
-            ] as const
-          ).map((tab) => {
+          {studioTabs.map((tab, idx) => {
             const active = step === tab.id;
             return (
               <li key={tab.id} role="presentation">
                 <button
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`${tabIdPrefix}-tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  aria-controls={`${tabIdPrefix}-panel-${tab.id}`}
+                  tabIndex={active ? 0 : -1}
                   onClick={() => goToStep(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   className={`w-full border-b-2 px-2 pb-2.5 pt-1 text-left transition-colors ${
                     active
                       ? 'border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-surface)]'
                       : 'border-transparent text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                   }`}
                 >
-                  <span className={`block text-xs leading-tight ${active ? 'font-semibold' : 'font-medium'}`}>
+                  <span className="block text-xs font-semibold leading-tight tabular-nums">
                     {tab.label}
                   </span>
                   <span className="block mt-0.5 text-[10px] opacity-80">
@@ -319,7 +367,7 @@ export function LessonStudio({
       {isLocked && (
         <div
           role="status"
-          className="rounded-3xl border border-[var(--md-sys-color-warning)] bg-[var(--md-sys-color-warning-container)]/60 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+          className="rounded-2xl border border-[var(--md-sys-color-warning)] bg-[var(--md-sys-color-warning-container)]/60 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="space-y-1">
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-warning-container)]">
@@ -352,7 +400,12 @@ export function LessonStudio({
 
       {/* STEP 1: VERSTEHEN & LAB */}
       {step === 1 && (
-        <div className="space-y-6">
+        <div
+          id={`${tabIdPrefix}-panel-1`}
+          role="tabpanel"
+          aria-labelledby={`${tabIdPrefix}-tab-1`}
+          className="space-y-6"
+        >
           {/* Plain Explanation + Analogy + Quick-Define Term Chips */}
           <section className="m3-card-elevated p-5 sm:p-6 space-y-5">
             <div className="flex items-center gap-2.5">
@@ -569,7 +622,12 @@ export function LessonStudio({
 
       {/* STEP 2: TECH-KLARTEXT, ARCHITEKTUR, DEV-DIALOG & PRIMÄRQUELLEN */}
       {step === 2 && (
-        <div className="space-y-6">
+        <div
+          id={`${tabIdPrefix}-panel-2`}
+          role="tabpanel"
+          aria-labelledby={`${tabIdPrefix}-tab-2`}
+          className="space-y-6"
+        >
           {/* 1. Architecture Summary & Must-Know Takeaways */}
           <section className="m3-card-tonal p-5 sm:p-6 space-y-5">
             <div className="flex items-center gap-3">
@@ -730,7 +788,12 @@ export function LessonStudio({
 
       {/* STEP 3: DRILLS & PRAXIS */}
       {step === 3 && (
-        <div className="space-y-6">
+        <div
+          id={`${tabIdPrefix}-panel-3`}
+          role="tabpanel"
+          aria-labelledby={`${tabIdPrefix}-tab-3`}
+          className="space-y-6"
+        >
           {/* 2 Diagnostic Drills */}
           <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
             <div>
@@ -887,7 +950,7 @@ export function LessonStudio({
                 type="button"
                 onClick={() => void handleRequestCoach()}
                 disabled={coachLoading}
-                className="m3-btn-filled text-sm disabled:opacity-60"
+                className="m3-btn-filled min-w-[15rem] justify-center text-sm disabled:opacity-60"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {coachLoading ? 'Coach wertet aus…' : 'KI-Coach Feedback anfordern'}
@@ -918,7 +981,7 @@ export function LessonStudio({
                       Einschätzung: {modState.lastCoachFeedback.verdict}
                     </h3>
                   </div>
-                  <div className="rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 py-1 font-mono text-base font-bold text-[var(--md-sys-color-primary)]">
+                  <div className="rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 py-1 font-mono text-base font-bold tabular-nums text-[var(--md-sys-color-primary)]">
                     {modState.lastCoachFeedback.score}/100
                   </div>
                 </div>
@@ -993,7 +1056,12 @@ export function LessonStudio({
 
       {/* STEP 4: SELBST-CHECK & MASTERY */}
       {step === 4 && (
-        <div className="space-y-6">
+        <div
+          id={`${tabIdPrefix}-panel-4`}
+          role="tabpanel"
+          aria-labelledby={`${tabIdPrefix}-tab-4`}
+          className="space-y-6"
+        >
           <section className="m3-card-elevated p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -1009,7 +1077,7 @@ export function LessonStudio({
                 </p>
               </div>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusBadge.cls}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums ${statusBadge.cls}`}
               >
                 <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 {statusBadge.label}
@@ -1032,7 +1100,7 @@ export function LessonStudio({
               </div>
               <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
                 <div className="text-[var(--md-sys-color-on-surface-variant)]">Diagnostic Drills</div>
-                <div className="mt-1 font-mono text-base font-bold text-[var(--md-sys-color-on-surface)]">
+                <div className="mt-1 font-mono text-base font-bold text-[var(--md-sys-color-on-surface)] tabular-nums">
                   {drillsDone}/2 bearbeitet
                 </div>
               </div>
@@ -1062,7 +1130,7 @@ export function LessonStudio({
               </div>
               <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 text-xs">
                 <div className="text-[var(--md-sys-color-on-surface-variant)]">Checkliste</div>
-                <div className="mt-1 font-mono text-base font-bold text-[var(--md-sys-color-on-surface)]">
+                <div className="mt-1 font-mono text-base font-bold text-[var(--md-sys-color-on-surface)] tabular-nums">
                   {checkedCount}/{criteriaCount} geprüft
                 </div>
               </div>
@@ -1116,28 +1184,6 @@ export function LessonStudio({
               </div>
             </div>
 
-            {creditedBanner && (
-              <div
-                role="status"
-                className="rounded-2xl border border-[var(--md-sys-color-tertiary)] bg-[var(--md-sys-color-tertiary-container)]/60 p-4 flex items-start gap-3 text-sm text-[var(--md-sys-color-on-tertiary-container)]"
-              >
-                <Award className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold">{mod.id} ist jetzt Mastered!</p>
-                  {creditedBanner.length > 0 ? (
-                    <p className="mt-0.5 text-xs">
-                      FIRe-Wiederholungsgutschrift: +20 % Erinnerungskredit für{' '}
-                      <span className="font-mono font-semibold">{creditedBanner.join(', ')}</span>.
-                    </p>
-                  ) : (
-                    <p className="mt-0.5 text-xs">
-                      Nachfolge-Module in deiner Zone of Proximal Development (ZPD) sind ab sofort freigeschaltet.
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-
             {isLocked && (
               <div className="rounded-2xl border border-[var(--md-sys-color-warning)] bg-[var(--md-sys-color-warning-container)]/60 p-3 flex items-center gap-2 text-xs text-[var(--md-sys-color-on-warning-container)]">
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1153,7 +1199,7 @@ export function LessonStudio({
                   type="button"
                   disabled={isLocked}
                   onClick={handleComplete}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-tertiary)] px-5 py-2 text-sm font-semibold text-white shadow-[var(--md-sys-elevation-1)] hover:brightness-95 disabled:opacity-50"
+                  className="inline-flex min-h-10 min-w-[16.5rem] items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-tertiary)] px-5 py-2 text-sm font-semibold text-[var(--md-sys-color-on-tertiary)] hover:opacity-90 disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   {status === 'mastered'
@@ -1184,6 +1230,28 @@ export function LessonStudio({
                 </button>
               )}
             </div>
+
+            {creditedBanner && (
+              <div
+                role="status"
+                className="rounded-2xl border border-[var(--md-sys-color-tertiary)] bg-[var(--md-sys-color-tertiary-container)]/60 p-4 flex items-start gap-3 text-sm text-[var(--md-sys-color-on-tertiary-container)]"
+              >
+                <Award className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">{mod.id} ist jetzt Mastered!</p>
+                  {creditedBanner.length > 0 ? (
+                    <p className="mt-0.5 text-xs">
+                      FIRe-Wiederholungsgutschrift: +20 % Erinnerungskredit für{' '}
+                      <span className="font-mono font-semibold">{creditedBanner.join(', ')}</span>.
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 text-xs">
+                      Nachfolge-Module in deiner Zone of Proximal Development (ZPD) sind ab sofort freigeschaltet.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
           </section>
 
           <div className="flex justify-start">

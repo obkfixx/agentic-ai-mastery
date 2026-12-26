@@ -120,7 +120,7 @@ export function McpFirewallGame() {
             Voreingestellt ist ein unsicheres „Alles erlaubt“-Setup — finde das Optimum aus Sicherheit &amp; Produktivität.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold tabular-nums">
           <Lock className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
           Optimal: {exactMatches}/{TOOLS.length}
         </span>
@@ -153,6 +153,7 @@ export function McpFirewallGame() {
                   <button
                     key={lvl}
                     type="button"
+                    aria-pressed={current === lvl}
                     onClick={() => setPerms((p) => ({ ...p, [tool.id]: lvl }))}
                     className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                       current === lvl
