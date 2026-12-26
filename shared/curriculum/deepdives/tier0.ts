@@ -356,9 +356,9 @@ export const TIER_0_DEEP_DIVES: ModuleDeepDive[] = [
       },
       {
         question:
-          'Welche Temperature-/Top-P-Werte sind gesetzt und ist Prompt Caching für den wiederkehrenden Regelblock aktiv?',
+          'Welche Profil-Einstellungen (Temperature bzw. Reasoning-Effort) sind gesetzt und ist Prompt Caching für den wiederkehrenden Regelblock aktiv?',
         goodAnswer:
-          'Fakten-Schritte laufen auf Temperature 0,0–0,2 mit stabilem Präfix für Prompt Caching; kreative Entwürfe haben ein eigenes Profil.',
+          'Klassische Modelle laufen für Fakten auf Temperature 0,0–0,2, während moderne 2026-Modelle (Gemini 3.5+/4, Claude 4.7+/5.x, GPT-6.x) Temperature abgeschafft haben und über Reasoning-Effort & strukturierte Schemas gesteuert werden — jeweils mit stabilem Präfix für Prompt Caching.',
         redFlag:
           '„Wir lassen die Standardwerte des Anbieters drin — ums Caching kümmern wir uns irgendwann später.“',
       },
@@ -702,13 +702,13 @@ export const TIER_0_DEEP_DIVES: ModuleDeepDive[] = [
     primarySources: [
       {
         id: 'b3-openapi',
-        title: 'OpenAPI Specification v3.1.1',
+        title: 'OpenAPI Specification v3.2.1',
         authorsOrOrg: 'OpenAPI Initiative',
-        year: '2024',
+        year: '2026',
         kind: 'standard',
-        url: 'https://spec.openapis.org/oas/v3.1.1.html',
+        url: 'https://spec.openapis.org/oas/v3.2.1.html',
         relevance:
-          'Industriestandard zur maschinenlesbaren Beschreibung von REST-API-Endpunkten, Datentypen, Enums und Fehler-Antworten (voll kompatibel zu JSON Schema).',
+          'Industriestandard (Release Sept. 2026) zur maschinenlesbaren Beschreibung von REST-API-Endpunkten, Datentypen, Enums und Fehler-Antworten (voll kompatibel zu JSON Schema).',
         keyTakeaway:
           'Eindeutige Schemas bilden den gemeinsamen Vertrag zwischen Fachbereich, KI-Extraktion und Zielsystem-API.',
       },

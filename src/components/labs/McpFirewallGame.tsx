@@ -35,10 +35,10 @@ const TOOLS: McpToolItem[] = [
   },
   {
     id: 'jira_create',
-    name: 'jira_ticket_create',
-    desc: 'Internes Folgeticket im Support-Board anlegen',
+    name: 'create_jira_draft',
+    desc: 'Internen Ticket-Entwurf im Support-Board anlegen',
     recommended: 'write',
-    reason: 'Intern und leicht reversibel — hier spart Direkt-Schreiben echte Wartezeit.',
+    reason: 'Interner Entwurf ist leicht reversibel — hier spart Direkt-Schreiben echte Wartezeit.',
   },
   {
     id: 'mail_external',

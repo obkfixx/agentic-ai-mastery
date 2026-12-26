@@ -226,25 +226,37 @@ export const TIER_5_DEEP_DIVES: ModuleDeepDive[] = [
       },
       {
         id: 't1-nist-ai-rmf',
-        title: 'Artificial Intelligence Risk Management Framework (AI RMF 1.0)',
+        title: 'NIST AI Risk Management Framework (AI RMF 1.0 & SI RMF 2.0 Draft)',
         authorsOrOrg: 'National Institute of Standards and Technology (NIST)',
-        year: '2023',
+        year: '2026',
         kind: 'standard',
-        url: 'https://airc.nist.gov/airmf-resources/airmf/0-ai-rmf-1-0/',
+        url: 'https://www.nist.gov/itl/ai-risk-management-framework',
         relevance:
-          'Verankert organisatorische Rollen, Feedback-Kanäle, psychologische Sicherheit und laufendes Monitoring als Teil des Govern- und Manage-Zyklus.',
+          'Verankert organisatorische Rollen, Feedback-Kanäle, psychologische Sicherheit und laufendes Monitoring (inkl. NIST AI 600-1 & SI RMF 2.0 Entwurf vom Dez. 2026).',
         keyTakeaway:
           'Technische Kontrollen wirken nur im Zusammenspiel mit geschulten Menschen, klaren Eskalationswegen und gelebter Rückmeldekultur.',
       },
       {
-        id: 't1-eu-ai-act-literacy',
-        title: 'Verordnung (EU) 2024/1689 — EU AI Act (Art. 4 KI-Kompetenz)',
-        authorsOrOrg: 'Europäisches Parlament & Rat der EU',
+        id: 't1-nist-genai-600-1',
+        title: 'Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1)',
+        authorsOrOrg: 'National Institute of Standards and Technology (NIST)',
         year: '2024',
+        kind: 'standard',
+        url: 'https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf',
+        relevance:
+          'Konkretisiert organisatorische Change-, Schulungs- und Governance-Maßnahmen speziell für Generative-AI-Risiken wie Konfabulation, Datenschutz und Automation Bias.',
+        keyTakeaway:
+          'Ergänzt das allgemeine AI RMF um praxisnahe Kontrollen für Teams, die LLMs im Unternehmensalltag einführen.',
+      },
+      {
+        id: 't1-eu-ai-act-literacy',
+        title: 'Verordnung (EU) 2024/1689 — EU AI Act (Art. 4 KI-Kompetenz, Digital Omnibus 2026)',
+        authorsOrOrg: 'Europäisches Parlament & Rat der EU',
+        year: '2026',
         kind: 'standard',
         url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng',
         relevance:
-          'Macht systematische Befähigung der Mitarbeitenden (AI Literacy) seit Februar 2025 zur verbindlichen Organisationspflicht.',
+          'Verankert systematische KI-Befähigung (Art. 4 seit Feb. 2025, behördlich beaufsichtigt seit Aug. 2026; durch Digital Omnibus vom 27.07.2026 ohne starres individuelles Pflichtniveau).',
         keyTakeaway:
           'Rollenbezogene Enablement- und Champion-Programme erfüllen Business-Adoption und rechtliche Kompetenzpflicht zugleich.',
       },
@@ -464,13 +476,13 @@ export const TIER_5_DEEP_DIVES: ModuleDeepDive[] = [
     primarySources: [
       {
         id: 't2-nist-rmf',
-        title: 'NIST AI Risk Management Framework (AI RMF)',
+        title: 'NIST AI Risk Management Framework (AI RMF 1.0 & SI RMF 2.0 Draft)',
         authorsOrOrg: 'National Institute of Standards and Technology (NIST)',
-        year: '2023',
+        year: '2026',
         kind: 'standard',
         url: 'https://www.nist.gov/itl/ai-risk-management-framework',
         relevance:
-          'Liefert das organisatorische Rollen- und Governance-Fundament für wiederkehrende Intake-Gates und Verantwortlichkeitsgrenzen im CoE.',
+          'Liefert das organisatorische Rollen- und Governance-Fundament für wiederkehrende Intake-Gates und Verantwortlichkeitsgrenzen im CoE (ergänzt durch NIST AI 600-1 & die SI Agent Standards Initiative 2026).',
         keyTakeaway:
           'Klare Aufgabenverteilung zwischen zentralem Govern-/Plattform-Team und dezentralen Fachbereichen beschleunigt sichere Skalierung.',
       },
@@ -488,13 +500,13 @@ export const TIER_5_DEEP_DIVES: ModuleDeepDive[] = [
       },
       {
         id: 't2-otel-mcp',
-        title: 'OpenTelemetry Semantic Conventions for MCP',
+        title: 'OpenTelemetry Semantic Conventions for GenAI & MCP (Development)',
         authorsOrOrg: 'OpenTelemetry',
-        year: '2025',
-        kind: 'docs',
-        url: 'https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/',
+        year: '2026',
+        kind: 'repo',
+        url: 'https://github.com/open-telemetry/semantic-conventions-genai',
         relevance:
-          'Standardisiert Telemetrie-Attribute für unternehmensweit genutzte MCP-Server und -Clients im zentralen Plattform-Hub.',
+          'Neues kanonisches OpenTelemetry-Repository für GenAI- & MCP-Telemetrie-Attribute im Plattform-Hub (Status: Development — schema-stabile Wrapper im Gateway einplanen).',
         keyTakeaway:
           'Einheitliches MCP-Tracing im Hub schafft FinOps-Transparenz und Sicherheitsaudits über sämtliche Spokes hinweg ohne Zusatzaufwand je Fachbereich.',
       },
@@ -725,16 +737,16 @@ export const TIER_5_DEEP_DIVES: ModuleDeepDive[] = [
           'Kein Skalierungs-Gate an Tag 60/90 ohne reproduzierbare Agenten-Evals — sonst landen Fehler erst beim Kunden.',
       },
       {
-        id: 't3-owasp-genai',
-        title: 'OWASP Top 10 for LLM & Generative AI Applications',
+        id: 't3-owasp-agentic-2026',
+        title: 'OWASP Top 10 for Agentic Applications 2026 (ASI01–ASI10)',
         authorsOrOrg: 'OWASP GenAI Security Project',
-        year: '2025',
+        year: '2026',
         kind: 'standard',
-        url: 'https://genai.owasp.org/initiatives/top-10-for-llm-and-genai/',
+        url: 'https://genai.owasp.org/top-10-for-agentic-applications-2026/',
         relevance:
-          'Sichert das Executive-Portfolio gegen Prompt Injection, unbegrenzten Verbrauch und übermäßige Agenten-Autonomie ab.',
+          'Sichert das Executive-Portfolio gegen Goal Hijack (ASI01), Tool-Missbrauch (ASI02), Identity-/Privilege-Abuse (ASI03), Cascading Failures (ASI08) und Rogue Agents (ASI10) ab.',
         keyTakeaway:
-          'Gerade der 10-%-Sandbox-Anteil braucht verbindliche Circuit Breaker, Least Privilege und isolierte Testumgebungen.',
+          'Gerade der 10-%-Sandbox-Anteil braucht verbindliche Circuit Breaker, Least Privilege und isolierte Testumgebungen nach ASI01–ASI10.',
       },
       {
         id: 't3-ref-arch',
@@ -750,9 +762,9 @@ export const TIER_5_DEEP_DIVES: ModuleDeepDive[] = [
       },
       {
         id: 't3-nist-rmf',
-        title: 'NIST AI Risk Management Framework (AI RMF)',
+        title: 'NIST AI Risk Management Framework (AI RMF 1.0 & SI RMF 2.0 Draft)',
         authorsOrOrg: 'National Institute of Standards and Technology (NIST)',
-        year: '2023',
+        year: '2026',
         kind: 'standard',
         url: 'https://www.nist.gov/itl/ai-risk-management-framework',
         relevance:

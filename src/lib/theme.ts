@@ -12,27 +12,27 @@ export interface M3SeedThemeOption {
 export const M3_SEED_THEMES: M3SeedThemeOption[] = [
   {
     id: 'google-blue',
-    label: 'Google Blau',
-    previewHex: '#0b57d0',
-    darkPreviewHex: '#a8c7fa',
+    label: 'Ink Indigo',
+    previewHex: '#1d4ed8',
+    darkPreviewHex: '#93c5fd',
   },
   {
     id: 'sage-green',
     label: 'Salbei Grün',
     previewHex: '#1e6b3f',
-    darkPreviewHex: '#89d6a3',
+    darkPreviewHex: '#86efac',
   },
   {
     id: 'ocean-teal',
     label: 'Ozean Petrol',
-    previewHex: '#006874',
-    darkPreviewHex: '#4fd8eb',
+    previewHex: '#0f5f73',
+    darkPreviewHex: '#67e8f9',
   },
   {
     id: 'terracotta',
     label: 'Terrakotta',
-    previewHex: '#9a4522',
-    darkPreviewHex: '#ffb598',
+    previewHex: '#9a3412',
+    darkPreviewHex: '#fdba74',
   },
 ];
 

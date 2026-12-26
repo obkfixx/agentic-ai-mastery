@@ -11,6 +11,7 @@ import { AuthAndDataDialog } from './components/AuthAndDataDialog.tsx';
 import { CommandSearchDialog } from './components/CommandSearchDialog.tsx';
 import { GlossaryView } from './components/GlossaryView.tsx';
 import { Header, type AppView } from './components/Header.tsx';
+import { LessonScrollProgress } from './components/LessonScrollProgress.tsx';
 import { LessonStudio, type StudioStep } from './components/LessonStudio.tsx';
 import { QuickDefinePopover } from './components/QuickDefinePopover.tsx';
 import { ReviewSessionView } from './components/ReviewSessionView.tsx';
@@ -18,6 +19,7 @@ import { SkillGraphView } from './components/SkillGraphView.tsx';
 import { StarterBanner } from './components/StarterBanner.tsx';
 import { useLearningState } from './hooks/useLearningState.ts';
 import { useQuickDefine } from './hooks/useQuickDefine.ts';
+import { runViewTransition } from './lib/viewTransition.ts';
 
 export default function App() {
   const state = useLearningState();
@@ -59,20 +61,30 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const changeView = useCallback((view: AppView) => {
+    runViewTransition(() => {
+      setActiveView(view);
+    });
+  }, []);
+
   const openModuleInStudio = useCallback(
     (moduleId: ModuleId, initialStep: StudioStep = 1) => {
-      setSelectedModuleId(moduleId);
-      setStudioInitialStep(initialStep);
-      state.setLastVisitedModule(moduleId);
-      setActiveView('studio');
+      runViewTransition(() => {
+        setSelectedModuleId(moduleId);
+        setStudioInitialStep(initialStep);
+        state.setLastVisitedModule(moduleId);
+        setActiveView('studio');
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [state]
   );
 
   const openGlossaryTerm = useCallback((termId: string) => {
-    setHighlightedTermId(termId);
-    setActiveView('glossary');
+    runViewTransition(() => {
+      setHighlightedTermId(termId);
+      setActiveView('glossary');
+    });
   }, []);
 
   return (
@@ -81,9 +93,11 @@ export default function App() {
         Zum Hauptinhalt springen
       </a>
 
+      {(activeView === 'studio' || activeView === 'review') && <LessonScrollProgress />}
+
       <Header
         activeView={activeView}
-        onChangeView={setActiveView}
+        onChangeView={changeView}
         dueReviewCount={dueReviewCount}
         masteredCount={stats.mastered}
         totalCount={stats.total}
@@ -203,7 +217,7 @@ export default function App() {
       <footer className="border-t border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] py-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
           <span>
-            Privater Lernbereich · Agentic AI Mastery · Transformation-Manager-Curriculum (19 Module · 19 Labs &amp; Tech-Dialoge · Verifizierte Primärquellen · Material Design 3)
+            Privater Lernbereich · Agentic AI Mastery · Transformation-Manager-Curriculum (19 Module · 19 Labs &amp; Tech-Dialoge · Verifizierte Primärquellen)
           </span>
           <span>
             <button

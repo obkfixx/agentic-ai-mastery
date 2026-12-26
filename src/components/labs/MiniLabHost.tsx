@@ -2,6 +2,7 @@ import { FlaskConical, Gamepad2, ShieldAlert, SlidersHorizontal } from 'lucide-r
 import { lazy, Suspense } from 'react';
 import type { ComponentType } from 'react';
 import type { LabId } from '../../../shared/types.ts';
+import { ChunkErrorBoundary } from '../ChunkErrorBoundary.tsx';
 
 const CodeOrAiLab = lazy(() => import('./CodeOrAiLab.tsx').then((m) => ({ default: m.CodeOrAiLab })));
 const TokenTempLab = lazy(() => import('./TokenTempLab.tsx').then((m) => ({ default: m.TokenTempLab })));
@@ -120,15 +121,17 @@ export function MiniLabHost({ labId, title }: MiniLabHostProps) {
         </div>
       </div>
 
-      <Suspense
-        fallback={
-          <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 text-center text-xs text-[var(--text-muted)]">
-            Lade interaktives Lab…
-          </div>
-        }
-      >
-        <ActiveLab />
-      </Suspense>
+      <ChunkErrorBoundary resetKey={labId} label={`Lab „${title}“`}>
+        <Suspense
+          fallback={
+            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 text-center text-xs text-[var(--text-muted)]">
+              Lade interaktives Lab…
+            </div>
+          }
+        >
+          <ActiveLab />
+        </Suspense>
+      </ChunkErrorBoundary>
     </section>
   );
 }

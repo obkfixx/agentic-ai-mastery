@@ -202,7 +202,7 @@ export const TIER_0_MODULES: CurriculumModule[] = [
       description:
         'Das Kontextfenster ist die Fläche deines Schreibtischs: Liegen 300 Seiten Akten darauf, übersiehst du schnell den wichtigen Absatz auf Seite 142. Die Temperatur entscheidet, ob am Tisch ein strenger Revisor (0,1) oder ein Brainstorming-Coach (0,9) sitzt.',
     },
-    keyTerms: ['token', 'context-window', 'context-rot', 'temperatur', 'halluzination', 'reasoning-modelle', 'prompt-caching', 'batch-api'],
+    keyTerms: ['token', 'context-window', 'context-rot', 'temperatur', 'halluzination', 'reasoning-modelle', 'prompt-caching', 'batch-api', 'llm'],
     framework: {
       title: 'Die 5 Stellhebel für verlässliche & wirtschaftliche LLM-Ergebnisse',
       summary: 'Wer Tokens, Kontext, Temperatur, Faktenbasis und Modellwahl aktiv steuert, vermeidet 80 % typischer Qualitäts- und Kostenprobleme.',
@@ -527,7 +527,7 @@ export const TIER_0_MODULES: CurriculumModule[] = [
       description:
         'System-Prompt ist ein einseitiger Spickzettel. RAG ist die Open-Book-Prüfung, bei der du im aktuellen Ordner nachschlägst und mit Seitenzahl zitierst. Fine-Tuning ist ein mehrmonatiges Studium: Es prägt Stil und Denkmuster, ersetzt aber keine aktuelle Akte.',
     },
-    keyTerms: ['system-prompt', 'rag', 'embeddings-hybrid-search', 'few-shot', 'fine-tuning', 'context-window'],
+    keyTerms: ['system-prompt', 'rag', 'embeddings-hybrid-search', 'few-shot', 'fine-tuning', 'context-window', 'halluzination', 'llm'],
     framework: {
       title: 'Entscheidungskompass für Firmenwissen',
       summary: 'Immer in der einfachsten Stufe starten, bevor man Infrastruktur oder Trainingskosten aufbaut.',

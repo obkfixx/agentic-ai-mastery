@@ -449,8 +449,8 @@ export function SkillGraphView({
       <div className="grid gap-5 lg:grid-cols-[1fr_360px] items-start">
         {/* Left: Graph Canvas or Accessible List */}
         {viewMode === 'graph' ? (
-          <div className="m3-card-elevated overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] px-5 py-2.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+          <div className="lms-card overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-2.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
               <span>
                 Strikter Top-Down-DAG (Tier 0 → Tier 5) · Klicken zum Inspizieren, Doppelklick öffnet Lernstudio
               </span>
@@ -479,17 +479,17 @@ export function SkillGraphView({
                   nodesConnectable={false}
                   proOptions={{ hideAttribution: true }}
                 >
-                  <Background gap={28} size={1} color="var(--border-subtle)" />
+                  <Background gap={28} size={1} color="var(--border-subtle)" style={{ opacity: 0.35 }} />
                   <Controls showInteractive={false} />
                   <MiniMap
                     pannable
                     zoomable
                     nodeColor={(n) => {
                       const status = (n.data as SkillNodeData | undefined)?.status;
-                      if (status === 'mastered') return '#146c2e';
-                      if (status === 'review') return '#8f4f00';
-                      if (status === 'open') return '#0b57d0';
-                      return '#8d97aa';
+                      if (status === 'mastered') return '#166534';
+                      if (status === 'review') return '#a16207';
+                      if (status === 'open') return '#1d4ed8';
+                      return '#8c8578';
                     }}
                   />
                   <FitViewOnTrigger trigger={fitTrigger} />
@@ -506,7 +506,7 @@ export function SkillGraphView({
                 <section
                   key={tierNum}
                   aria-label={TIER_META[tierNum].title}
-                  className="m3-card-elevated p-5 space-y-3"
+                  className="lms-card p-5 space-y-3"
                 >
                   <div>
                     <h2 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -586,7 +586,7 @@ export function SkillGraphView({
         {/* Right: Sticky Inspector + ZPD/FIRe Panel */}
         <aside className="space-y-4 lg:sticky lg:top-20" aria-label="Modul-Inspektor und Lernsteuerung">
           {/* Selected Module Inspector */}
-          <div className="m3-card-elevated p-5 space-y-4">
+          <div className="lms-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--text-primary)]">

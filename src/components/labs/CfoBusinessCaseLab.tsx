@@ -17,6 +17,7 @@ export function CfoBusinessCaseLab() {
   const [platformMonthly, setPlatformMonthly] = useState(1400);
   const [buildBudget, setBuildBudget] = useState(42000);
   const [adoptionPct, setAdoptionPct] = useState(70);
+  const [hitlMinutes, setHitlMinutes] = useState(1.5);
 
   const volId = useId();
   const minId = useId();
@@ -24,17 +25,19 @@ export function CfoBusinessCaseLab() {
   const aiId = useId();
   const capexId = useId();
   const adoptId = useId();
+  const hitlId = useId();
 
   const realizationFactor = adoptionPct / 100;
   const effectiveRuns = volumePerMonth * realizationFactor;
   const savedHoursMonth = (effectiveRuns * minutesSaved) / 60;
   const grossMonthlyValue = savedHoursMonth * hourlyRate;
 
-  const variableAiCost = (volumePerMonth / 1000) * aiCostPer1k;
-  const totalMonthlyCost = variableAiCost + platformMonthly;
+  const variableAiCost = (effectiveRuns / 1000) * aiCostPer1k;
+  const hitlMonthlyCost = ((effectiveRuns * hitlMinutes) / 60) * hourlyRate;
+  const totalMonthlyCost = variableAiCost + hitlMonthlyCost + platformMonthly;
   const netMonthlyBenefit = grossMonthlyValue - totalMonthlyCost;
   const annualNetValue = netMonthlyBenefit * 12;
-  const unitCostPerRun = volumePerMonth > 0 ? totalMonthlyCost / volumePerMonth : 0;
+  const unitCostPerRun = effectiveRuns > 0 ? totalMonthlyCost / effectiveRuns : 0;
 
   const paybackMonths =
     netMonthlyBenefit > 0 ? buildBudget / netMonthlyBenefit : Infinity;
@@ -59,7 +62,7 @@ export function CfoBusinessCaseLab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-[var(--text-secondary)]">
-          Berechne echte Unit Economics inklusive Adoption &amp; Plattform-Pflege:
+          Berechne echte Unit Economics inklusive Adoption, HITL-Prüfaufwand &amp; Plattform-Pflege:
         </p>
         <div className="flex flex-wrap gap-1.5">
           <button
@@ -72,6 +75,7 @@ export function CfoBusinessCaseLab() {
               setPlatformMonthly(1500);
               setBuildBudget(45000);
               setAdoptionPct(75);
+              setHitlMinutes(1);
             }}
             className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium hover:border-[var(--accent)]"
           >
@@ -87,6 +91,7 @@ export function CfoBusinessCaseLab() {
               setPlatformMonthly(2400);
               setBuildBudget(70000);
               setAdoptionPct(55);
+              setHitlMinutes(3);
             }}
             className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium hover:border-[var(--accent)]"
           >
@@ -204,6 +209,24 @@ export function CfoBusinessCaseLab() {
               className="studio-slider"
             />
           </div>
+
+          <div className="sm:col-span-2">
+            <div className="flex justify-between text-xs font-semibold">
+              <label htmlFor={hitlId}>HITL-Prüfaufwand / Fall (Human Review)</label>
+              <span className="font-mono text-[var(--accent)]">{hitlMinutes.toFixed(1)} Min</span>
+            </div>
+            <input
+              id={hitlId}
+              type="range"
+              min={0}
+              max={6}
+              step={0.5}
+              value={hitlMinutes}
+              style={{ '--attr-min': 0, '--attr-max': 6, '--control-value': hitlMinutes } as CSSProperties}
+              onChange={(e) => setHitlMinutes(Number(e.target.value))}
+              className="studio-slider"
+            />
+          </div>
         </div>
 
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 flex flex-col justify-between gap-3">
@@ -242,7 +265,7 @@ export function CfoBusinessCaseLab() {
             </div>
 
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
-              <div className="text-xs text-[var(--text-muted)]">Vollkosten / Vorgang</div>
+              <div className="text-xs text-[var(--text-muted)]">Vollkosten / realisierter Fall</div>
               <div className="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">
                 {unitCostPerRun.toFixed(2)} €
               </div>
@@ -250,7 +273,7 @@ export function CfoBusinessCaseLab() {
           </div>
 
           <p className="text-xs text-[var(--text-muted)]">
-            Basis: {Math.round(savedHoursMonth)} realisierte Std/Monat ({formatEuro(grossMonthlyValue)} Brutto) minus {formatEuro(totalMonthlyCost)} Run- &amp; Pflegekosten ({formatEuro(platformMonthly)} Fix + {formatEuro(variableAiCost)} Tokens).
+            Basis: {Math.round(effectiveRuns).toLocaleString('de-DE')} realisierte Fälle ({Math.round(savedHoursMonth)} Std/Monat = {formatEuro(grossMonthlyValue)} Brutto) minus {formatEuro(totalMonthlyCost)} Kosten ({formatEuro(platformMonthly)} Plattform + {formatEuro(variableAiCost)} Tokens + {formatEuro(hitlMonthlyCost)} HITL-Prüfung).
           </p>
 
           <div className={`rounded-lg border px-3 py-2 text-xs font-semibold ${verdict.style}`}>

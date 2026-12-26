@@ -185,7 +185,7 @@ export const TIER_1_MODULES: CurriculumModule[] = [
       description:
         'Enterprise-RAG ist keine offene Wühlkiste, sondern ein gut sortiertes Firmenarchiv: Jede Akte hat einen Stempel mit Datum und Zuständigkeit — und der Pförtner gibt dem Assistenten nur Akten heraus, für die der anfragende Mitarbeitende eine Freigabe besitzt.',
     },
-    keyTerms: ['context-engineering', 'rag', 'embeddings-hybrid-search', 'acl-rbac', 'context-window', 'context-rot', 'agent-memory'],
+    keyTerms: ['context-engineering', 'rag', 'embeddings-hybrid-search', 'acl-rbac', 'context-window', 'context-rot', 'agent-memory', 'system-prompt'],
     framework: {
       title: 'Die 4 Säulen von Enterprise Data Readiness',
       summary: 'Ohne diese vier Grundlagen wird aus einem glänzenden RAG-Prototyp ein Sicherheits- oder Qualitätsproblem.',

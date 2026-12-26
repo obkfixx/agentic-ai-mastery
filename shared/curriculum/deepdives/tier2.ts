@@ -474,14 +474,14 @@ export const TIER_2_DEEP_DIVES: ModuleDeepDive[] = [
       {
         id: 'w3-promptfoo',
         title: 'promptfoo — Open-Source LLM Eval & Red-Teaming Framework',
-        authorsOrOrg: 'Promptfoo (GitHub)',
+        authorsOrOrg: 'Promptfoo (inzwischen Teil von OpenAI, MIT-lizenziert)',
         year: '2026',
         kind: 'repo',
         url: 'https://github.com/promptfoo/promptfoo',
         relevance:
-          'Verbreitetes Open-Source-Werkzeug zur deklarativen Ausführung von Golden Datasets, Assertions und Modellvergleichen in CI/CD.',
+          'Verbreitetes Open-Source-Werkzeug (MIT-lizenziert, seit 2026 Teil von OpenAI) zur deklarativen Ausführung von Golden Datasets, Assertions und Modellvergleichen in CI/CD.',
         keyTakeaway:
-          'Automatisierte Eval-Läufe in CI/CD stoppen stille Prompt-Regressionen vor dem Deployment.',
+          'Automatisierte Eval-Läufe in CI/CD stoppen stille Prompt-Regressionen vor dem Deployment — Vendor-Neutralität bleibt dank MIT-Lizenz und alternativer Runner gewahrt.',
       },
       {
         id: 'w3-few-shot-graders',
@@ -721,7 +721,7 @@ export const TIER_2_DEEP_DIVES: ModuleDeepDive[] = [
         authorsOrOrg: 'Rosbach et al.',
         year: '2026',
         kind: 'paper',
-        url: 'https://arxiv.org/html/2603.11821v2',
+        url: 'https://arxiv.org/abs/2603.11821',
         relevance:
           'Empirische KI-Studie (n=28 Fachleute) zu 7 % Automation-Bias-Quote und stärkerem Anchoring auf KI-Vorschläge unter Zeitdruck.',
         keyTakeaway:
@@ -729,13 +729,13 @@ export const TIER_2_DEEP_DIVES: ModuleDeepDive[] = [
       },
       {
         id: 'w2-eu-ai-act',
-        title: 'Verordnung (EU) 2024/1689 (EU AI Act)',
+        title: 'Verordnung (EU) 2024/1689 (EU AI Act, konsolidiert Digital Omnibus 27.07.2026)',
         authorsOrOrg: 'Europäisches Parlament & Rat der EU',
-        year: '2024',
+        year: '2026',
         kind: 'standard',
         url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng',
         relevance:
-          'Verankert in Art. 14 verbindliche Anforderungen an wirksame menschliche Aufsicht (Human Oversight) inkl. Schutz vor Automation Bias.',
+          'Verankert in Art. 14 verbindliche Anforderungen an wirksame menschliche Aufsicht (Human Oversight) inkl. Schutz vor Automation Bias (Anhang-III-Anwendungsstart per Digital Omnibus: 02.12.2027).',
         keyTakeaway:
           'Alibi-HITL genügt regulatorisch nicht: Prüfende benötigen Kontext, Zeit, Eingriffsmöglichkeit und klare Stopp-Rechte.',
       },

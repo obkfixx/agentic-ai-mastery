@@ -213,15 +213,15 @@ export function DiagramG1() {
       <text x="209" y="92" textAnchor="middle" fontSize="9.5" fill="var(--text-primary)">Social Scoring, Emotionserkennung am Arbeitsplatz</text>
 
       <rect x="46" y="106" width="326" height="46" rx="8" fill="var(--status-review-soft)" stroke="var(--status-review)" strokeWidth="1.5" />
-      <text x="209" y="125" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--status-review)">HOCHRISIKO · Anhang III (ab Aug. 2026)</text>
-      <text x="209" y="141" textAnchor="middle" fontSize="9.5" fill="var(--text-primary)">Recruiting-Filter, Personal-Scoring, Kredit · Strenge Audits</text>
+      <text x="209" y="125" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--status-review)">HOCHRISIKO · Anhang III (ab Dez. 2027)</text>
+      <text x="209" y="141" textAnchor="middle" fontSize="9.5" fill="var(--text-primary)">Recruiting-Filter, Personal-Scoring, Kredit · Digital Omnibus</text>
 
       <rect x="34" y="158" width="350" height="42" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="209" y="176" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">BEGRENZT (Transparenz + GPAI ab Aug. 2025)</text>
-      <text x="209" y="191" textAnchor="middle" fontSize="9.5" fill="var(--text-primary)">Kunden-Chatbots kennzeichnen · ideale Wave-1-Fälle</text>
+      <text x="209" y="176" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">BEGRENZT (Art. 50 Transparenz seit Aug. 2026)</text>
+      <text x="209" y="191" textAnchor="middle" fontSize="9.5" fill="var(--text-primary)">Kunden-Chatbots kennzeichnen · GPAI seit Aug. 2025</text>
 
       <rect x="28" y="206" width="362" height="38" rx="8" fill="var(--status-mastered-soft)" stroke="var(--status-mastered)" />
-      <text x="209" y="224" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--status-mastered)">MINIMAL + ART. 4 AI LITERACY (Pflicht seit Feb. 2025!)</text>
+      <text x="209" y="224" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--status-mastered)">MINIMAL + ART. 4 AI LITERACY (Aufsicht seit Aug. 2026)</text>
       <text x="209" y="238" textAnchor="middle" fontSize="9.5" fill="var(--text-primary)">Alltags-Entwürfe · Teams rollengerecht schulen</text>
 
       {/* Right: DACH Compliance Shield */}

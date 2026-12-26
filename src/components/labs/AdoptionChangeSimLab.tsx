@@ -24,7 +24,7 @@ const INTERVENTIONS: Intervention[] = [
   },
   {
     id: 'peerChampions',
-    title: '1 Peer-Champion je Team (8 Std./Woche freigestellt)',
+    title: '1 Peer-Champion je Team (3 Std./Woche freigestellt)',
     cost: 30,
     adoptionDelta: 28,
     safetyDelta: 18,

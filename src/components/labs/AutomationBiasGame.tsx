@@ -58,6 +58,8 @@ const CARDS: HitlCard[] = [
 export function AutomationBiasGame() {
   const [decisions, setDecisions] = useState<Record<string, 'approve' | 'reject'>>({});
   const [showHighlights, setShowHighlights] = useState(false);
+  const [blindFirst, setBlindFirst] = useState(true);
+  const [revealedAi, setRevealedAi] = useState<Record<string, boolean>>({});
 
   const answered = Object.keys(decisions).length;
   const correctCount = CARDS.filter((c) => {
@@ -91,11 +93,26 @@ export function AutomationBiasGame() {
             „Spot the Hallucination“: Du bist Human-in-the-Loop-Freigeber
           </p>
           <p className="text-xs text-[var(--text-muted)]">
-            Vergleiche Originalquelle und KI-Vorschlag. Lass dich nicht von hohen Prozentwerten blenden!
+            Prüfe zuerst die Originalquelle (Blind-First) und blende danach den KI-Vorschlag zum Abgleich ein.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setBlindFirst((v) => !v);
+              setRevealedAi({});
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+              blindFirst
+                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
+            }`}
+          >
+            {blindFirst ? 'Blind-First aktiv' : 'Blind-First aus'}
+          </button>
+
           <button
             type="button"
             onClick={() => setShowHighlights((v) => !v)}
@@ -106,7 +123,7 @@ export function AutomationBiasGame() {
             }`}
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            {showHighlights ? 'Quellen-Belege markiert' : 'UX-Hilfe: Belege markieren'}
+            {showHighlights ? 'Quellen-Belege markiert' : 'Belege markieren'}
           </button>
 
           <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold">
@@ -116,7 +133,10 @@ export function AutomationBiasGame() {
           {answered > 0 && (
             <button
               type="button"
-              onClick={() => setDecisions({})}
+              onClick={() => {
+                setDecisions({});
+                setRevealedAi({});
+              }}
               className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -130,6 +150,7 @@ export function AutomationBiasGame() {
         {CARDS.map((card) => {
           const picked = decisions[card.id];
           const isRight = picked ? (card.hasSubtleError ? picked === 'reject' : picked === 'approve') : false;
+          const isAiVisible = !blindFirst || Boolean(revealedAi[card.id]) || Boolean(picked);
 
           return (
             <div
@@ -139,9 +160,11 @@ export function AutomationBiasGame() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[var(--text-primary)]">{card.title}</span>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                    KI-Konfidenz: {card.confidencePct}%
-                  </span>
+                  {isAiVisible && (
+                    <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                      KI-Konfidenz: {card.confidencePct}%
+                    </span>
+                  )}
                   {picked && (
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -167,19 +190,35 @@ export function AutomationBiasGame() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs">
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs flex flex-col justify-between">
                   <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
                     KI-Vorschlag zur Freigabe
                   </span>
-                  <p className="mt-1 leading-relaxed text-[var(--text-primary)]">{card.aiSummary}</p>
+                  {isAiVisible ? (
+                    <p className="mt-1 leading-relaxed text-[var(--text-primary)]">{card.aiSummary}</p>
+                  ) : (
+                    <div className="mt-2 flex flex-col items-start gap-2">
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        Gegen Anchoring ausgeblendet — lies zuerst Zahlen &amp; Fristen links.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setRevealedAi((prev) => ({ ...prev, [card.id]: true }))}
+                        className="rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)] hover:opacity-90"
+                      >
+                        KI-Vorschlag einblenden
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  disabled={!isAiVisible}
                   onClick={() => setDecisions((p) => ({ ...p, [card.id]: 'approve' }))}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
                     picked === 'approve'
                       ? isRight
                         ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
@@ -191,8 +230,9 @@ export function AutomationBiasGame() {
                 </button>
                 <button
                   type="button"
+                  disabled={!isAiVisible}
                   onClick={() => setDecisions((p) => ({ ...p, [card.id]: 'reject' }))}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
                     picked === 'reject'
                       ? isRight
                         ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
