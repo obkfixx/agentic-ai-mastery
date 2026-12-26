@@ -322,14 +322,15 @@ export function LessonStudio({
           </p>
         </div>
 
-        {/* Flat Horizontal Editorial Stepper */}
+        {/* 4-Segment Visual Cobalt Progress Stepper */}
         <ul
           role="tablist"
           aria-label="Lernstudio Schritte"
-          className="grid grid-cols-2 sm:grid-cols-4 border-b border-[var(--md-sys-color-outline-variant)] -mb-px list-none m-0 p-0"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 list-none m-0 p-0"
         >
           {studioTabs.map((tab, idx) => {
             const active = step === tab.id;
+            const passed = tab.id < step;
             return (
               <li key={tab.id} role="presentation">
                 <button
@@ -344,13 +345,25 @@ export function LessonStudio({
                   tabIndex={active ? 0 : -1}
                   onClick={() => goToStep(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={`w-full border-b-2 px-2 pb-2.5 pt-1 text-left transition-colors ${
+                  className={`w-full rounded-xl p-2 text-left transition-colors ${
                     active
-                      ? 'border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-surface)]'
-                      : 'border-transparent text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                      ? 'bg-[var(--track-ai-tint)] text-[var(--md-sys-color-on-surface)]'
+                      : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)] hover:text-[var(--md-sys-color-on-surface)]'
                   }`}
                 >
-                  <span className="block text-xs font-semibold leading-tight tabular-nums">
+                  <span
+                    aria-hidden="true"
+                    className="mb-2 block h-2 w-full rounded-full"
+                    style={{
+                      background: active
+                        ? 'linear-gradient(90deg, var(--md-sys-color-primary), #0891b2)'
+                        : passed
+                          ? 'var(--md-sys-color-primary)'
+                          : 'var(--md-sys-color-surface-container-high)',
+                      opacity: active || passed ? 1 : 0.75,
+                    }}
+                  />
+                  <span className="block text-xs font-bold leading-tight tabular-nums">
                     {tab.label}
                   </span>
                   <span className="block mt-0.5 text-[10px] opacity-80">
@@ -1199,7 +1212,7 @@ export function LessonStudio({
                   type="button"
                   disabled={isLocked}
                   onClick={handleComplete}
-                  className="inline-flex min-h-10 min-w-[16.5rem] items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-tertiary)] px-5 py-2 text-sm font-semibold text-[var(--md-sys-color-on-tertiary)] hover:opacity-90 disabled:opacity-50"
+                  className="lms-btn-success min-w-[16.5rem] text-sm disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   {status === 'mastered'

@@ -108,16 +108,16 @@ function SkillNodeCard({ data }: NodeProps<SkillFlowNode>) {
 
   return (
     <div
-      className={`w-[235px] rounded-2xl border-2 bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2.5 text-left select-none transition-[opacity,border-color] duration-150 motion-reduce:transition-none ${
+      className={`w-[235px] rounded-2xl border-2 bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 py-2.5 text-left select-none transition-[opacity,border-color] duration-150 motion-reduce:transition-none ${
         dimmed ? 'opacity-30' : 'opacity-100'
       }`}
       style={{
         borderColor: isSelected ? 'var(--accent)' : cfg.border,
         boxShadow: isSelected
-          ? '0 0 0 3px var(--accent-soft), var(--shadow-md)'
+          ? '0 0 0 3px var(--accent-soft), var(--md-sys-elevation-2)'
           : isZpd
-            ? '0 0 0 2px var(--accent-soft), var(--shadow-sm)'
-            : 'var(--shadow-sm)',
+            ? '0 0 0 2px var(--accent), var(--md-sys-elevation-2)'
+            : 'var(--md-sys-elevation-1)',
       }}
     >
       <Handle
@@ -171,7 +171,7 @@ function SkillNodeCard({ data }: NodeProps<SkillFlowNode>) {
       </div>
 
       {(status === 'mastered' || status === 'review') && (
-        <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <div
             className="h-full w-full origin-left rounded-full"
             style={{

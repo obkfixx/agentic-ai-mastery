@@ -93,11 +93,14 @@ export function Header({
               onClick={() => onChangeView('graph')}
               className="flex items-center gap-2.5 rounded-xl pr-2 text-left transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
             >
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-mono text-sm font-bold">
+              <span
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold tracking-tight text-white shadow-sm"
+                style={{ background: 'linear-gradient(135deg, var(--md-sys-color-primary), #0891b2)' }}
+              >
                 AI
               </span>
               <div className="whitespace-nowrap">
-                <span className="block font-display text-sm font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">
+                <span className="block font-display text-sm font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)]">
                   Agentic AI Mastery
                 </span>
                 <span className="hidden sm:block text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)] tabular-nums">

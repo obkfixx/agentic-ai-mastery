@@ -83,7 +83,11 @@ export function StarterBanner({
   return (
     <section
       aria-label="Lern-Cockpit und Schnellstart"
-      className="lms-card p-6 sm:p-7 space-y-6"
+      className="lms-card lms-bento-enter p-6 sm:p-7 space-y-6"
+      style={{
+        background:
+          'linear-gradient(155deg, var(--md-sys-color-surface-container-lowest) 0%, var(--track-ai-tint) 100%)',
+      }}
     >
       <div className="flex items-start justify-between gap-4 sm:gap-6">
         <div className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-center gap-5">
@@ -98,19 +102,19 @@ export function StarterBanner({
           />
 
           <div className="space-y-2 max-w-2xl">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">
-              Transformation Manager · Ohne Programmieren · Mit Primärquellen
-            </p>
-            <h1 className="lms-fluid-h1 font-display font-semibold text-[var(--md-sys-color-on-surface)]">
+            <span className="inline-flex items-center rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-surface-container-lowest)]/85 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--md-sys-color-primary)]">
+              Transformation Manager · Ohne Programmieren · Primärquellen
+            </span>
+            <h1 className="lms-fluid-h1 font-display text-[var(--md-sys-color-on-surface)]">
               {masteredCount === 0
                 ? 'Dein strukturierter Pfad zu Agentic AI & Transformationsführung'
                 : `Willkommen zurück — ${masteredCount} von ${totalCount} Modulen gemeistert`}
             </h1>
-            <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)] max-w-[65ch]">
               19 hierarchische Module von den Grundlagen bis zu Agents, Multi-Agents, Governance &amp; 90-Tage-Rollout: mit Grafiken, 19 interaktiven Labs, Entwickler-Übersetzer, Tech-Meeting-Fragen &amp; verifizierten Primärquellen.
             </p>
-            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              <span className="inline-flex items-center gap-1.5 tabular-nums text-[var(--md-sys-color-on-surface)]">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container-lowest)]/85 border border-[var(--md-sys-color-outline-variant)]/70 px-3 py-1 tabular-nums text-[var(--md-sys-color-on-surface)]">
                 <MessageSquareText className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" aria-hidden="true" />
                 {codeChallengesPassed}/19 Tech-Dialoge bestanden
               </span>
@@ -122,19 +126,22 @@ export function StarterBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Willkommens-Details kompakt einklappen"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      {/* Flat Tier 0–5 Progress Strip */}
-      <div className="grid gap-x-4 gap-y-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-y border-[var(--md-sys-color-outline-variant)] py-4">
+      {/* Tier 0–5 Mini-Card Strip */}
+      <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         {tierProgress.map((t) => {
           const pct = t.total > 0 ? Math.round((t.mastered / t.total) * 100) : 0;
           return (
-            <div key={t.tier} className="space-y-1.5">
-              <div className="flex items-center justify-between gap-1 text-[11px] font-semibold">
+            <div
+              key={t.tier}
+              className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-lowest)]/85 p-3 space-y-1.5 shadow-xs"
+            >
+              <div className="flex items-center justify-between gap-1 text-[11px] font-bold">
                 <span className="truncate text-[var(--md-sys-color-on-surface)]">
                   Tier {t.tier}
                 </span>
@@ -142,19 +149,19 @@ export function StarterBanner({
                   {t.mastered}/{t.total}
                 </span>
               </div>
-              <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-highest)]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-high)]">
                 <div
                   className="h-full w-full origin-left rounded-full motion-safe:transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
                   style={{
                     transform: `scaleX(${pct / 100})`,
-                    backgroundColor:
+                    background:
                       pct === 100
                         ? 'var(--md-sys-color-tertiary)'
-                        : 'var(--md-sys-color-primary)',
+                        : 'linear-gradient(90deg, var(--md-sys-color-primary), #0891b2)',
                   }}
                 />
               </div>
-              <p className="truncate text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+              <p className="truncate text-[10px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                 {t.label.replace(/^Tier \d · /, '')}
               </p>
             </div>
