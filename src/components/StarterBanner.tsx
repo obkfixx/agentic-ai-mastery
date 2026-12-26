@@ -83,13 +83,13 @@ export function StarterBanner({
   return (
     <section
       aria-label="Lern-Cockpit und Schnellstart"
-      className="lms-card lms-bento-enter p-6 sm:p-7 space-y-6"
+      className="lms-card lms-bento-enter overflow-hidden p-5 sm:p-7 space-y-6"
       style={{
         background:
           'linear-gradient(155deg, var(--md-sys-color-surface-container-lowest) 0%, var(--track-ai-tint) 100%)',
       }}
     >
-      <div className="flex items-start justify-between gap-4 sm:gap-6">
+      <div className="flex items-start justify-between gap-3 sm:gap-6">
         <div className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-center gap-5">
           <ProgressRing
             value={percentComplete}
@@ -101,11 +101,11 @@ export function StarterBanner({
             centerSecondary={`${masteredCount}/${totalCount}`}
           />
 
-          <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-surface-container-lowest)]/85 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--md-sys-color-primary)]">
+          <div className="space-y-2 max-w-2xl min-w-0 w-full">
+            <span className="inline-flex items-center rounded-2xl sm:rounded-full border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-surface-container-lowest)]/85 px-3 py-1 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.08em] text-[var(--md-sys-color-primary)]">
               Transformation Manager · Ohne Programmieren · Primärquellen
             </span>
-            <h1 className="lms-fluid-h1 font-display text-[var(--md-sys-color-on-surface)]">
+            <h1 lang="de" className="lms-fluid-h1 font-display text-[var(--md-sys-color-on-surface)] break-words hyphens-auto">
               {masteredCount === 0
                 ? 'Dein strukturierter Pfad zu Agentic AI & Transformationsführung'
                 : `Willkommen zurück — ${masteredCount} von ${totalCount} Modulen gemeistert`}

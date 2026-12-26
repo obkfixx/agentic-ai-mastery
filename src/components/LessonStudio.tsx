@@ -1212,7 +1212,7 @@ export function LessonStudio({
                   type="button"
                   disabled={isLocked}
                   onClick={handleComplete}
-                  className="lms-btn-success min-w-[16.5rem] text-sm disabled:opacity-50"
+                  className="lms-btn-success min-w-[16.5rem] text-sm disabled:bg-[var(--md-sys-color-surface-container-high)] disabled:text-[var(--md-sys-color-on-surface-variant)] disabled:shadow-none disabled:cursor-not-allowed"
                 >
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   {status === 'mastered'
