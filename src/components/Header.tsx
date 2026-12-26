@@ -1,6 +1,5 @@
 import {
   BookOpen,
-  Check,
   Compass,
   Moon,
   Network,
@@ -14,13 +13,9 @@ import { useEffect, useState } from 'react';
 import type { AuthUser, ModuleId } from '../../shared/types.ts';
 import type { SyncStatus } from '../hooks/useLearningState.ts';
 import {
-  getStoredSeedTheme,
-  M3_SEED_THEMES,
   resolveTheme,
-  setSeedTheme,
   subscribeThemeChanges,
   toggleComfortTheme,
-  type M3SeedTheme,
 } from '../lib/theme.ts';
 
 export type AppView = 'graph' | 'studio' | 'review' | 'glossary';
@@ -51,14 +46,11 @@ export function Header({
   onOpenAccountModal,
 }: HeaderProps) {
   const [renderedTheme, setRenderedTheme] = useState<'light' | 'dark'>(() => resolveTheme());
-  const [seedTheme, setSeedThemeState] = useState<M3SeedTheme>(() => getStoredSeedTheme());
 
   useEffect(() => {
     setRenderedTheme(resolveTheme());
-    setSeedThemeState(getStoredSeedTheme());
     return subscribeThemeChanges(() => {
       setRenderedTheme(resolveTheme());
-      setSeedThemeState(getStoredSeedTheme());
     });
   }, []);
 
@@ -88,13 +80,13 @@ export function Header({
             <button
               type="button"
               onClick={() => onChangeView('graph')}
-              className="flex items-center gap-2.5 rounded-2xl pr-2 text-left transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
+              className="flex items-center gap-2.5 rounded-xl pr-2 text-left transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
             >
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-mono text-sm font-bold shadow-[var(--md-sys-elevation-1)]">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-mono text-sm font-bold">
                 AI
               </span>
               <div className="whitespace-nowrap">
-                <span className="block font-[var(--font-display)] text-sm font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+                <span className="block font-display text-sm font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">
                   Agentic AI Mastery
                 </span>
                 <span className="block text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
@@ -104,9 +96,9 @@ export function Header({
             </button>
           </div>
 
-          {/* Primary M3 Pill Navigation with CSS Anchor Positioning active underline */}
+          {/* Primary Navigation with crisp hairline underline (no double pill fill) */}
           <nav aria-label="Hauptnavigation" className="order-3 w-full xl:order-2 xl:w-auto">
-            <ul className="anchor-nav flex flex-wrap xl:flex-nowrap items-center gap-1 list-none m-0 p-0">
+            <ul className="anchor-nav flex flex-wrap xl:flex-nowrap items-center gap-1 list-none m-0 p-0 pb-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeView === item.id;
@@ -116,10 +108,10 @@ export function Header({
                       type="button"
                       onClick={() => onChangeView(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs sm:text-[13px] font-medium transition-colors ${
+                      className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs sm:text-[13px] transition-colors ${
                         isActive
-                          ? 'bg-[var(--md-sys-color-secondary-container)]/75 text-[var(--md-sys-color-on-secondary-container)] font-semibold'
-                          : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]'
+                          ? 'font-semibold text-[var(--md-sys-color-on-surface)]'
+                          : 'font-medium text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -138,37 +130,6 @@ export function Header({
 
         {/* Utilities */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 xl:order-3">
-          {/* Material You Seed Color Picker */}
-          <div
-            role="radiogroup"
-            aria-label="Material You Farbthema"
-            className="hidden sm:flex items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-1.5 py-1"
-          >
-            {M3_SEED_THEMES.map((option) => {
-              const active = seedTheme === option.id;
-              const swatchColor =
-                renderedTheme === 'dark' ? option.darkPreviewHex : option.previewHex;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  aria-label={`Farbthema: ${option.label}`}
-                  title={option.label}
-                  onClick={() => setSeedTheme(option.id)}
-                  className="m3-seed-swatch inline-flex h-5 w-5 items-center justify-center rounded-full border border-black/15 transition-transform hover:scale-105"
-                  style={{
-                    backgroundColor: swatchColor,
-                    color: renderedTheme === 'dark' ? '#101418' : '#ffffff',
-                  }}
-                >
-                  {active && <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
-
           <button
             type="button"
             onClick={onOpenSearch}

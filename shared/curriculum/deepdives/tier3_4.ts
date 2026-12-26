@@ -48,11 +48,11 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
       subtitle:
         'Beispiel einer produktiven Gateway-Konfiguration zwischen Agenten und Fachsystemen — geprüft vor jedem Tool-Aufruf.',
       code: `{
-  "protocol": "mcp/2025-11-25",
-  "transport": "streamable-http",
+  "protocol": "mcp/2026-07-28",
+  "transport": "streamable-http-stateless",
   "identity": {
     "type": "non-human-identity",
-    "authMode": "oauth2-delegated-user-scope",
+    "authMode": "oauth2.1-delegated-user-scope",
     "forbidWildcardScopes": true
   },
   "fallbackChannel": {
@@ -215,21 +215,21 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
     primarySources: [
       {
         id: 'a1-mcp-spec',
-        title: 'Model Context Protocol (MCP) Specification — Revision 2025-11-25',
+        title: 'Model Context Protocol (MCP) Specification — Revision 2026-07-28',
         authorsOrOrg: 'Model Context Protocol / Anthropic & Community',
-        year: '2025',
+        year: '2026',
         kind: 'standard',
-        url: 'https://modelcontextprotocol.io/specification/2025-11-25',
+        url: 'https://modelcontextprotocol.io/specification/2026-07-28',
         relevance:
-          'Verbindliche Referenz für JSON-RPC-2.0-Lifecycle, Streamable HTTP sowie OAuth-2.0-Autorisierung (RFC 9728) und OpenID Connect Discovery 1.0.',
+          'Aktuelle stateless Spezifikation (ohne Session-Handshake / Mcp-Session-Id, neu mit server/discover & subscriptions/listen) plus OAuth-2.1-Autorisierung (RFC 9728).',
         keyTakeaway:
-          'Remote-MCP-Server sollten Streamable HTTP mit standardisierter Token-Delegation nutzen — Sicherheit entsteht im Protokoll-Gateway, nicht im Prompt.',
+          'Remote-MCP-Server nutzen stateless Streamable HTTP mit standardisierter OAuth-2.1-Token-Delegation — Sicherheit entsteht im Protokoll-Gateway, nicht im Prompt.',
       },
       {
         id: 'a1-mcp-python-sdk',
         title: 'Official MCP Python SDK',
         authorsOrOrg: 'Model Context Protocol',
-        year: '2025',
+        year: '2026',
         kind: 'repo',
         url: 'https://github.com/modelcontextprotocol/python-sdk',
         relevance:
@@ -241,7 +241,7 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
         id: 'a1-mcp-servers',
         title: 'Model Context Protocol Reference Servers',
         authorsOrOrg: 'Model Context Protocol',
-        year: '2025',
+        year: '2026',
         kind: 'repo',
         url: 'https://github.com/modelcontextprotocol/servers',
         relevance:
@@ -491,7 +491,7 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
         id: 'g2-ai-system-design',
         title: 'AI System Design Guide (Model Routing, Caching & Cost Trade-offs)',
         authorsOrOrg: 'Amit Shekhar (GitHub)',
-        year: '2025',
+        year: '2026',
         kind: 'repo',
         url: 'https://github.com/amitshekhariitbhu/ai-system-design/blob/main/README.md',
         relevance:
@@ -501,13 +501,13 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
       },
       {
         id: 'g2-gemini-openai-compat',
-        title: 'OpenAI Compatibility Guide (Austauschbare Modell-Endpunkte für FinOps)',
+        title: 'OpenAI Compatibility & Batch API Guide (FinOps & Routing)',
         authorsOrOrg: 'Google AI for Developers',
-        year: '2025',
+        year: '2026',
         kind: 'docs',
         url: 'https://ai.google.dev/gemini-api/docs/openai',
         relevance:
-          'Demonstriert, wie standardisierte OpenAI-kompatible Schnittstellen schnelles Model-Routing und Kostenvergleiche ohne Lock-in ermöglichen.',
+          'Demonstriert, wie standardisierte OpenAI-kompatible Schnittstellen schnelles Model-Routing, Batch-Inference (50 % Rabatt) und Kostenvergleiche ohne Lock-in ermöglichen.',
         keyTakeaway:
           'Standardisierte LLM-Gateways erlauben A/B-Tests zwischen günstigen und großen Modellen auf realen Unit-Economics-Metriken.',
       },
@@ -766,18 +766,18 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
     architectureSummary:
       'Im DACH-Raum wird Regulierung dann zum Tempo-Vorteil, wenn sie als schlanke Architektur-Triage ab Tag 1 mitläuft statt Projekte kurz vor dem Go-Live zu stoppen. Jeder geplante Anwendungsfall wird gegen drei Kernachsen vorgeprüft: den gestaffelten EU AI Act (Risikoklasse, KI-Kompetenz, Transparenz), die DSGVO (insbesondere automatisierte Einzelentscheidungen, EU-Hosting und Zero Data Retention) sowie die Mitbestimmung des Betriebsrats nach § 87 Abs. 1 Nr. 6 BetrVG. Gleichzeitig entscheidet die Schutzklasse Ihrer Daten pragmatisch zwischen geschützter Cloud-API und lokal betriebenen Open-Weight-Modellen.',
     mustKnowTakeaways: [
-      'EU AI Act Fristen im Blick behalten: seit Februar 2025 gelten Verbote & Art. 4 KI-Kompetenz (AI Literacy), seit August 2025 GPAI-/Transparenzregeln, ab August 2026 die Hochrisiko-Pflichten nach Anhang III (z. B. Recruiting, Kreditscoring).',
+      'EU AI Act Fristen (nach Digital Omnibus vom 27.07.2026): Verbote & Art. 4 seit Feb. 2025, GPAI seit Aug. 2025, Art.-50-Transparenz & Aufsicht seit Aug. 2026, verschärfte Deepfake-Verbote seit Dez. 2026 — Anhang-III-Hochrisiko (z. B. Recruiting, Kreditscoring) verschoben auf 02.12.2027 (Anhang I: 02.08.2028).',
       'DSGVO Art. 22 schränkt rein automatisierte Entscheidungen mit rechtlicher oder erheblicher Wirkung ein — sinnvoll konstruierte HITL-Entwürfe verhindern meist das Risiko.',
       'Zero Data Retention (ZDR) gehört vertraglich in jeden Enterprise-API-Vertrag: keine Speicherung für Training oder dauerhafte Anbieter-Logs.',
       'Eine einmal verhandelte Rahmen-Betriebsvereinbarung nach § 87 Abs. 1 Nr. 6 BetrVG (Ausschluss individueller Leistungs-/Verhaltenskontrolle) vermeidet Einzelblockaden bei jedem Use Case.',
     ],
     devTranslations: [
       {
-        devSays: 'EU AI Act Fristen-Kaskade (Anhang III / Art. 4)',
+        devSays: 'EU AI Act Fristen-Kaskade (Digital Omnibus 2026)',
         plainMeaning:
-          'Gestaffeltes Inkrafttreten: Feb 2025 (verbotene KI & Pflicht zur Befähigung aller Nutzenden), Aug 2025 (Regeln für Basismodelle/GPAI & Transparenz), Aug 2026 (strenge Konformitätspflichten für Hochrisiko-Fälle wie Recruiting oder Leistungsbewertung).',
+          'Gestaffeltes Inkrafttreten: Feb 2025 (Verbote & Art. 4 AI Literacy), Aug 2025 (GPAI), Aug 2026 (Art. 50 Transparenz & nationale Aufsicht), Dez 2026 (Deepfake-/CSAM-Verbote), Dez 2027 (Anhang-III-Hochrisiko wie Recruiting/Kreditscoring, per Digital Omnibus verschoben).',
         businessImpact:
-          'Starten Sie Wave 1 bewusst im minimalen oder begrenzten Risiko für schnellen Nutzen — und planen Sie die verpflichtende AI-Literacy-Dokumentation sofort ein.',
+          'Starten Sie Wave 1 bewusst im minimalen oder begrenzten Risiko (Art. 50 beachten!) und nutzen Sie das verlängerte Zeitfenster bis Dez. 2027 für saubere Hochrisiko-Governance.',
       },
       {
         devSays: 'DSGVO Art. 22 & Zero Data Retention (ZDR)',
@@ -812,8 +812,8 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
   "euAiAct": {
     "riskClass": "limited",
     "art4AiLiteracyVerified": true,
-    "transparencyNoticeEnabled": true,
-    "annexIiiHighRiskDeadline": "2026-08-02"
+    "art50TransparencyNoticeEnabled": true,
+    "annexIiiHighRiskDeadline": "2027-12-02"
   },
   "gdpr": {
     "art22AutomatedDecision": false,
@@ -1000,6 +1000,18 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
           'Keine personenbezogenen Rohdaten in Consumer-Konten — Enterprise-Verträge brauchen AVV, EU-Hosting und vertragliches Zero Data Retention.',
       },
       {
+        id: 'g1-eu-ai-office',
+        title: 'EU AI Act — Implementation & Digital Omnibus Timeline (AI Office)',
+        authorsOrOrg: 'Europäische Kommission (European AI Office)',
+        year: '2026',
+        kind: 'standard',
+        url: 'https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai',
+        relevance:
+          'Offizieller Durchführungsfahrplan inkl. Digital Omnibus (in Kraft seit 27.07.2026): Art.-50-Transparenz & Aufsicht seit 02.08.2026, Anhang-III-Hochrisiko ab 02.12.2027.',
+        keyTakeaway:
+          'Die verschobene Anhang-III-Frist schafft Planungsraum — Transparenzpflichten (Art. 50) und Governance-Strukturen greifen jedoch bereits 2026.',
+      },
+      {
         id: 'g1-nist-rmf',
         title: 'NIST AI Risk Management Framework (AI RMF)',
         authorsOrOrg: 'National Institute of Standards and Technology (NIST)',
@@ -1065,7 +1077,7 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
   "taskId": "CONTRACT-CHECK-8841",
   "fromAgent": "intake-router-agent",
   "toAgent": "legal-clause-reviewer",
-  "agentCardUrl": "https://agents.internal/.well-known/agent.json",
+  "agentCardUrl": "https://agents.internal/.well-known/agent-card.json",
   "handoffContract": {
     "schemaVersion": "2.1",
     "includeFullChatHistory": false,
@@ -1238,25 +1250,25 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
       },
       {
         id: 'a3-a2a-repo',
-        title: 'Agent2Agent (A2A) Protocol Specification & Reference',
-        authorsOrOrg: 'A2A Project (Linux Foundation / Google & Partner)',
-        year: '2025',
+        title: 'Agent2Agent (A2A) Protocol Specification v1.0.1 & Reference',
+        authorsOrOrg: 'A2A Project (Agentic AI Foundation / Linux Foundation)',
+        year: '2026',
         kind: 'repo',
         url: 'https://github.com/a2aproject/a2a',
         relevance:
-          'Standardisiert Interoperabilität, Task-Lebenszyklen und strukturierte Handoffs zwischen unabhängigen Agenten über Team- und Vendor-Grenzen hinweg.',
+          'Standardisiert Interoperabilität, Agent Cards (/.well-known/agent-card.json), Task-Lebenszyklen und strukturierte Handoffs zwischen unabhängigen Agenten über Team- und Vendor-Grenzen hinweg.',
         keyTakeaway:
           'MCP verbindet Agent ↔ Tool/Daten, A2A verbindet Agent ↔ Agent über klar typisierte Aufgaben- und Artefakt-Übergaben.',
       },
       {
         id: 'a3-google-adk',
-        title: 'Agent Development Kit (ADK) for Python — Multi-Agent Orchestration',
+        title: 'Agent Development Kit (ADK 2.0) for Python — Workflow & Multi-Agent Runtime',
         authorsOrOrg: 'Google',
-        year: '2025',
+        year: '2026',
         kind: 'repo',
         url: 'https://github.com/google/adk-python',
         relevance:
-          'Praxisreferenz für Sequential-, Parallel- und Loop-Agents mit expliziten Handoff-Zuständen.',
+          'Praxisreferenz (ADK 2.0) für graphbasierte Workflow-Runtimes, Task-API und explizite Multi-Agent-Handoff-Zustände.',
         keyTakeaway:
           'Orchestrierungs-Topologie gehört als deterministischer Graph/Code modelliert, nicht als offener Chat zwischen Bots.',
       },
@@ -1265,20 +1277,20 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
   {
     moduleId: 'A4',
     architectureSummary:
-      'Gegen gezielte Manipulationen wie versteckte Befehle in fremden E-Mails oder PDFs (indirekte Prompt Injection) reicht niemals ein freundliches Verbot im System-Prompt. Sichere Unternehmensarchitektur setzt auf gestaffelte Verteidigung (Defense-in-Depth): Fremddaten werden in einem abgetrennten Bereich gelesen (Quarantäne-/Dual-LLM-Prinzip nach CaMeL), damit sie niemals die eigentliche Steuerung oder sensible Werkzeug-Parameter kapern können. Ergänzt wird dies durch eng begrenzte Maschinen-Identitäten (NHI), einheitliche Sicherheits- und Kosten-Protokolle (OpenTelemetry GenAI/MCP) sowie automatische Schutzschalter (Circuit Breaker), die im Ernstfall kontrolliert auf manuellen Betrieb umschalten.',
+      'Gegen gezielte Manipulationen wie versteckte Befehle in fremden E-Mails oder PDFs (indirekte Prompt Injection) reicht niemals ein freundliches Verbot im System-Prompt. Sichere Unternehmensarchitektur setzt auf gestaffelte Verteidigung (Defense-in-Depth): Fremddaten werden in einem abgetrennten Bereich gelesen (Quarantäne-/Dual-LLM-Prinzip nach CaMeL), damit sie niemals die eigentliche Steuerung oder sensible Werkzeug-Parameter kapern können. Ergänzt wird dies durch eng begrenzte Maschinen-Identitäten (NHI), die OWASP Top 10 für LLM & Agentic Applications 2026 (ASI01–ASI10), OpenTelemetry GenAI/MCP-Tracing (Status: Development) sowie automatische Schutzschalter (Circuit Breaker), die im Ernstfall kontrolliert auf manuellen Betrieb umschalten.',
     mustKnowTakeaways: [
       'Das „tödliche Dreieck“ vermeiden: Verknüpfen Sie niemals gleichzeitig (1) Zugriff auf private Daten, (2) Lesen untrusted Fremdinhalte und (3) nach außen wirkende Schreibrechte ohne harte Trennung.',
-      'OWASP Top 10 für LLMs liefert die verbindliche Prüfliste fürs CISO-Review — Spitzenrisiken sind Prompt Injection, übermäßige Agenten-Autonomie (Excessive Agency) und unbegrenzter Kostenverbrauch.',
+      'OWASP LLM Top 10 2026 (LLM01 Prompt Injection, LLM03 Excessive Agency, LLM06 Unbounded Consumption) und OWASP Agentic Top 10 2026 (ASI01 Goal Hijack bis ASI10 Rogue Agents) bilden die verbindliche Prüfliste fürs CISO-Review.',
       'Strukturelle Sicherheit (CaMeL / Dual-LLM) schlägt reine Textfilter: Ein isoliertes Lese-Modell darf Fremddaten nur extrahieren, niemals eigene Werkzeuge aufrufen.',
-      'Ohne OpenTelemetry-Tracing (mit maskierten Personendaten) sind Sicherheitsvorfälle, Fehlverhalten und Budget-Spitzen im Live-Betrieb faktisch blindflug.',
+      'Ohne OpenTelemetry-Tracing (mit maskierten Personendaten und P95-Latenz-Alarmen — 95 % der Anfragen sind schneller als dieser Wert) sind Sicherheitsvorfälle, Fehlverhalten und Budget-Spitzen im Live-Betrieb faktisch Blindflug.',
     ],
     devTranslations: [
       {
-        devSays: 'OWASP LLM Top 10 & Indirekte Prompt Injection',
+        devSays: 'OWASP LLM & Agentic Top 10 (2026) & Indirekte Prompt Injection',
         plainMeaning:
-          'Der globale Standard-Risikokatalog für KI-Anwendungen. Indirekte Prompt Injection bedeutet: Ein Angreifer versteckt Anweisungen in einer scheinbar harmlosen E-Mail, Website oder PDF-Rechnung, die Ihr Agent liest.',
+          'Die globalen Risiko-Kataloge (LLM01–10 + Agentic ASI01–10). Indirekte Prompt Injection bedeutet: Ein Angreifer versteckt Anweisungen in einer scheinbar harmlosen E-Mail, Website oder PDF-Rechnung, die Ihr Agent liest.',
         businessImpact:
-          'Verwandelt normale Geschäftspost in einen Fernsteuerungs-Angriff (z. B. Datenabfluss oder unautorisierte Erstattung), wenn der Agent zu weitreichende Rechte hat.',
+          'Verwandelt normale Geschäftspost in einen Fernsteuerungs-Angriff (z. B. Goal Hijack ASI01, Tool-Missbrauch ASI02 oder unautorisierte Erstattung), wenn der Agent zu weitreichende Rechte hat.',
       },
       {
         devSays: 'Dual-LLM- / Quarantäne-Architektur (CaMeL)',
@@ -1295,9 +1307,9 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
           'Begrenzt den maximal möglichen Schaden („Blast Radius“), falls doch einmal eine Schutzschicht versagt — zentraler Baustein für jede CISO-Freigabe.',
       },
       {
-        devSays: 'OpenTelemetry GenAI/MCP-Tracing & Circuit Breaker',
+        devSays: 'OpenTelemetry GenAI/MCP-Tracing (Development), P95 & Circuit Breaker',
         plainMeaning:
-          'Einheitliches Flugschreiber-Format (`gen_ai.*` / `mcp.*`) für jeden Prompt-, Tool- und Kosten-Schritt (mit maskierten Personendaten) plus ein automatischer Not-Aus-Schalter bei Ausfällen oder Budget-Spitzen.',
+          'Einheitliches Flugschreiber-Format (`gen_ai.*` / `mcp.*`, aktuell im OpenTelemetry-Status „Development“) für jeden Prompt-, Tool- und Kosten-Schritt samt P95-Latenz (95 % aller Läufe sind schneller) plus automatischem Not-Aus-Schalter.',
         businessImpact:
           'Liefert Prüf- und Nachweisfähigkeit im Störfall und verhindert, dass ein Provider-Ausfall oder Angriff Ihren Betrieb oder das Tagesbudget lahmlegt.',
       },
@@ -1477,25 +1489,37 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
     primarySources: [
       {
         id: 'a4-owasp-llm',
-        title: 'OWASP Top 10 for Large Language Model Applications',
-        authorsOrOrg: 'OWASP Foundation',
-        year: '2025',
+        title: 'OWASP Top 10 for LLM Applications 2026',
+        authorsOrOrg: 'OWASP GenAI Security Project',
+        year: '2026',
         kind: 'standard',
-        url: 'https://owasp.github.io/www-project-top-10-for-large-language-model-applications/',
+        url: 'https://genai.owasp.org/top-10-for-llm-applications-2026/',
         relevance:
-          'Standard-Risikokatalog (Prompt Injection, Excessive Agency, Sensitive Information Disclosure, Unbounded Consumption).',
+          'Aktueller Risiko-Standard (Aug. 2026, neu nummeriert: LLM01 Prompt Injection, LLM02 Sensitive Info Disclosure, LLM03 Excessive Agency, LLM06 Unbounded Consumption).',
         keyTakeaway:
-          'Exzessive Agenten-Rechte verwandeln erfolgreiche Prompt Injections in reale Geschäftsschäden — begrenze deshalb immer den Aktionsradius.',
+          'Exzessive Agenten-Rechte (LLM03:2026) verwandeln erfolgreiche Prompt Injections in reale Geschäftsschäden — begrenze deshalb immer den Aktionsradius.',
+      },
+      {
+        id: 'a4-owasp-agentic',
+        title: 'OWASP Top 10 for Agentic Applications 2026 (ASI01–ASI10)',
+        authorsOrOrg: 'OWASP GenAI Security Project',
+        year: '2026',
+        kind: 'standard',
+        url: 'https://genai.owasp.org/top-10-for-agentic-applications-2026/',
+        relevance:
+          'Spezifischer Risiko-Katalog für autonome Agenten (ASI01 Goal Hijack, ASI02 Tool Misuse, ASI03 Identity Abuse, ASI06 Memory Poisoning, ASI08 Cascading Failures, ASI10 Rogue Agents).',
+        keyTakeaway:
+          'Agentische Systeme brauchen eigene Schutzschichten gegen Ziel-Hijacking, Tool-Missbrauch und Gedächtnis-Vergiftung.',
       },
       {
         id: 'a4-otel-genai',
-        title: 'OpenTelemetry Semantic Conventions for Generative AI',
+        title: 'OpenTelemetry Semantic Conventions for GenAI & MCP (Development)',
         authorsOrOrg: 'OpenTelemetry',
-        year: '2025',
-        kind: 'docs',
-        url: 'https://opentelemetry.io/docs/specs/semconv/gen-ai/',
+        year: '2026',
+        kind: 'repo',
+        url: 'https://github.com/open-telemetry/semantic-conventions-genai',
         relevance:
-          'Vendor-neutrales Schema für LLM-Spans, Token-Metriken, Modellnamen, Latenz und Fehler-Tracing in Produktion.',
+          'Neues kanonisches OpenTelemetry-Repository für LLM-/MCP-Spans, Token-Metriken, Latenz und Fehler-Tracing (Status: Development).',
         keyTakeaway:
           'Einheitliche `gen_ai.*`-Traces (mit maskierten PII) ermöglichen schnelle Fehleranalyse, Kostenüberwachung und Alerts im Störfall.',
       },
@@ -1517,7 +1541,7 @@ export const TIER_3_4_DEEP_DIVES: ModuleDeepDive[] = [
         authorsOrOrg: 'Luca Beurer-Kellner et al.',
         year: '2025',
         kind: 'paper',
-        url: 'https://arxiv.org/html/2506.08837v2',
+        url: 'https://arxiv.org/abs/2506.08837',
         relevance:
           'Katalogisiert praxiserprobte Architektur-Muster samt Trade-offs zwischen Nutzen und Sicherheit.',
         keyTakeaway:

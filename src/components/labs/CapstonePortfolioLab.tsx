@@ -102,7 +102,8 @@ export function CapstonePortfolioLab() {
     setAdjacentPct(a);
   };
 
-  const portfolioBalanced = corePct >= 60 && corePct <= 80 && adjacentPct >= 15 && adjacentPct <= 30 && moonshotPct <= 15;
+  const portfolioBalanced =
+    corePct >= 65 && corePct <= 75 && adjacentPct >= 15 && adjacentPct <= 25 && moonshotPct >= 5 && moonshotPct <= 15;
 
   const p1Ok = gates.p1 === 'p1-opt';
   const p2Ok = gates.p2 === 'p2-opt';

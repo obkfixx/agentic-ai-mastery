@@ -33,16 +33,16 @@ const CASES: ComplianceCase[] = [
     title: 'Fall 2: Bewerber-Screening & CV-Ranking',
     scenario: 'Ein HR-Agent liest 400 Bewerbungen je Stelle, vergibt Eignungs-Scores (0–100) und lädt die Top-15 automatisch zum Erstgespräch.',
     expected: 'high',
-    dachAddon: 'Anhang III Nr. 4 + Mitbestimmung Betriebsrat + DSFA + DSGVO Art. 22',
-    explanation: 'Recruiting & Arbeitsplatzzugang sind Hochrisiko nach Anhang III: Es gelten Konformitätsbewertung, Human Oversight, Bias-Logs und volle Betriebsrats-Mitbestimmung.',
+    dachAddon: 'Anhang III Nr. 4 (ab 02.12.2027, Digital Omnibus) + Betriebsrat + DSGVO Art. 22',
+    explanation: 'Recruiting & Arbeitsplatzzugang sind Hochrisiko nach Anhang III (durch das Digital Omnibus on AI vom 27.07.2026 auf den 02.12.2027 terminiert): Konformitätsbewertung, Human Oversight, Bias-Logs und volle Betriebsrats-Mitbestimmung planen.',
   },
   {
     id: 'g1-chatbot',
     title: 'Fall 3: Öffentlicher Kundenservice-Chatbot',
     scenario: 'Ein Web-Assistent beantwortet Produktfragen auf der Unternehmensseite und leitet komplexe Reklamationen per Ticket weiter.',
     expected: 'limited',
-    dachAddon: 'Transparenzpflicht (Art. 50) + Auftragsverarbeitung (AVV) für Chatdaten',
-    explanation: 'Kunden müssen klar erkennen, dass sie mit einer KI kommunizieren („Du chattest mit unserem KI-Assistenten“). Kein Hochrisiko-Anhang.',
+    dachAddon: 'Transparenzpflicht Art. 50 (seit 02.08.2026) + AVV für Chatdaten',
+    explanation: 'Kunden müssen klar erkennen, dass sie mit einer KI kommunizieren („Du chattest mit unserem KI-Assistenten“). Diese Art.-50-Pflicht gilt seit 02.08.2026; kein Hochrisiko-Anhang.',
   },
   {
     id: 'g1-typo',
@@ -57,8 +57,8 @@ const CASES: ComplianceCase[] = [
     title: 'Fall 5: Automatisiertes Ratenkauf-Scoring (B2C)',
     scenario: 'Ein KI-Modell bewertet im Checkout, ob Privatkunden auf Rechnung/Raten kaufen dürfen, und lehnt riskante Käufer vollautomatisch ab.',
     expected: 'high',
-    dachAddon: 'Anhang III Nr. 5b (Kreditwürdigkeit) + DSGVO Art. 22 Auskunftsrecht',
-    explanation: 'Kreditwürdigkeitsprüfung für Privatpersonen ist Hochrisiko — erfordert nachvollziehbare Begründbarkeit, Qualitätsmanagement und Einspruchsmöglichkeit für Menschen.',
+    dachAddon: 'Anhang III Nr. 5b (ab 02.12.2027, Digital Omnibus) + DSGVO Art. 22',
+    explanation: 'Kreditwürdigkeitsprüfung für Privatpersonen ist Hochrisiko (Anhang III, verpflichtend ab 02.12.2027) — erfordert nachvollziehbare Begründbarkeit, Qualitätsmanagement und Einspruchsmöglichkeit für Menschen.',
   },
 ];
 

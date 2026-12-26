@@ -282,6 +282,7 @@ async function callOpenAISocratic(params: {
     content: m.content,
   }));
 
+  const useLegacyOpenAiTemp = /^gpt-4/i.test(params.modelName);
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -291,7 +292,7 @@ async function callOpenAISocratic(params: {
     signal: AbortSignal.timeout(25_000),
     body: JSON.stringify({
       model: params.modelName,
-      temperature: 0.35,
+      ...(useLegacyOpenAiTemp ? { temperature: 0.35 } : {}),
       response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: system }, ...mappedHistory],
     }),
@@ -335,13 +336,12 @@ async function callAnthropicSocratic(params: {
     headers: {
       'Content-Type': 'application/json',
       'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
+      'anthropic-version': '2026-10-21',
     },
     signal: AbortSignal.timeout(25_000),
     body: JSON.stringify({
       model: params.modelName,
       max_tokens: 900,
-      temperature: 0.35,
       system,
       messages,
     }),

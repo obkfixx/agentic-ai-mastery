@@ -19,9 +19,9 @@ Produktionsreife Full-Stack-Lernplattform für **Digital Project Manager** und *
   - **Tier 3–4 (A1–A4, G1–G2):** MCP Least-Privilege-Firewall · CFO Unit-Economics-Rechner · ReAct-Loop & Stop-Rule-Simulator · EU AI Act & DACH-Triage · Multi-Agent-Architekt · Red-Team Prompt-Injection-Defense
   - **Tier 5 (T1–T3):** Change-Budget & Adoption-Simulator (12 Wochen) · Hub-and-Spoke CoE Designer · 90-Tage Boardroom-Capstone (70/20/10 + 3 Stakeholder-Sign-offs)
 - **Didaktik nach „The Math Academy Way“:**
-  - **3-stufiges Lernstudio:** (1) Verstehen & Mini-Lab mit Quick-Define-Chips, (2) 2 Diagnostic Drills + reale Praxis-Aufgabe mit Autosave, KI-Coach & Musterlösung, (3) Sokratischer Mastery-Check (Maieutik-Gegenfragen-Dialog mit Stop-Rules), ehrliche Checkliste & Mastery-Gate mit ZPD-Navigation.
+  - **4-Schritte-Lernstudio** (Tastaturkürzel `1–4`): (1) Verstehen & Mini-Lab mit Quick-Define-Chips, (2) Tech-Klartext, Dev-Dialog & verifizierte Primärquellen, (3) 2 Diagnostic Drills + reale Praxis-Aufgabe mit Autosave, KI-Coach & Musterlösung, (4) Sokratischer Mastery-Check (Maieutik-Gegenfragen-Dialog mit Stop-Rules), ehrliche Checkliste & Mastery-Gate mit ZPD-Navigation.
   - **FIRe-Spaced-Repetition:** Meistern eines Aufbau-Moduls gibt beherrschten Voraussetzungen **+20 % Erinnerungskredit**. Inkl. **+7 Tage Decay-Simulation** und interaktiver **5-Minuten-Review-Session**.
-  - **Durchsuchbares A–Z-Glossar:** 47 Begriffe mit einfacher Erklärung, Alltagsbild und direktem Modul-Sprung sowie globaler **`⌘K` / `Ctrl+K`-Schnellsuche**.
+  - **Durchsuchbares A–Z-Glossar:** 57 bidirektional geprüfte Begriffe mit einfacher Erklärung, Alltagsbild und direktem Modul-Sprung sowie globaler **`⌘K` / `Ctrl+K`-Schnellsuche**.
 - **Gastmodus + PostgreSQL-Sync + KI-Coach & Sokratik-Tutor:**
   - Sofortiges Lernen im Browser (`localStorage`) inkl. automatischer Übernahme beim Registrieren/Anmelden (`crypto.scrypt` + HMAC-HttpOnly-Cookies), optionalem `APP_ACCESS_CODE` sowie JSON-Export/-Import.
   - `POST /api/coach/evaluate` und `POST /api/tutor/socratic` unterstützen `GEMINI_API_KEY`, `OPENAI_API_KEY` oder `ANTHROPIC_API_KEY` nativ via `fetch` — mit intelligentem lokalem Rubrik-/Sokratik-Fallback ohne API-Key.
@@ -44,10 +44,11 @@ npm run dev
 ### Qualitätschecks ausführen
 
 ```bash
-npm run typecheck      # TypeScript Client + Server prüfen
-npm run verify:data    # 19 Module, 47 Glossarbegriffe, 19 Grafiken/Labs & DAG-Integrität prüfen
-npm run build          # Client (dist/client) & Server (dist/server) bauen
-npm run test:smoke     # E2E-Smoke-Test gegen den gebauten Produktions-Server
+npm run typecheck         # TypeScript Client + Server prüfen
+npm run verify:data       # 19 Module, 57 Glossarbegriffe (bidirektional), 19 Grafiken/Labs & DAG-Integrität prüfen
+npm run verify:deepdives  # Primärquellen & Deep-Dives prüfen
+npm run build             # Client (dist/client) & Server (dist/server) bauen
+npm run test:smoke        # E2E-Smoke-Test gegen den gebauten Produktions-Server
 ```
 
 ---
@@ -66,8 +67,8 @@ npm run test:smoke     # E2E-Smoke-Test gegen den gebauten Produktions-Server
      - Optional `APP_ACCESS_CODE`: Wenn gesetzt, verlangt die Plattform beim ersten Öffnen diesen Team-Zugangscode.
      - Optional **KI-Coach API-Key** (genau einer reicht, Priorität: Gemini → OpenAI → Anthropic; ohne Key greift der lokale Rubrik-Coach):
        - `GEMINI_API_KEY` (optional `GEMINI_MODEL=gemini-3.5-flash-lite`)
-       - `OPENAI_API_KEY` (optional `OPENAI_MODEL=gpt-4o-mini`)
-       - `ANTHROPIC_API_KEY` (optional `ANTHROPIC_MODEL=claude-3-5-haiku-latest`)
+       - `OPENAI_API_KEY` (optional `OPENAI_MODEL=gpt-6-luna`)
+       - `ANTHROPIC_API_KEY` (optional `ANTHROPIC_MODEL=claude-haiku-5-5`)
      - Optional **Google / Gmail SSO (OAuth 2.0 + PKCE)**:
        - `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET`
        - Optional `GOOGLE_ALLOWED_EMAILS` (kommagetrennte Liste, z. B. `du@gmail.com,@deinefirma.de`)

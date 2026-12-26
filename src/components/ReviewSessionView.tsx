@@ -5,7 +5,6 @@ import {
   Clock,
   RefreshCw,
   RotateCcw,
-  Sparkles,
   XCircle,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -76,16 +75,15 @@ export function ReviewSessionView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       {/* Header & Controls */}
-      <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
+      <section className="lms-card p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">
               FIRe Spaced Repetition (Fractional Implicit Repetition)
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
+            </p>
+            <h1 className="lms-fluid-h1 font-display font-semibold text-[var(--md-sys-color-on-surface)]">
               5-Minuten-Review-Session &amp; Erinnerungskurve
             </h1>
             <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">

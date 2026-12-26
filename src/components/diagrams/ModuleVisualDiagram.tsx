@@ -1,6 +1,7 @@
 import { Layers } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import type { ModuleId } from '../../../shared/types.ts';
+import { ChunkErrorBoundary } from '../ChunkErrorBoundary.tsx';
 
 const DIAGRAM_META: Record<
   ModuleId,
@@ -59,7 +60,7 @@ const DIAGRAM_META: Record<
     caption: 'Kompakter State hält das Kontextfenster sauber; Long-Term Memory bleibt DSGVO-getrennt; Code erzwingt Schritt-, Budget- & Fehlerlimits.',
   },
   G1: {
-    title: 'EU AI Act Fristen (2025/2026) & DACH-Compliance-Anker',
+    title: 'EU AI Act Fristen (2025–2027) & DACH-Compliance-Anker',
     caption: 'Wave 1 fokussiert auf minimales/begrenztes Risiko; Art. 4 AI Literacy gilt seit 2025; ZDR, Betriebsrat und sichere Alternativen stoppen Shadow AI.',
   },
   A3: {
@@ -155,13 +156,15 @@ export function ModuleVisualDiagram({ moduleId }: { moduleId: ModuleId }) {
 
       <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 p-2 sm:p-3">
         <div className="min-w-[540px]">
-          <Suspense
-            fallback={
-              <div className="h-56 w-full animate-pulse rounded-lg bg-[var(--bg-subtle)]" />
-            }
-          >
-            <DiagramComponent />
-          </Suspense>
+          <ChunkErrorBoundary resetKey={moduleId} label={`Grafik ${moduleId}`}>
+            <Suspense
+              fallback={
+                <div className="h-56 w-full animate-pulse rounded-lg bg-[var(--bg-subtle)]" />
+              }
+            >
+              <DiagramComponent />
+            </Suspense>
+          </ChunkErrorBoundary>
         </div>
       </div>
 

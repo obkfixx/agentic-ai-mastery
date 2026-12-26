@@ -127,7 +127,7 @@ export function TokenTempLab() {
 
           <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 min-h-[4.25rem]">
             <p className="text-[11px] font-medium text-[var(--text-muted)] mb-1.5">
-              So sieht das LLM lange deutsche Zusammensetzungen (Subword-Chips):
+              Heuristische 4-Zeichen-Subword-Vorschau (zeigt, wie LLMs lange Zusammensetzungen aufteilen):
             </p>
             <div className="flex flex-wrap gap-1">
               {tokens.length > 0 ? (
@@ -200,6 +200,11 @@ export function TokenTempLab() {
               </div>
             ))}
           </div>
+
+          <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+            Hinweis 2026: Moderne Reasoning-Modelle (Gemini 3.5+/4, Claude 4.7+/5.x, GPT-6.x) schränken{' '}
+            <code>temperature</code> ein oder streichen ihn — Konstanz steuerst du dort über Reasoning-Effort und strenge JSON-Schemas.
+          </p>
         </div>
       </div>
     </div>
