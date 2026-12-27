@@ -7,7 +7,10 @@ import {
   Position,
   ReactFlow,
   ReactFlowProvider,
+  useNodesInitialized,
+  useNodesState,
   useReactFlow,
+  useUpdateNodeInternals,
   type Edge,
   type Node,
   type NodeProps,
@@ -27,7 +30,7 @@ import {
   Sparkles,
   Unlock,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { MODULES, MODULE_MAP, TIER_META } from '../../shared/curriculum/index.ts';
 import {
   getDependents,
@@ -196,13 +199,123 @@ const NODE_TYPES = {
   skillNode: SkillNodeCard,
 };
 
-function FitViewOnTrigger({ trigger }: { trigger: number }) {
+const DEFAULT_NODE_WIDTH = 235;
+const DEFAULT_NODE_HEIGHT = 112;
+const ALL_MODULE_IDS = MODULES.map((m) => m.id);
+const FIT_VIEW_OPTIONS = { padding: 0.14, includeHiddenNodes: true } as const;
+
+interface ModuleMetaEntry {
+  status: MasteryStatus;
+  memoryStrength: number;
+  isZpd: boolean;
+}
+
+function doesModuleMatchFilter(
+  mod: CurriculumModule,
+  meta: ModuleMetaEntry | undefined,
+  focusFilter: FocusFilter,
+  tierFilter: TierNumber | 'all'
+): boolean {
+  if (tierFilter !== 'all' && mod.tier !== tierFilter) return false;
+  if (!meta) return true;
+  if (focusFilter === 'all') return true;
+  if (focusFilter === 'zpd') return meta.isZpd || meta.status === 'open' || meta.status === 'review';
+  return meta.status === focusFilter;
+}
+
+function createSkillNode(
+  mod: CurriculumModule,
+  meta: ModuleMetaEntry,
+  selectedModuleId: ModuleId,
+  visible: boolean,
+  prev?: SkillFlowNode
+): SkillFlowNode {
+  const isSelected = selectedModuleId === mod.id;
+  const dimmed = !visible;
+  if (
+    prev &&
+    prev.data.status === meta.status &&
+    prev.data.memoryStrength === meta.memoryStrength &&
+    prev.data.isZpd === meta.isZpd &&
+    prev.data.isSelected === isSelected &&
+    prev.data.dimmed === dimmed
+  ) {
+    return prev;
+  }
+  return {
+    ...(prev ?? {}),
+    id: mod.id,
+    type: 'skillNode' as const,
+    position: { x: mod.layout.x, y: mod.layout.y },
+    initialWidth: DEFAULT_NODE_WIDTH,
+    initialHeight: DEFAULT_NODE_HEIGHT,
+    draggable: false,
+    data: {
+      module: mod,
+      status: meta.status,
+      memoryStrength: meta.memoryStrength,
+      isZpd: meta.isZpd,
+      isSelected,
+      dimmed,
+    },
+  };
+}
+
+function GraphViewportController({
+  trigger,
+  userInteractedRef,
+}: {
+  trigger: number;
+  userInteractedRef: RefObject<boolean>;
+}) {
   const { fitView } = useReactFlow();
+  const nodesInitialized = useNodesInitialized();
+  const updateNodeInternals = useUpdateNodeInternals();
+  const hasFittedAfterInitRef = useRef(false);
+
+  // Recovery for Safari/WebKit or View Transition races where ResizeObserver misses mount tick
+  useEffect(() => {
+    if (nodesInitialized) return;
+    const rafId = window.requestAnimationFrame(() => {
+      updateNodeInternals(ALL_MODULE_IDS);
+    });
+    const t1 = window.setTimeout(() => {
+      updateNodeInternals(ALL_MODULE_IDS);
+    }, 140);
+    const t2 = window.setTimeout(() => {
+      updateNodeInternals(ALL_MODULE_IDS);
+      if (!userInteractedRef.current && !hasFittedAfterInitRef.current) {
+        void fitView({ padding: 0.14, duration: 0, includeHiddenNodes: true });
+      }
+    }, 360);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [nodesInitialized, updateNodeInternals, fitView, userInteractedRef]);
+
+  // Fit accurately to actual container size once ResizeObserver has measured all nodes
+  useEffect(() => {
+    if (!nodesInitialized || hasFittedAfterInitRef.current || userInteractedRef.current) return;
+    hasFittedAfterInitRef.current = true;
+    const rafId = window.requestAnimationFrame(() => {
+      void fitView({ padding: 0.14, duration: 0, includeHiddenNodes: true });
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [nodesInitialized, fitView, userInteractedRef]);
+
+  // Explicit "Ansicht einpassen" button
   useEffect(() => {
     if (trigger > 0) {
-      fitView({ padding: 0.16, duration: prefersReducedMotion() ? 0 : 260 });
+      void fitView({
+        padding: 0.16,
+        duration: prefersReducedMotion() ? 0 : 260,
+        includeHiddenNodes: true,
+      });
     }
   }, [fitView, trigger]);
+
   return null;
 }
 
@@ -231,6 +344,13 @@ export function SkillGraphView({
   const [viewMode, setViewMode] = useState<'graph' | 'list'>('graph');
   const [fitTrigger, setFitTrigger] = useState(0);
   const [renderedTheme, setRenderedTheme] = useState<'light' | 'dark'>(() => resolveTheme());
+  const userInteractedRef = useRef(false);
+
+  useEffect(() => {
+    if (viewMode === 'graph') {
+      userInteractedRef.current = false;
+    }
+  }, [viewMode]);
 
   useEffect(() => {
     setRenderedTheme(resolveTheme());
@@ -243,10 +363,7 @@ export function SkillGraphView({
   const zpdModuleId = useMemo(() => getNextZpdModule(progress), [progress]);
 
   const moduleMetaMap = useMemo(() => {
-    const map = new Map<
-      ModuleId,
-      { status: MasteryStatus; memoryStrength: number; isZpd: boolean }
-    >();
+    const map = new Map<ModuleId, ModuleMetaEntry>();
     for (const m of MODULES) {
       const state = getModuleState(progress, m.id);
       const status = getModuleStatus(m.id, progress);
@@ -260,35 +377,39 @@ export function SkillGraphView({
     return map;
   }, [progress, zpdModuleId]);
 
-  const matchesFilter = (mod: CurriculumModule): boolean => {
-    if (tierFilter !== 'all' && mod.tier !== tierFilter) return false;
-    const meta = moduleMetaMap.get(mod.id);
-    if (!meta) return true;
-    if (focusFilter === 'all') return true;
-    if (focusFilter === 'zpd') return meta.isZpd || meta.status === 'open' || meta.status === 'review';
-    return meta.status === focusFilter;
-  };
+  const matchesFilter = (mod: CurriculumModule): boolean =>
+    doesModuleMatchFilter(mod, moduleMetaMap.get(mod.id), focusFilter, tierFilter);
 
-  const nodes: SkillFlowNode[] = useMemo(() => {
-    return MODULES.map((mod) => {
+  const [initialNodes] = useState<SkillFlowNode[]>(() =>
+    MODULES.map((mod) => {
       const meta = moduleMetaMap.get(mod.id)!;
-      const visible = matchesFilter(mod);
-      return {
-        id: mod.id,
-        type: 'skillNode',
-        position: { x: mod.layout.x, y: mod.layout.y },
-        data: {
-          module: mod,
-          status: meta.status,
-          memoryStrength: meta.memoryStrength,
-          isZpd: meta.isZpd,
-          isSelected: selectedModuleId === mod.id,
-          dimmed: !visible,
-        },
-        draggable: false,
-      };
+      return createSkillNode(
+        mod,
+        meta,
+        selectedModuleId,
+        doesModuleMatchFilter(mod, meta, focusFilter, tierFilter)
+      );
+    })
+  );
+
+  const [nodes, setNodes, onNodesChange] = useNodesState<SkillFlowNode>(initialNodes);
+
+  useEffect(() => {
+    setNodes((prevNodes) => {
+      const prevById = new Map<string, SkillFlowNode>();
+      for (const n of prevNodes) prevById.set(n.id, n);
+      let changed = prevNodes.length !== MODULES.length;
+      const nextNodes = MODULES.map((mod, idx) => {
+        const meta = moduleMetaMap.get(mod.id)!;
+        const visible = doesModuleMatchFilter(mod, meta, focusFilter, tierFilter);
+        const prev = prevById.get(mod.id);
+        const next = createSkillNode(mod, meta, selectedModuleId, visible, prev);
+        if (next !== prevNodes[idx]) changed = true;
+        return next;
+      });
+      return changed ? nextNodes : prevNodes;
     });
-  }, [moduleMetaMap, selectedModuleId, focusFilter, tierFilter]);
+  }, [moduleMetaMap, selectedModuleId, focusFilter, tierFilter, setNodes]);
 
   const edges: Edge[] = useMemo(() => {
     const reduce = prefersReducedMotion();
@@ -462,16 +583,29 @@ export function SkillGraphView({
               </button>
             </div>
             <div className="h-[440px] sm:h-[580px] lg:h-[680px] w-full">
-              <ReactFlowProvider>
+              <ReactFlowProvider
+                initialNodes={nodes}
+                initialEdges={edges}
+                initialWidth={860}
+                initialHeight={680}
+                initialMinZoom={0.3}
+                initialMaxZoom={1.5}
+                fitView
+                initialFitViewOptions={FIT_VIEW_OPTIONS}
+              >
                 <ReactFlow
                   nodes={nodes}
                   edges={edges}
+                  onNodesChange={onNodesChange}
                   nodeTypes={NODE_TYPES}
                   forceColorMode={renderedTheme}
                   onNodeClick={(_evt, node) => onSelectModule(node.id as ModuleId)}
                   onNodeDoubleClick={(_evt, node) => onOpenLesson(node.id as ModuleId)}
+                  onMoveStart={(event) => {
+                    if (event) userInteractedRef.current = true;
+                  }}
                   fitView
-                  fitViewOptions={{ padding: 0.14 }}
+                  fitViewOptions={FIT_VIEW_OPTIONS}
                   minZoom={0.3}
                   maxZoom={1.5}
                   nodesDraggable={false}
@@ -492,7 +626,10 @@ export function SkillGraphView({
                       return renderedTheme === 'dark' ? '#a69f92' : '#8c8578';
                     }}
                   />
-                  <FitViewOnTrigger trigger={fitTrigger} />
+                  <GraphViewportController
+                    trigger={fitTrigger}
+                    userInteractedRef={userInteractedRef}
+                  />
                 </ReactFlow>
               </ReactFlowProvider>
             </div>

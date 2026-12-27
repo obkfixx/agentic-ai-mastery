@@ -95,7 +95,10 @@ export function Header({
             >
               <span
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold tracking-tight text-white shadow-sm"
-                style={{ background: 'linear-gradient(135deg, var(--md-sys-color-primary), #0891b2)' }}
+                style={{
+                  background:
+                    'linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-primary-ledge))',
+                }}
               >
                 AI
               </span>
