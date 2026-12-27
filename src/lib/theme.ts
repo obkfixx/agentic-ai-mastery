@@ -12,27 +12,27 @@ export interface M3SeedThemeOption {
 export const M3_SEED_THEMES: M3SeedThemeOption[] = [
   {
     id: 'google-blue',
-    label: 'Google Blau',
-    previewHex: '#0b57d0',
-    darkPreviewHex: '#a8c7fa',
+    label: 'Kobalt Blau',
+    previewHex: '#2563eb',
+    darkPreviewHex: '#4f8bff',
   },
   {
     id: 'sage-green',
-    label: 'Salbei Grün',
-    previewHex: '#1e6b3f',
-    darkPreviewHex: '#89d6a3',
+    label: 'Smaragd Grün',
+    previewHex: '#059669',
+    darkPreviewHex: '#34d399',
   },
   {
     id: 'ocean-teal',
-    label: 'Ozean Petrol',
-    previewHex: '#006874',
-    darkPreviewHex: '#4fd8eb',
+    label: 'Ozean Cyan',
+    previewHex: '#0891b2',
+    darkPreviewHex: '#22d3ee',
   },
   {
     id: 'terracotta',
-    label: 'Terrakotta',
-    previewHex: '#9a4522',
-    darkPreviewHex: '#ffb598',
+    label: 'Korall Orange',
+    previewHex: '#ea4c23',
+    darkPreviewHex: '#ff6b42',
   },
 ];
 
@@ -41,6 +41,8 @@ const SEED_STORAGE_KEY = 'm3-seed-theme';
 const VALID_SEEDS = new Set<string>(M3_SEED_THEMES.map((t) => t.id));
 const listeners = new Set<() => void>();
 let initialized = false;
+let memoryThemePref: ThemePreference | null = null;
+let memorySeedTheme: M3SeedTheme | null = null;
 
 export function getSystemTheme(): ResolvedTheme {
   if (typeof window === 'undefined' || !window.matchMedia) return 'light';
@@ -48,9 +50,13 @@ export function getSystemTheme(): ResolvedTheme {
 }
 
 export function getStoredThemePreference(): ThemePreference {
+  if (memoryThemePref) return memoryThemePref;
   try {
     const val = localStorage.getItem(STORAGE_KEY);
-    if (val === 'light' || val === 'dark') return val;
+    if (val === 'light' || val === 'dark') {
+      memoryThemePref = val;
+      return val;
+    }
   } catch {
     // Ignore storage block
   }
@@ -63,10 +69,12 @@ export function resolveTheme(pref = getStoredThemePreference()): ResolvedTheme {
 }
 
 export function getStoredSeedTheme(): M3SeedTheme {
+  if (memorySeedTheme) return memorySeedTheme;
   try {
     const val = localStorage.getItem(SEED_STORAGE_KEY);
     if (val && VALID_SEEDS.has(val)) {
-      return val as M3SeedTheme;
+      memorySeedTheme = val as M3SeedTheme;
+      return memorySeedTheme;
     }
   } catch {
     // Ignore storage block
@@ -81,6 +89,7 @@ function applySeedDataset(seed: M3SeedTheme): void {
 }
 
 export function setSeedTheme(seed: M3SeedTheme): void {
+  memorySeedTheme = seed;
   try {
     localStorage.setItem(SEED_STORAGE_KEY, seed);
   } catch {
@@ -98,6 +107,7 @@ function applyMetaContent(pref: ThemePreference): void {
 }
 
 export function setThemePreference(pref: ThemePreference): void {
+  memoryThemePref = pref;
   try {
     if (pref === 'system') {
       localStorage.removeItem(STORAGE_KEY);
@@ -141,6 +151,8 @@ export function initThemeListeners(): void {
 
   window.addEventListener('storage', (e) => {
     if (e.key === STORAGE_KEY || e.key === SEED_STORAGE_KEY || e.key === null) {
+      memoryThemePref = null;
+      memorySeedTheme = null;
       applyMetaContent(getStoredThemePreference());
       applySeedDataset(getStoredSeedTheme());
       notify();

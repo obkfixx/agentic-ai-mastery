@@ -5,10 +5,9 @@ import {
   Clock,
   RefreshCw,
   RotateCcw,
-  Sparkles,
   XCircle,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MODULE_MAP } from '../../shared/curriculum/index.ts';
 import { getDueReviewModules } from '../../shared/mastery.ts';
 import type { DiagnosticDrill, ModuleId, UserProgressPayload } from '../../shared/types.ts';
@@ -39,6 +38,15 @@ export function ReviewSessionView({
   const [correctCount, setCorrectCount] = useState(0);
 
   const dueModules = useMemo(() => getDueReviewModules(progress), [progress]);
+
+  useEffect(() => {
+    if (dueModules.length === 0) {
+      setSessionCards(null);
+      setCurrentIdx(0);
+      setSelectedOption(null);
+      setCorrectCount(0);
+    }
+  }, [dueModules.length]);
 
   const startSession = () => {
     const source = dueModules.slice(0, 5);
@@ -76,16 +84,15 @@ export function ReviewSessionView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       {/* Header & Controls */}
-      <section className="m3-card-elevated p-5 sm:p-6 space-y-4">
+      <section className="lms-card p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">
               FIRe Spaced Repetition (Fractional Implicit Repetition)
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
+            </p>
+            <h1 className="lms-fluid-h1 font-display font-semibold text-[var(--md-sys-color-on-surface)]">
               5-Minuten-Review-Session &amp; Erinnerungskurve
             </h1>
             <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
@@ -98,24 +105,29 @@ export function ReviewSessionView({
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               +7 Tage Decay simulieren
             </button>
-            {progress.simulatedDaysOffset > 0 && (
-              <button type="button" onClick={onResetSimulation} className="m3-btn-outlined text-xs">
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Zeitraffer zurücksetzen (+{progress.simulatedDaysOffset} Tage)
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onResetSimulation}
+              disabled={progress.simulatedDaysOffset <= 0}
+              className="m3-btn-outlined text-xs tabular-nums disabled:opacity-40"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              {progress.simulatedDaysOffset > 0
+                ? `Reset (+${progress.simulatedDaysOffset}d)`
+                : 'Reset'}
+            </button>
           </div>
         </div>
 
         {dueModules.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4">
-            <div className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+            <div className="text-sm tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
               <strong className="text-[var(--md-sys-color-on-surface)]">
                 {dueModules.filter((d) => d.isDue).length} fällige/schwächere Module
               </strong>{' '}
               von {dueModules.length} bereits gemeisterten Modulen im Speicher.
             </div>
-            <button type="button" onClick={startSession} className="m3-btn-filled text-sm">
+            <button type="button" onClick={startSession} className="m3-btn-filled text-sm tabular-nums">
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               5-Minuten-Review starten ({Math.min(5, dueModules.length)} Karten)
             </button>
@@ -127,7 +139,7 @@ export function ReviewSessionView({
       {activeCard && (
         <section
           aria-label="Aktive Review-Karte"
-          className="rounded-2xl border-2 border-[var(--accent)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-md)] space-y-4"
+          className="rounded-2xl border-2 border-[var(--accent)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <div className="flex items-center gap-2">
@@ -138,7 +150,7 @@ export function ReviewSessionView({
                 {MODULE_MAP[activeCard.moduleId]?.shortTitle}
               </span>
             </div>
-            <span className="font-mono text-xs font-semibold text-[var(--text-muted)]">
+            <span className="font-mono text-xs font-semibold tabular-nums text-[var(--text-muted)]">
               Karte {currentIdx + 1} / {sessionCards!.length}
             </span>
           </div>
@@ -175,7 +187,7 @@ export function ReviewSessionView({
                     <span className="font-medium text-[var(--text-primary)]">{opt.label}</span>
                   </div>
                   {showReveal && (picked || isCorrectOpt) && (
-                    <p className="mt-2 ml-6 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-2 sm:ml-6 text-xs text-[var(--text-secondary)]">
                       {opt.rationale}
                     </p>
                   )}
@@ -184,36 +196,42 @@ export function ReviewSessionView({
             })}
           </div>
 
-          {selectedOption !== null && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
-              <div className="flex items-center gap-2 text-xs font-semibold">
-                {selectedOption === activeCard.drill.correctOptionId ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4 text-[var(--status-mastered)]" aria-hidden="true" />
-                    <span className="text-[var(--status-mastered)]">
-                      Erinnerung aufgefrischt (+32 % Boost): {activeCard.drill.takeaway}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="h-4 w-4 text-[var(--status-review)]" aria-hidden="true" />
-                    <span className="text-[var(--status-review)]">
-                      Merksatz wiederholt: {activeCard.drill.takeaway}
-                    </span>
-                  </>
-                )}
-              </div>
+          <div className="min-h-[3.5rem] flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
+            {selectedOption !== null ? (
+              <>
+                <div className="flex items-center gap-2 text-xs font-semibold min-w-0 flex-1">
+                  {selectedOption === activeCard.drill.correctOptionId ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--status-mastered)]" aria-hidden="true" />
+                      <span className="text-[var(--status-mastered)]">
+                        Erinnerung aufgefrischt (+32 % Boost): {activeCard.drill.takeaway}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-4 w-4 shrink-0 text-[var(--status-review)]" aria-hidden="true" />
+                      <span className="text-[var(--status-review)]">
+                        Merksatz wiederholt: {activeCard.drill.takeaway}
+                      </span>
+                    </>
+                  )}
+                </div>
 
-              <button
-                type="button"
-                onClick={handleNextCard}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)]"
-              >
-                {currentIdx + 1 >= sessionCards!.length ? 'Session abschließen' : 'Nächste Karte'}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={handleNextCard}
+                  className="m3-btn-filled text-xs shrink-0"
+                >
+                  {currentIdx + 1 >= sessionCards!.length ? 'Session abschließen' : 'Nächste Karte'}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <p className="text-xs text-[var(--text-muted)]">
+                Wähle eine Antwort, um deine Erinnerungsstärke aufzufrischen.
+              </p>
+            )}
+          </div>
         </section>
       )}
 
@@ -225,7 +243,7 @@ export function ReviewSessionView({
               <h2 className="text-base font-semibold text-[var(--status-mastered)]">
                 5-Minuten-Review-Session abgeschlossen!
               </h2>
-              <p className="text-sm text-[var(--text-primary)]">
+              <p className="text-sm tabular-nums text-[var(--text-primary)]">
                 Ergebnis: <strong>{correctCount}</strong> von <strong>{sessionCards!.length}</strong> Karten direkt sicher beantwortet. Die Erinnerungsstärke wurde aktualisiert.
               </p>
             </div>
@@ -233,7 +251,7 @@ export function ReviewSessionView({
           <button
             type="button"
             onClick={() => setSessionCards(null)}
-            className="rounded-xl border border-[var(--status-mastered)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)]"
+            className="m3-btn-outlined bg-[var(--bg-surface)] text-xs"
           >
             Übersicht anzeigen
           </button>
@@ -241,7 +259,7 @@ export function ReviewSessionView({
       )}
 
       {/* Memory Health Overview */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+      <section className="lms-card p-5 sm:p-6 space-y-4">
         <h2 className="text-base font-semibold text-[var(--text-primary)]">
           Gedächtnis-Status deiner gemeisterten Module
         </h2>
@@ -249,12 +267,12 @@ export function ReviewSessionView({
         {dueModules.length === 0 ? (
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 text-center space-y-3">
             <p className="text-sm text-[var(--text-secondary)]">
-              Du hast noch kein Modul als <strong>Mastered</strong> abgeschlossen. Starte im Lernstudio bei B1 oder lade im Startbanner einen Demo-Stand, um FIRe live zu testen.
+              Du hast noch kein Modul als <strong>Mastered</strong> abgeschlossen. Starte im Lernstudio bei B1 oder lade im Konto-Dialog einen Demo-Stand, um FIRe live zu testen.
             </p>
             <button
               type="button"
               onClick={() => onOpenModule('B1')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)]"
+              className="m3-btn-filled text-xs"
             >
               Modul B1 öffnen
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -274,7 +292,7 @@ export function ReviewSessionView({
                       {item.moduleId} · {mod?.shortTitle}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                      className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
                         item.status === 'review'
                           ? 'bg-[var(--status-review-soft)] text-[var(--status-review)]'
                           : 'bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
@@ -286,9 +304,9 @@ export function ReviewSessionView({
 
                   <div className="h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-[width] duration-200"
+                      className="h-full w-full origin-left rounded-full motion-safe:transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                       style={{
-                        width: `${item.memoryStrength}%`,
+                        transform: `scaleX(${item.memoryStrength / 100})`,
                         backgroundColor:
                           item.status === 'review'
                             ? 'var(--status-review)'

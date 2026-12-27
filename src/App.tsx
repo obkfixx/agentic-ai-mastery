@@ -1,4 +1,4 @@
-import { CheckCircle2, Info, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   getDeepProgressStats,
@@ -11,6 +11,7 @@ import { AuthAndDataDialog } from './components/AuthAndDataDialog.tsx';
 import { CommandSearchDialog } from './components/CommandSearchDialog.tsx';
 import { GlossaryView } from './components/GlossaryView.tsx';
 import { Header, type AppView } from './components/Header.tsx';
+import { LessonScrollProgress } from './components/LessonScrollProgress.tsx';
 import { LessonStudio, type StudioStep } from './components/LessonStudio.tsx';
 import { QuickDefinePopover } from './components/QuickDefinePopover.tsx';
 import { ReviewSessionView } from './components/ReviewSessionView.tsx';
@@ -18,6 +19,7 @@ import { SkillGraphView } from './components/SkillGraphView.tsx';
 import { StarterBanner } from './components/StarterBanner.tsx';
 import { useLearningState } from './hooks/useLearningState.ts';
 import { useQuickDefine } from './hooks/useQuickDefine.ts';
+import { runViewTransition } from './lib/viewTransition.ts';
 
 export default function App() {
   const state = useLearningState();
@@ -29,6 +31,7 @@ export default function App() {
   const [highlightedTermId, setHighlightedTermId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const accessLocked = state.accessGateRequired && !state.accessUnlocked;
 
   const stats = useMemo(() => getMasteryStats(state.progress), [state.progress]);
   const deepStats = useMemo(() => getDeepProgressStats(state.progress), [state.progress]);
@@ -49,30 +52,50 @@ export default function App() {
   }, [activeView, selectedModuleId]);
 
   useEffect(() => {
+    if (accessLocked && searchOpen) {
+      setSearchOpen(false);
+    }
+  }, [accessLocked, searchOpen]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        if (accessLocked) return;
         setSearchOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, [accessLocked]);
+
+  const changeView = useCallback((view: AppView) => {
+    runViewTransition(() => {
+      setActiveView(view);
+    });
   }, []);
 
   const openModuleInStudio = useCallback(
     (moduleId: ModuleId, initialStep: StudioStep = 1) => {
-      setSelectedModuleId(moduleId);
-      setStudioInitialStep(initialStep);
-      state.setLastVisitedModule(moduleId);
-      setActiveView('studio');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      runViewTransition(
+        () => {
+          setSelectedModuleId(moduleId);
+          setStudioInitialStep(initialStep);
+          state.setLastVisitedModule(moduleId);
+          setActiveView('studio');
+        },
+        'main-content',
+        { resetScroll: true }
+      );
     },
     [state]
   );
 
   const openGlossaryTerm = useCallback((termId: string) => {
-    setHighlightedTermId(termId);
-    setActiveView('glossary');
+    runViewTransition(() => {
+      setHighlightedTermId(termId);
+      setActiveView('glossary');
+    });
   }, []);
 
   return (
@@ -81,16 +104,21 @@ export default function App() {
         Zum Hauptinhalt springen
       </a>
 
+      {(activeView === 'studio' || activeView === 'review') && <LessonScrollProgress />}
+
       <Header
         activeView={activeView}
-        onChangeView={setActiveView}
+        onChangeView={changeView}
         dueReviewCount={dueReviewCount}
         masteredCount={stats.mastered}
         totalCount={stats.total}
         activeModuleId={selectedModuleId}
         user={state.user}
         syncStatus={state.syncStatus}
-        onOpenSearch={() => setSearchOpen(true)}
+        accessLocked={accessLocked}
+        onOpenSearch={() => {
+          if (!accessLocked) setSearchOpen(true);
+        }}
         onOpenAccountModal={() => setAccountOpen(true)}
       />
 
@@ -102,7 +130,7 @@ export default function App() {
         {activeView === 'graph' && state.progress.isDemoMode && (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--md-sys-color-warning)] bg-[var(--md-sys-color-warning-container)]/60 px-5 py-3.5 text-xs sm:text-sm"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-warning)] bg-[var(--md-sys-color-warning-container)]/60 px-5 py-3.5 text-xs sm:text-sm"
           >
             <div className="flex items-center gap-2.5 text-[var(--md-sys-color-on-surface)]">
               <Info
@@ -141,7 +169,7 @@ export default function App() {
             onExportJson={state.handleExportJson}
             onImportJson={state.handleImportJson}
             onDismiss={state.dismissOnboarding}
-            onShowError={(msg) => window.alert(msg)}
+            onShowError={(msg) => state.showToast('Import fehlgeschlagen', msg, 'warning')}
           />
         )}
 
@@ -203,7 +231,7 @@ export default function App() {
       <footer className="border-t border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] py-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
           <span>
-            Privater Lernbereich · Agentic AI Mastery · Transformation-Manager-Curriculum (19 Module · 19 Labs &amp; Tech-Dialoge · Verifizierte Primärquellen · Material Design 3)
+            Privater Lernbereich · Agentic AI Mastery · Transformation-Manager-Curriculum (19 Module · 19 Labs &amp; Tech-Dialoge · Verifizierte Primärquellen)
           </span>
           <span>
             <button
@@ -222,11 +250,16 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-4 shadow-[var(--md-sys-elevation-3)] flex items-start gap-3"
+          className="studio-toast fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-4 shadow-[var(--md-sys-elevation-3)] flex items-start gap-3"
         >
           {state.toast.tone === 'success' ? (
             <CheckCircle2
               className="h-5 w-5 shrink-0 text-[var(--md-sys-color-tertiary)]"
+              aria-hidden="true"
+            />
+          ) : state.toast.tone === 'warning' ? (
+            <AlertTriangle
+              className="h-5 w-5 shrink-0 text-[var(--md-sys-color-warning)]"
               aria-hidden="true"
             />
           ) : (
@@ -236,11 +269,11 @@ export default function App() {
             />
           )}
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+            <p className="text-sm font-semibold break-words text-[var(--md-sys-color-on-surface)]">
               {state.toast.title}
             </p>
             {state.toast.detail && (
-              <p className="mt-0.5 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+              <p className="mt-0.5 text-xs leading-relaxed break-words text-[var(--md-sys-color-on-surface-variant)]">
                 {state.toast.detail}
               </p>
             )}
@@ -249,7 +282,7 @@ export default function App() {
             type="button"
             onClick={state.dismissToast}
             aria-label="Hinweis schließen"
-            className="text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

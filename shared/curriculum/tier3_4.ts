@@ -9,7 +9,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     shortTitle: 'Tool-Use & MCP',
     subtitle: 'Wie KI sicher Werkzeuge nutzt — vom einheitlichen USB-C-Stecker (MCP) bis zum Prinzip minimaler Rechte.',
     durationMinutes: 24,
-    prerequisites: ['F2', 'F3'],
+    prerequisites: ['F2', 'F3', 'W2'],
     layout: { x: 110, y: 1165 },
     labId: 'mcp-permission-firewall',
     labTitle: 'Security-Spiel: MCP-Rechte-Firewall (Least Privilege)',
@@ -23,7 +23,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'MCP ist die einheitliche USB-C-Buchse, damit nicht jedes Gerät ein eigenes Spezialkabel braucht. Least Privilege ist der Besucherausweis: Er öffnet nur genau den einen Besprechungsraum, nicht das Lager oder den Tresor.',
     },
-    keyTerms: ['mcp', 'a2a', 'computer-use', 'nhi-agent-iam', 'api', 'least-privilege', 'acl-rbac', 'io-kontrakt'],
+    keyTerms: ['mcp', 'a2a', 'computer-use', 'nhi-agent-iam', 'api', 'least-privilege', 'acl-rbac', 'io-kontrakt', 'json', 'prompt-injection'],
     framework: {
       title: 'Das 4-Schichten-Modell für sichere KI-Tools',
       summary: 'So genehmigst du Tool-Anbindungen gegenüber IT-Security und Architektur-Board ohne Reibungsverlust.',
@@ -171,7 +171,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     shortTitle: 'Unit Economics & ROI',
     subtitle: 'Warum „wir sparen jedem Mitarbeitenden 10 Minuten“ bei keinem CFO durchgeht — und wie man echten Hebel rechnet.',
     durationMinutes: 24,
-    prerequisites: ['W1', 'W3'],
+    prerequisites: ['W1', 'W3', 'W2'],
     layout: { x: 590, y: 1165 },
     labId: 'cfo-roi',
     labTitle: 'Mini-Lab: CFO Business-Case- & Unit-Economics-Rechner',
@@ -501,7 +501,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     labTitle: 'Compliance-Spiel: EU AI Act & Betriebsrat-Triage',
     plainExplanation: [
       'Im europäischen Raum scheitern KI-Projekte selten an fehlenden Ideen, sondern oft auf den letzten Metern an einem späten „Stopp!“ von Datenschutz, IT-Security oder Betriebsrat. Kluge Transformationsführung holt diese Stakeholder von Tag 1 als Ermöglicher an den Tisch — nicht erst drei Tage vor Go-Live.',
-      'Der EU AI Act ordnet KI-Anwendungen nach Schadenrisiko ein — mit gestaffelten Pflichtfristen: Verbotene Praktiken (z. B. Social Scoring) und die Pflicht zur KI-Kompetenz im Team (Art. 4 AI Literacy) gelten bereits seit Februar 2025, Transparenz- und GPAI-Regeln seit August 2025 und strenge Pflichten für Hochrisiko-Systeme nach Anhang III (z. B. Recruiting-Filter, Leistungsbewertung, Kreditscoring) ab August 2026.',
+      'Der EU AI Act (VO 2024/1689, geändert durch das Digital Omnibus on AI vom 27.07.2026) ordnet KI nach Schadenrisiko mit gestaffelten Fristen ein: Verbotene Praktiken (Art. 5) und Art. 4 AI Literacy gelten seit Februar 2025, GPAI-Regeln seit August 2025, Art.-50-Transparenzpflichten und nationale Aufsicht seit August 2026 sowie verschärfte Deepfake-/CSAM-Verbote seit Dezember 2026. Die strengen Hochrisiko-Pflichten nach Anhang III (z. B. Recruiting-Filter, Leistungsbewertung, Kreditscoring) wurden per Digital Omnibus auf den 2. Dezember 2027 verschoben (Anhang I: 2. August 2028).',
       'In Deutschland kommt zentral das Thema Betriebsrat (§ 87 Abs. 1 Nr. 6 BetrVG) hinzu, sobald KI-Systeme potenziell Leistungs- oder Verhaltenskontrolle ermöglichen. Und schließlich gilt für Shadow AI: Verbote allein helfen nicht — Mitarbeitende nutzen private Bots heimlich weiter, solange kein sicheres, leicht bedienbares Firmen-Tool bereitsteht.',
     ],
     analogy: {
@@ -509,14 +509,14 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Der EU AI Act verbietet nicht das Autofahren, sondern stuft nach Risiko ab: Für ein Fahrrad reicht das Licht; ein Gefahrgut-LKW braucht Fahrtenschreiber, Spezialschein und jährliche Hauptuntersuchung.',
     },
-    keyTerms: ['eu-ai-act', 'ai-literacy', 'zero-data-retention', 'open-weight', 'nhi-agent-iam', 'dual-llm-quarantine', 'shadow-ai', 'acl-rbac', 'defense-in-depth'],
+    keyTerms: ['eu-ai-act', 'ai-literacy', 'zero-data-retention', 'open-weight', 'nhi-agent-iam', 'dual-llm-quarantine', 'shadow-ai', 'acl-rbac', 'defense-in-depth', 'hitl-hotl', 'least-privilege', 'prompt-injection'],
     framework: {
       title: 'DACH Governance-Fast-Track für Transformation Leads',
       summary: 'Recht, Mitbestimmung und Geschwindigkeit verbinden statt gegeneinander auszuspielen.',
       pillars: [
         {
           title: '1. EU AI Act Schnell-Triage & Art. 4 AI Literacy',
-          description: 'Use Case ab Tag 1 einstufen (Verboten? Hochrisiko? Transparenz?) und die seit 2025 verpflichtende KI-Kompetenzschulung (AI Literacy) dokumentiert nachweisen.',
+          description: 'Use Case ab Tag 1 einstufen (Verboten? Hochrisiko Anhang III ab 12/2027? Transparenz Art. 50 seit 08/2026?) und KI-Kompetenz (Art. 4, seit 08/2026 behördlich beaufsichtigt — ohne starres Pflichtniveau nach Digital Omnibus) praxisnah dokumentieren.',
           pmTakeaway: 'Wave-1-Fokus auf begrenztes/minimales Risiko spart Monate Audit-Vorlauf.',
         },
         {
@@ -657,7 +657,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     shortTitle: 'Multi-Agent Patterns',
     subtitle: 'Wann mehrere spezialisierte Rollen besser als ein Alleskönner-Agent sind — und welche fünf Baupläne sich bewährt haben.',
     durationMinutes: 28,
-    prerequisites: ['A2', 'W3'],
+    prerequisites: ['A2', 'W3', 'G1'],
     layout: { x: 170, y: 1500 },
     labId: 'multi-agent-architect',
     labTitle: 'Mini-Lab: Interaktiver Multi-Agent- & Workflow-Architekt',
@@ -671,7 +671,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Am Empfang sortiert die Triage-Stelle (Routing) den Fall. Blutbild und EKG laufen zeitgleich (Parallelization). Bei einem komplexen Befund koordiniert der Oberarzt Fachärzte (Orchestrator-Worker) und überträgt den Befund sauber im standardisierten Übergabebericht (Handoff).',
     },
-    keyTerms: ['multi-agent-patterns', 'agent-swarm-vs-workflow', 'agent-memory', 'handoff', 'a2a', 'pass-at-k-vs-pass-pow-k', 'reasoning-modelle', 'llm-as-a-judge', 'fehlerkette', 'evals', 'stop-rule'],
+    keyTerms: ['multi-agent-patterns', 'agent-swarm-vs-workflow', 'agent-loop', 'agent-memory', 'handoff', 'a2a', 'pass-at-k-vs-pass-pow-k', 'reasoning-modelle', 'llm-as-a-judge', 'fehlerkette', 'evals', 'stop-rule'],
     framework: {
       title: 'Die 5 Patterns im direkten Entscheidungsvergleich',
       summary: 'Immer das einfachste Pattern wählen, das das Fachproblem sauber löst.',
@@ -819,7 +819,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
     shortTitle: 'Production & Security',
     subtitle: 'Vom funktionierenden Prototyp zur robusten Unternehmenssoftware — inklusive Schutz vor manipulierten Dokumenten und Kosten-Explosion.',
     durationMinutes: 26,
-    prerequisites: ['A3', 'G1'],
+    prerequisites: ['A3', 'G1', 'G2'],
     layout: { x: 260, y: 1665 },
     labId: 'prompt-injection-defender',
     labTitle: 'Red-Team-Spiel: Prompt Injection vs. Defense-in-Depth',
@@ -833,7 +833,7 @@ export const TIER_3_4_MODULES: CurriculumModule[] = [
       description:
         'Defense-in-Depth bedeutet: Wer an der Pförtnerkontrolle vorbeikommt, scheitert noch an der Schlüsselkarte, der Code-Tür und der Kamera. Und der Circuit Breaker ist der FI-Schutzschalter im Keller, der bei Kurzschluss in Millisekunden abschaltet.',
     },
-    keyTerms: ['defense-in-depth', 'prompt-injection', 'dual-llm-quarantine', 'nhi-agent-iam', 'llm-gateway', 'observability', 'circuit-breaker', 'least-privilege'],
+    keyTerms: ['defense-in-depth', 'prompt-injection', 'dual-llm-quarantine', 'nhi-agent-iam', 'llm-gateway', 'observability', 'circuit-breaker', 'least-privilege', 'eu-ai-act', 'evals', 'stop-rule', 'zero-data-retention'],
     framework: {
       title: 'Die 4 Production-Readiness-Säulen vor Go-Live',
       summary: 'Kein produktiver KI-Launch ohne Nachweis über Sicherheit, Sichtbarkeit und Not-Aus.',

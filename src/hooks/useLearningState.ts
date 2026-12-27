@@ -62,6 +62,7 @@ export function useLearningState() {
   const syncTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const userRef = useRef<AuthUser | null>(null);
+  const progressRef = useRef<UserProgressPayload>(progress);
   userRef.current = user;
 
   const showToast = useCallback(
@@ -105,6 +106,7 @@ export function useLearningState() {
 
       if (me.user) {
         setUser(me.user);
+        userRef.current = me.user;
         if (me.accessUnlocked) {
           const { progress: serverProgress } = await api.getProgress();
           let resolvedProgress = serverProgress;
@@ -123,12 +125,14 @@ export function useLearningState() {
             );
           }
 
+          progressRef.current = resolvedProgress;
           setProgress(resolvedProgress);
           saveGuestProgress(resolvedProgress);
           setSyncStatus('synced');
         }
       } else {
         setUser(null);
+        userRef.current = null;
         setSyncStatus('guest');
       }
 
@@ -155,27 +159,35 @@ export function useLearningState() {
   }, [refreshSession]);
 
   const updateProgress = useCallback(
-    (updater: (prev: UserProgressPayload) => UserProgressPayload) => {
-      setProgress((prev) => {
-        const next = updater(prev);
-        saveGuestProgress(next);
+    (updater: (prev: UserProgressPayload) => UserProgressPayload): UserProgressPayload => {
+      const prev = progressRef.current;
+      const next = updater(prev);
+      if (next === prev) return prev;
+      progressRef.current = next;
+      setProgress(next);
+      saveGuestProgress(next);
 
-        if (userRef.current) {
-          setSyncStatus('syncing');
-          if (syncTimerRef.current) {
-            window.clearTimeout(syncTimerRef.current);
-          }
-          syncTimerRef.current = window.setTimeout(() => {
-            void api
-              .saveProgress(next)
-              .then(() => setSyncStatus('synced'))
-              .catch(() => setSyncStatus('error'));
-          }, 420);
-        } else {
-          setSyncStatus('guest');
+      if (userRef.current) {
+        setSyncStatus('syncing');
+        if (syncTimerRef.current) {
+          window.clearTimeout(syncTimerRef.current);
         }
-        return next;
-      });
+        syncTimerRef.current = window.setTimeout(() => {
+          syncTimerRef.current = null;
+          if (!userRef.current) return;
+          void api
+            .saveProgress(next)
+            .then(() => {
+              if (userRef.current) setSyncStatus('synced');
+            })
+            .catch(() => {
+              if (userRef.current) setSyncStatus('error');
+            });
+        }, 420);
+      } else {
+        setSyncStatus('guest');
+      }
+      return next;
     },
     []
   );
@@ -448,11 +460,17 @@ export function useLearningState() {
 
   const registerAccount = useCallback(
     async (params: { email: string; displayName: string; password: string }) => {
+      if (syncTimerRef.current) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
       const res = await api.register({
         ...params,
-        guestProgress: progress,
+        guestProgress: progressRef.current,
       });
+      userRef.current = res.user;
       setUser(res.user);
+      progressRef.current = res.progress;
       setProgress(res.progress);
       saveGuestProgress(res.progress);
       setSyncStatus('synced');
@@ -462,16 +480,22 @@ export function useLearningState() {
         'success'
       );
     },
-    [progress, showToast]
+    [showToast]
   );
 
   const loginAccount = useCallback(
     async (params: { email: string; password: string }) => {
+      if (syncTimerRef.current) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
       const res = await api.login({
         ...params,
-        guestProgress: progress,
+        guestProgress: progressRef.current,
       });
+      userRef.current = res.user;
       setUser(res.user);
+      progressRef.current = res.progress;
       setProgress(res.progress);
       saveGuestProgress(res.progress);
       setSyncStatus('synced');
@@ -481,11 +505,16 @@ export function useLearningState() {
         'success'
       );
     },
-    [progress, showToast]
+    [showToast]
   );
 
   const logoutAccount = useCallback(async () => {
+    if (syncTimerRef.current) {
+      window.clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
     await api.logout();
+    userRef.current = null;
     setUser(null);
     setSyncStatus('guest');
     showToast('Abgemeldet', 'Du lernst lokal im Gastmodus weiter.', 'info');
@@ -505,6 +534,7 @@ export function useLearningState() {
       coachModel,
       syncStatus,
       toast,
+      showToast,
       dismissToast,
       setLastVisitedModule,
       dismissOnboarding,
@@ -542,6 +572,7 @@ export function useLearningState() {
       coachModel,
       syncStatus,
       toast,
+      showToast,
       dismissToast,
       setLastVisitedModule,
       dismissOnboarding,
@@ -553,7 +584,6 @@ export function useLearningState() {
       markCodeChallengePassed,
       completeModule,
       markNeedsReview,
-      applyReviewDrillResult,
       applyReviewResult,
       simulateSevenDaysDecay,
       resetSimulation,

@@ -98,6 +98,8 @@ export function AuthAndDataDialog({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
+  const seedRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const [themePref, setThemePref] = useState<ThemePreference>(() =>
     getStoredThemePreference()
@@ -105,6 +107,10 @@ export function AuthAndDataDialog({
   const [sysTheme, setSysTheme] = useState<'light' | 'dark'>(() => getSystemTheme());
   const [seedTheme, setSeedThemeState] = useState<M3SeedTheme>(() => getStoredSeedTheme());
   const [renderedTheme, setRenderedTheme] = useState<'light' | 'dark'>(() => resolveTheme());
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [user?.avatarUrl]);
 
   useEffect(() => {
     return subscribeThemeChanges(() => {
@@ -148,6 +154,7 @@ export function AuthAndDataDialog({
 
   const handleAccessSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg(null);
     setSubmitting(true);
     try {
@@ -162,6 +169,7 @@ export function AuthAndDataDialog({
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg(null);
     setSubmitting(true);
     try {
@@ -174,6 +182,19 @@ export function AuthAndDataDialog({
       void closeDialogWithMotion(dialogRef.current);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Anmeldung fehlgeschlagen.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (submitting) return;
+    setErrorMsg(null);
+    setSubmitting(true);
+    try {
+      await onLogout();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Abmeldung fehlgeschlagen.');
     } finally {
       setSubmitting(false);
     }
@@ -192,6 +213,21 @@ export function AuthAndDataDialog({
     }
   };
 
+  const handleSeedKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    const total = M3_SEED_THEMES.length;
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % total;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + total) % total;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = total - 1;
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const target = M3_SEED_THEMES[nextIdx]!;
+      setSeedTheme(target.id);
+      seedRefs.current[nextIdx]?.focus();
+    }
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -200,17 +236,17 @@ export function AuthAndDataDialog({
       className="studio-dialog w-[min(34rem,calc(100vw-2rem))] rounded-2xl p-0 overflow-hidden"
     >
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-        <h1 id={titleId} className="text-base font-semibold text-[var(--text-primary)]">
+        <h2 id={titleId} className="text-base font-semibold text-[var(--text-primary)]">
           {mustUnlockGate
             ? 'Geschützter Lernbereich · Zugangscode'
             : 'Konto, Cloud-Sync & Einstellungen'}
-        </h1>
+        </h2>
         {!mustUnlockGate && (
           <button
             type="button"
             onClick={() => void closeDialogWithMotion(dialogRef.current)}
             aria-label="Dialog schließen"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -218,7 +254,10 @@ export function AuthAndDataDialog({
       </div>
 
       {mustUnlockGate ? (
-        <form onSubmit={(e) => void handleAccessSubmit(e)} className="p-5 space-y-4">
+        <form
+          onSubmit={(e) => void handleAccessSubmit(e)}
+          className="max-h-[min(80dvh,42rem)] overflow-y-auto p-5 space-y-4"
+        >
           <p className="text-sm text-[var(--text-secondary)]">
             Diese Instanz ist mit einem Team-Zugangscode (<span className="font-mono">APP_ACCESS_CODE</span>) geschützt. Bitte gib den Code ein, um fortzufahren.
           </p>
@@ -247,18 +286,19 @@ export function AuthAndDataDialog({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] disabled:opacity-60"
           >
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             {submitting ? 'Prüfe…' : 'Zugang freischalten'}
           </button>
         </form>
       ) : (
-        <div className="p-5 space-y-5">
+        <div className="max-h-[min(80dvh,42rem)] min-h-[24rem] overflow-y-auto p-5 space-y-5">
           {/* Mode Tabs */}
           <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[var(--bg-subtle)] p-1">
             <button
               type="button"
+              aria-pressed={tab === 'account'}
               onClick={() => {
                 setTab('account');
                 setErrorMsg(null);
@@ -273,6 +313,7 @@ export function AuthAndDataDialog({
             </button>
             <button
               type="button"
+              aria-pressed={tab === 'settings'}
               onClick={() => {
                 setTab('settings');
                 setErrorMsg(null);
@@ -291,11 +332,14 @@ export function AuthAndDataDialog({
             user ? (
               <div className="space-y-4">
                 <div className="rounded-xl border border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] p-4 flex items-start gap-3">
-                  {user.avatarUrl ? (
+                  {user.avatarUrl && !avatarError ? (
                     <img
                       src={user.avatarUrl}
                       alt=""
+                      width={40}
+                      height={40}
                       referrerPolicy="no-referrer"
+                      onError={() => setAvatarError(true)}
                       className="h-10 w-10 rounded-full border border-[var(--border-subtle)] object-cover shrink-0"
                     />
                   ) : (
@@ -319,10 +363,17 @@ export function AuthAndDataDialog({
                   </div>
                 </div>
 
+                {errorMsg && (
+                  <p role="alert" className="text-xs font-medium text-[var(--status-danger)]">
+                    {errorMsg}
+                  </p>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => void onLogout()}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--status-danger)] hover:text-[var(--status-danger)]"
+                  disabled={submitting}
+                  onClick={() => void handleLogout()}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--status-danger)] hover:text-[var(--status-danger)] disabled:opacity-60"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   Abmelden (weiter im Gastmodus)
@@ -371,7 +422,7 @@ export function AuthAndDataDialog({
                   </div>
                 ) : (
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3 text-xs text-[var(--text-secondary)]">
-                    <strong>Google / Gmail SSO:</strong> Sobald <code className="font-mono">GOOGLE_CLIENT_ID</code> und <code className="font-mono">GOOGLE_CLIENT_SECRET</code> in Railway gesetzt sind, erscheint hier der 1-Klick-Button „Mit Google / Gmail anmelden“.
+                    <strong>Google / Gmail SSO:</strong> Sobald <code className="font-mono">GOOGLE_CLIENT_ID</code> und <code className="font-mono">GOOGLE_CLIENT_SECRET</code> im Server-Environment gesetzt sind, erscheint hier der 1-Klick-Button „Mit Google / Gmail anmelden“.
                   </div>
                 )}
 
@@ -379,6 +430,7 @@ export function AuthAndDataDialog({
                   <div className="flex gap-2 text-xs font-semibold">
                     <button
                       type="button"
+                      aria-pressed={authMode === 'register'}
                       onClick={() => {
                         setAuthMode('register');
                         setErrorMsg(null);
@@ -393,6 +445,7 @@ export function AuthAndDataDialog({
                     </button>
                     <button
                       type="button"
+                      aria-pressed={authMode === 'login'}
                       onClick={() => {
                         setAuthMode('login');
                         setErrorMsg(null);
@@ -466,15 +519,19 @@ export function AuthAndDataDialog({
                           enterKeyHint="done"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 pr-10 text-sm text-[var(--text-primary)]"
+                          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 pr-12 text-sm text-[var(--text-primary)]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((s) => !s)}
                           aria-label={showPassword ? 'Passwort verbergen' : 'Passwort anzeigen'}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                          className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -488,7 +545,7 @@ export function AuthAndDataDialog({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)]"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] disabled:opacity-60"
                     >
                       <UserPlus className="h-4 w-4" aria-hidden="true" />
                       {submitting ? 'Erstelle Konto…' : 'Konto erstellen & Fortschritt sichern'}
@@ -528,15 +585,19 @@ export function AuthAndDataDialog({
                           enterKeyHint="done"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 pr-10 text-sm text-[var(--text-primary)]"
+                          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 pr-12 text-sm text-[var(--text-primary)]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((s) => !s)}
                           aria-label={showPassword ? 'Passwort verbergen' : 'Passwort anzeigen'}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                          className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -550,7 +611,7 @@ export function AuthAndDataDialog({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)]"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] disabled:opacity-60"
                     >
                       {submitting ? 'Melde an…' : 'Anmelden & Synchronisieren'}
                     </button>
@@ -585,9 +646,9 @@ export function AuthAndDataDialog({
                         type="button"
                         onClick={() => setThemePreference(opt.id)}
                         aria-pressed={active}
-                        className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-xs font-medium transition-colors ${
+                        className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-xs font-semibold transition-colors ${
                           active
-                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                         }`}
                       >
@@ -599,30 +660,35 @@ export function AuthAndDataDialog({
                 </div>
               </div>
 
-              {/* Material You Seed Theme Picker */}
+              {/* Akzentfarbe Picker */}
               <div className="space-y-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
-                  Material You Farbpalette
+                  Akzentfarbe
                 </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Material You Farbpalette">
-                  {M3_SEED_THEMES.map((opt) => {
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Akzentfarbe">
+                  {M3_SEED_THEMES.map((opt, idx) => {
                     const active = seedTheme === opt.id;
                     const hex = renderedTheme === 'dark' ? opt.darkPreviewHex : opt.previewHex;
                     return (
                       <button
                         key={opt.id}
+                        ref={(el) => {
+                          seedRefs.current[idx] = el;
+                        }}
                         type="button"
                         role="radio"
                         aria-checked={active}
+                        tabIndex={active ? 0 : -1}
                         onClick={() => setSeedTheme(opt.id)}
-                        className={`flex items-center gap-2 rounded-full border-2 px-3 py-2 text-xs font-medium transition-colors ${
+                        onKeyDown={(e) => handleSeedKeyDown(e, idx)}
+                        className={`flex items-center gap-2 rounded-full border-2 px-3 py-2 text-xs font-semibold transition-colors ${
                           active
-                            ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
+                            ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
                             : 'border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] text-[var(--md-sys-color-on-surface)] hover:border-[var(--md-sys-color-primary)]'
                         }`}
                       >
                         <span
-                          className="m3-seed-swatch inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-black/15"
+                          className="m3-seed-swatch inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)]"
                           style={{
                             backgroundColor: hex,
                             color: renderedTheme === 'dark' ? '#101418' : '#ffffff',
@@ -643,7 +709,7 @@ export function AuthAndDataDialog({
                   Lernstand &amp; Backup
                 </span>
 
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -701,7 +767,7 @@ export function AuthAndDataDialog({
               )}
 
               {/* Reset with confirmation */}
-              <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+              <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
                   <Database className="h-3.5 w-3.5" aria-hidden="true" />
                   Storage: {storageMode} · Coach: {coachProvider}
@@ -717,17 +783,26 @@ export function AuthAndDataDialog({
                     Fortschritt zurücksetzen
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onResetAll();
-                      setConfirmReset(false);
-                      void closeDialogWithMotion(dialogRef.current);
-                    }}
-                    className="rounded-lg bg-[var(--status-danger)] px-2.5 py-1 text-xs font-semibold text-white"
-                  >
-                    Wirklich komplett löschen
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
+                    >
+                      Abbrechen
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onResetAll();
+                        setConfirmReset(false);
+                        void closeDialogWithMotion(dialogRef.current);
+                      }}
+                      className="rounded-lg bg-[var(--status-danger)] px-2.5 py-1 text-xs font-semibold text-[var(--md-sys-color-on-error)]"
+                    >
+                      Wirklich komplett löschen
+                    </button>
+                  </div>
                 )}
               </div>
             </div>

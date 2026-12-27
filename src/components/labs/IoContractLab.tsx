@@ -120,7 +120,7 @@ export function IoContractLab() {
         <div className="flex items-center gap-2">
           <span className="text-xs text-[var(--text-muted)]">Kontrakt-Stabilität:</span>
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-mono font-bold ${
+            className={`rounded-full px-2.5 py-0.5 text-xs font-mono font-bold tabular-nums ${
               reliability >= 90
                 ? 'bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
                 : reliability >= 65
@@ -136,14 +136,14 @@ export function IoContractLab() {
       {/* Progress Meter */}
       <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
         <div
-          className={`h-full transition-all duration-300 ${
+          className={`h-full w-full origin-left motion-safe:transition-[transform,background-color] duration-300 ${
             reliability >= 90
               ? 'bg-[var(--status-mastered)]'
               : reliability >= 65
                 ? 'bg-[var(--status-review)]'
                 : 'bg-[var(--status-danger)]'
           }`}
-          style={{ width: `${reliability}%` }}
+          style={{ transform: `scaleX(${reliability / 100})` }}
         />
       </div>
 
@@ -182,6 +182,7 @@ export function IoContractLab() {
           <button
             key={ctrl.key}
             type="button"
+            aria-pressed={ctrl.active}
             onClick={ctrl.toggle}
             className={`rounded-xl border p-3 text-left transition-colors ${
               ctrl.active
@@ -193,7 +194,9 @@ export function IoContractLab() {
               <span className="text-xs font-semibold text-[var(--text-primary)]">{ctrl.title}</span>
               <span
                 className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                  ctrl.active ? 'bg-[var(--status-mastered)] text-white' : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                  ctrl.active
+                    ? 'bg-[var(--status-mastered)] text-[var(--md-sys-color-on-tertiary)]'
+                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                 }`}
               >
                 {ctrl.active ? 'AN' : 'AUS'}
@@ -214,6 +217,7 @@ export function IoContractLab() {
             <button
               key={c.id}
               type="button"
+              aria-pressed={caseId === c.id}
               onClick={() => setCaseId(c.id)}
               className={`w-full rounded-xl border p-3 text-left transition-colors ${
                 caseId === c.id
@@ -225,12 +229,12 @@ export function IoContractLab() {
                 <Layers className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                 {c.title}
               </div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">{c.input}</p>
+              <p className="mt-1 text-[11px] sm:text-xs text-[var(--text-secondary)]">{c.input}</p>
             </button>
           ))}
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-3 lg:col-span-7">
+        <div className="min-h-[11.5rem] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-3 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-[var(--text-primary)]">
               Simulierte API-Ausgabe &amp; Kontrakt-Prüfung

@@ -33,16 +33,16 @@ const CASES: ComplianceCase[] = [
     title: 'Fall 2: Bewerber-Screening & CV-Ranking',
     scenario: 'Ein HR-Agent liest 400 Bewerbungen je Stelle, vergibt Eignungs-Scores (0–100) und lädt die Top-15 automatisch zum Erstgespräch.',
     expected: 'high',
-    dachAddon: 'Anhang III Nr. 4 + Mitbestimmung Betriebsrat + DSFA + DSGVO Art. 22',
-    explanation: 'Recruiting & Arbeitsplatzzugang sind Hochrisiko nach Anhang III: Es gelten Konformitätsbewertung, Human Oversight, Bias-Logs und volle Betriebsrats-Mitbestimmung.',
+    dachAddon: 'Anhang III Nr. 4 (ab 02.12.2027, Digital Omnibus) + Betriebsrat + DSGVO Art. 22',
+    explanation: 'Recruiting & Arbeitsplatzzugang sind Hochrisiko nach Anhang III (durch das Digital Omnibus on AI vom 27.07.2026 auf den 02.12.2027 terminiert): Konformitätsbewertung, Human Oversight, Bias-Logs und volle Betriebsrats-Mitbestimmung planen.',
   },
   {
     id: 'g1-chatbot',
     title: 'Fall 3: Öffentlicher Kundenservice-Chatbot',
     scenario: 'Ein Web-Assistent beantwortet Produktfragen auf der Unternehmensseite und leitet komplexe Reklamationen per Ticket weiter.',
     expected: 'limited',
-    dachAddon: 'Transparenzpflicht (Art. 50) + Auftragsverarbeitung (AVV) für Chatdaten',
-    explanation: 'Kunden müssen klar erkennen, dass sie mit einer KI kommunizieren („Du chattest mit unserem KI-Assistenten“). Kein Hochrisiko-Anhang.',
+    dachAddon: 'Transparenzpflicht Art. 50 (seit 02.08.2026) + AVV für Chatdaten',
+    explanation: 'Kunden müssen klar erkennen, dass sie mit einer KI kommunizieren („Du chattest mit unserem KI-Assistenten“). Diese Art.-50-Pflicht gilt seit 02.08.2026; kein Hochrisiko-Anhang.',
   },
   {
     id: 'g1-typo',
@@ -57,8 +57,8 @@ const CASES: ComplianceCase[] = [
     title: 'Fall 5: Automatisiertes Ratenkauf-Scoring (B2C)',
     scenario: 'Ein KI-Modell bewertet im Checkout, ob Privatkunden auf Rechnung/Raten kaufen dürfen, und lehnt riskante Käufer vollautomatisch ab.',
     expected: 'high',
-    dachAddon: 'Anhang III Nr. 5b (Kreditwürdigkeit) + DSGVO Art. 22 Auskunftsrecht',
-    explanation: 'Kreditwürdigkeitsprüfung für Privatpersonen ist Hochrisiko — erfordert nachvollziehbare Begründbarkeit, Qualitätsmanagement und Einspruchsmöglichkeit für Menschen.',
+    dachAddon: 'Anhang III Nr. 5b (ab 02.12.2027, Digital Omnibus) + DSGVO Art. 22',
+    explanation: 'Kreditwürdigkeitsprüfung für Privatpersonen ist Hochrisiko (Anhang III, verpflichtend ab 02.12.2027) — erfordert nachvollziehbare Begründbarkeit, Qualitätsmanagement und Einspruchsmöglichkeit für Menschen.',
   },
 ];
 
@@ -80,20 +80,19 @@ export function AiActTriageGame() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold tabular-nums">
             <Scale className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
             {score}/{CASES.length}
           </span>
-          {answered > 0 && (
-            <button
-              type="button"
-              onClick={() => setAnswers({})}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={answered === 0}
+            onClick={() => setAnswers({})}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Reset
+          </button>
         </div>
       </div>
 
@@ -133,6 +132,7 @@ export function AiActTriageGame() {
                     <button
                       key={opt}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setAnswers((p) => ({ ...p, [item.id]: opt }))}
                       className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         selected

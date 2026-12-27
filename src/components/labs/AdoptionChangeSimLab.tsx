@@ -24,7 +24,7 @@ const INTERVENTIONS: Intervention[] = [
   },
   {
     id: 'peerChampions',
-    title: '1 Peer-Champion je Team (8 Std./Woche freigestellt)',
+    title: '1 Peer-Champion je Team (3 Std./Woche freigestellt)',
     cost: 30,
     adoptionDelta: 28,
     safetyDelta: 18,
@@ -123,7 +123,7 @@ export function AdoptionChangeSimLab() {
             Wähle bis zu 100 Punkte an Maßnahmen. Vorsicht vor zwei klassischen Management-Fallen!
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-bold">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-bold tabular-nums">
           <Users className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
           Budget: {usedBudget} / {BUDGET_MAX} Pkt.
         </span>
@@ -138,6 +138,7 @@ export function AdoptionChangeSimLab() {
             <button
               key={item.id}
               type="button"
+              aria-pressed={active}
               disabled={disabled}
               onClick={() => toggle(item)}
               className={`rounded-xl border p-3 text-left transition-colors ${
@@ -150,7 +151,7 @@ export function AdoptionChangeSimLab() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[var(--text-primary)]">{item.title}</span>
-                <span className="shrink-0 rounded bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--text-primary)]">
+                <span className="shrink-0 rounded bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--text-primary)] tabular-nums">
                   {item.cost} Pkt.
                 </span>
               </div>
@@ -166,7 +167,7 @@ export function AdoptionChangeSimLab() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
             <span className="text-[11px] text-[var(--text-muted)]">Regelmäßige Adoption (Woche 12)</span>
             <div
-              className={`text-lg font-mono font-bold ${
+              className={`text-lg font-mono font-bold tabular-nums ${
                 adoptionW12 >= 75 ? 'text-[var(--status-mastered)]' : 'text-[var(--status-review)]'
               }`}
             >
@@ -177,7 +178,7 @@ export function AdoptionChangeSimLab() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
             <span className="text-[11px] text-[var(--text-muted)]">Psychologische Sicherheit</span>
             <div
-              className={`text-lg font-mono font-bold ${
+              className={`text-lg font-mono font-bold tabular-nums ${
                 psychSafety >= 70 ? 'text-[var(--status-mastered)]' : 'text-[var(--status-danger)]'
               }`}
             >
@@ -188,7 +189,7 @@ export function AdoptionChangeSimLab() {
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
             <span className="text-[11px] text-[var(--text-muted)]">Shadow-AI-Risiko</span>
             <div
-              className={`text-lg font-mono font-bold ${
+              className={`text-lg font-mono font-bold tabular-nums ${
                 shadowRisk <= 25 ? 'text-[var(--status-mastered)]' : 'text-[var(--status-danger)]'
               }`}
             >

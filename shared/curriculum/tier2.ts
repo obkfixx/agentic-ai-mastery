@@ -333,7 +333,7 @@ export const TIER_2_MODULES: CurriculumModule[] = [
     shortTitle: 'Human-AI-Workflows',
     subtitle: 'Wie Mensch und KI optimal zusammenspielen, ohne dass Mitarbeitende zu gelangweilten „Durchwink-Robotern“ werden.',
     durationMinutes: 22,
-    prerequisites: ['F2', 'W1'],
+    prerequisites: ['F2', 'W1', 'W3'],
     layout: { x: 200, y: 995 },
     labId: 'automation-bias-game',
     labTitle: 'Challenge: Spot the Hallucination (Automation-Bias-Test)',

@@ -1,4 +1,4 @@
-import { Check, RotateCcw, Send, Sparkles } from 'lucide-react';
+import { RotateCcw, Send, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 
 type FieldKey = 'kunde' | 'bestellnummer' | 'betrag_eur' | 'dringlichkeit' | 'thema';
@@ -132,7 +132,7 @@ export function EmailJsonMapperLab() {
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
           <div className="mb-2 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 text-xs text-[var(--text-muted)]">
             <span>Posteingang: support@firma.de</span>
-            <span className="font-mono">{filledCount}/5 Felder erkannt</span>
+            <span className="font-mono tabular-nums">{filledCount}/5 Felder erkannt</span>
           </div>
           <p className="text-sm leading-loose text-[var(--text-primary)]">
             {EMAIL_SPANS.map((span) => {
@@ -144,14 +144,14 @@ export function EmailJsonMapperLab() {
                 <button
                   key={span.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => toggleField(span.field!, span.mappedValue!)}
                   className={`mx-0.5 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-medium transition-colors ${
                     active
                       ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
-                      : 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] hover:brightness-95'
+                      : 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)]/20'
                   }`}
                 >
-                  {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                   {span.text}
                 </button>
               );
@@ -181,17 +181,24 @@ export function EmailJsonMapperLab() {
               Steckbrief per API ans CRM senden
             </button>
 
-            {apiResponse && (
-              <div
-                className={`rounded-lg border px-3 py-2 text-xs font-medium ${
-                  apiResponse.startsWith('201')
-                    ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
-                    : 'border-[var(--status-review)] bg-[var(--status-review-soft)] text-[var(--status-review)]'
-                }`}
-              >
-                {apiResponse}
-              </div>
-            )}
+            <div className="min-h-10 flex items-stretch">
+              {apiResponse ? (
+                <div
+                  role="status"
+                  className={`w-full flex items-center rounded-lg border px-3 py-2 text-xs font-medium ${
+                    apiResponse.startsWith('201')
+                      ? 'border-[var(--status-mastered)] bg-[var(--status-mastered-soft)] text-[var(--status-mastered)]'
+                      : 'border-[var(--status-review)] bg-[var(--status-review-soft)] text-[var(--status-review)]'
+                  }`}
+                >
+                  {apiResponse}
+                </div>
+              ) : (
+                <div className="w-full flex items-center rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-muted)]">
+                  API-Antwort erscheint hier nach dem Absenden.
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

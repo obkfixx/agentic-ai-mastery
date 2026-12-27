@@ -695,13 +695,13 @@ export const TIER_1_DEEP_DIVES: ModuleDeepDive[] = [
       },
       {
         id: 'f2-openapi',
-        title: 'OpenAPI Specification v3.1.1',
+        title: 'OpenAPI Specification v3.2.1',
         authorsOrOrg: 'OpenAPI Initiative',
-        year: '2024',
+        year: '2026',
         kind: 'standard',
-        url: 'https://spec.openapis.org/oas/v3.1.1.html',
+        url: 'https://spec.openapis.org/oas/v3.2.1.html',
         relevance:
-          'Standard zur formalen Definition von Pflichtfeldern, Enums, Nullable-Feldern und Fehler-Envelopes.',
+          'Standard (Release Sept. 2026) zur formalen Definition von Pflichtfeldern, Enums, Nullable-Feldern und Fehler-Envelopes.',
         keyTakeaway:
           'Klare Schnittstellenverträge senken Kopplung und erleichtern Unit-Tests einzelner Pipeline-Stufen.',
       },

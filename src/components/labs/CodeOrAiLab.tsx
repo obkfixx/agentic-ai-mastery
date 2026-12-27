@@ -85,19 +85,18 @@ export function CodeOrAiLab() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-semibold font-mono">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-semibold font-mono tabular-nums">
             Score: {score}/{TASKS.length}
           </span>
-          {answeredCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setAnswers({})}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Neu starten
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={answeredCount === 0}
+            onClick={() => setAnswers({})}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Neu starten
+          </button>
         </div>
       </div>
 
@@ -145,6 +144,7 @@ export function CodeOrAiLab() {
                     <button
                       key={opt}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setAnswers((prev) => ({ ...prev, [item.id]: opt }))}
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                         selected

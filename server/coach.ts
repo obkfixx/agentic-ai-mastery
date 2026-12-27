@@ -14,13 +14,13 @@ export function getConfiguredCoachProvider(): {
   if (process.env.OPENAI_API_KEY?.trim()) {
     return {
       provider: 'openai',
-      modelName: process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini',
+      modelName: process.env.OPENAI_MODEL?.trim() || 'gpt-6-luna',
     };
   }
   if (process.env.ANTHROPIC_API_KEY?.trim()) {
     return {
       provider: 'anthropic',
-      modelName: process.env.ANTHROPIC_MODEL?.trim() || 'claude-3-5-haiku-latest',
+      modelName: process.env.ANTHROPIC_MODEL?.trim() || 'claude-haiku-5-5',
     };
   }
   return {
@@ -194,6 +194,7 @@ async function callOpenAI(
   const apiKey = process.env.OPENAI_API_KEY!.trim();
   const { system, user } = buildPrompts(module, submission);
 
+  const useLegacyOpenAiTemp = /^gpt-4/i.test(modelName);
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -203,7 +204,7 @@ async function callOpenAI(
     signal: AbortSignal.timeout(20_000),
     body: JSON.stringify({
       model: modelName,
-      temperature: 0.2,
+      ...(useLegacyOpenAiTemp ? { temperature: 0.2 } : {}),
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },
@@ -236,13 +237,12 @@ async function callAnthropic(
     headers: {
       'Content-Type': 'application/json',
       'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
+      'anthropic-version': '2026-10-21',
     },
     signal: AbortSignal.timeout(20_000),
     body: JSON.stringify({
       model: modelName,
       max_tokens: 1024,
-      temperature: 0.2,
       system,
       messages: [{ role: 'user', content: user }],
     }),

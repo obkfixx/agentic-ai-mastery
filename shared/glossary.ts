@@ -6,9 +6,9 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     term: 'A2A (Agent-to-Agent-Protokoll)',
     letter: 'A',
     category: 'Orchestrierung & Agenten',
-    shortDefinition: 'Offener Standard für die sichere Zusammenarbeit und Delegation zwischen autonomen Agenten.',
+    shortDefinition: 'Offener Standard (v1.0.1, Linux Foundation / Agentic AI Foundation) für sichere Delegation zwischen autonomen Agenten.',
     plainExplanation:
-      'Während MCP einen Agenten standardisiert mit Werkzeugen und Daten verbindet, ermöglicht das Agent-to-Agent-Protokoll (A2A), dass spezialisierte Agenten verschiedener Systeme sicher Aufgaben austauschen, Fähigkeiten aushandeln und Status-Updates teilen.',
+      'Während MCP einen Agenten standardisiert mit Werkzeugen und Daten verbindet, ermöglicht das Agent-to-Agent-Protokoll (A2A v1.0.1), dass spezialisierte Agenten verschiedener Systeme über ihre Agent Card (`/.well-known/agent-card.json`) Fähigkeiten aushandeln, Aufgaben delegieren und Status-Updates teilen.',
     analogy: 'MCP ist der USB-C-Anschluss zum Werkzeug; A2A ist das standardisierte Dienstgespräch zwischen zwei Abteilungsleitern verschiedener Firmen.',
     moduleIds: ['A1', 'A3'],
   },
@@ -69,12 +69,12 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   },
   {
     id: 'ai-literacy',
-    term: 'AI Literacy (KI-Kompetenzpflicht, Art. 4 EU AI Act)',
+    term: 'AI Literacy (KI-Kompetenz, Art. 4 EU AI Act)',
     letter: 'A',
     category: 'Governance & Sicherheit',
-    shortDefinition: 'Seit Februar 2025 verbindliche EU-Pflicht, Mitarbeitende rollengerecht im sicheren KI-Einsatz zu schulen.',
+    shortDefinition: 'EU-AI-Act-Grundsatz zur rollengerechten KI-Befähigung von Teams und Betreibern (2026 im Digital Omnibus nachgeschärft).',
     plainExplanation:
-      'Artikel 4 des EU AI Act verpflichtet Unternehmen, die KI einsetzen oder bereitstellen, für ein ausreichendes Maß an KI-Kompetenz bei ihren Teams und Betreibern zu sorgen — angepasst an Vorwissen, Rolle und Risiko des jeweiligen Einsatzbereichs.',
+      'Artikel 4 des EU AI Act verankert KI-Kompetenz seit Februar 2025. Durch den EU Digital Omnibus (in Kraft seit 27. Juli 2026) wurden starre Einzelunternehmens-Nachweispflichten stärker in Richtung staatlicher/behördlicher Förderung verschoben — dennoch bleibt dokumentiertes, rollengerechtes Training für wirksame Aufsicht (Art. 14) und Haftungsminimierung in Unternehmen essenziell.',
     analogy: 'Der betriebliche Sicherheitsführerschein, bevor neue Werkzeuge oder Flurförderzeuge im Alltag bedient werden dürfen.',
     moduleIds: ['G1', 'T2'],
   },
@@ -96,9 +96,9 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'Orchestrierung & Agenten',
     shortDefinition: 'Menschliche Neigung, souverän klingenden KI-Vorschlägen ungeprüft zu vertrauen.',
     plainExplanation:
-      'Wenn ein System in 95 % der Fälle richtig liegt und eloquent formuliert, schalten Prüfende innerlich ab und winken auch gravierende Fehler durch. Gute Human-AI-Workflows bauen gezielte Reibung und Belegpflicht ein.',
+      'Wenn ein System in 95 % der Fälle richtig liegt und eloquent formuliert, schalten Prüfende innerlich ab und winken auch gravierende Fehler durch. Gute Human-AI-Workflows bauen gezielte Reibung, Blind-First-Ansichten und Belegpflicht ein.',
     analogy: 'Wie blindes Vertrauen ins Navi, obwohl vor einem die Straße offensichtlich gesperrt ist.',
-    moduleIds: ['W2', 'A4', 'T1'],
+    moduleIds: ['W2', 'T1'],
   },
   {
     id: 'baseline',
@@ -109,7 +109,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Ohne belastbare Baseline lässt sich nach einem KI-Rollout kein echter Business Case belegen. Sie erfasst reale Ist-Bearbeitungszeiten, Rücklaufquoten und Personalkosten als ehrlichen Vergleichsmaßstab.',
     analogy: 'Das Startgewicht und die Laufzeit vor einem Trainingsplan — sonst weißt du nie, ob das Training wirkt.',
-    moduleIds: ['W1', 'G2'],
+    moduleIds: ['W1', 'G2', 'T3'],
   },
   {
     id: 'batch-api',
@@ -175,7 +175,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Alles, was das Modell gleichzeitig sehen soll — System-Prompt, Chat-Verlauf, hochgeladene PDFs und seine eigene Antwort — muss ins Kontextfenster passen. Zu volle Fenster führen zu Qualitätsverlust („Lost in the Middle“) und höheren Kosten.',
     analogy: 'Ein Schreibtisch: Was nicht auf die Tischplatte passt, fällt hinten runter — und je voller der Tisch, desto leichter übersiehst du die Notiz in der Mitte.',
-    moduleIds: ['B2', 'B4', 'F3'],
+    moduleIds: ['B2', 'B4', 'F3', 'A2'],
   },
   {
     id: 'defense-in-depth',
@@ -186,7 +186,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Weil kein einzelner Prompt-Filter zu 100 % dicht ist, kombiniert Defense-in-Depth Input-Prüfung, getrennte System/Daten-Kanäle, Least-Privilege-APIs, Output-Validierung und menschliche Freigaben für kritische Aktionen.',
     analogy: 'Wie ein Tresorraum mit Pförtner, Schlüsselkarte, Zahlencode und Vier-Augen-Prinzip — versagt eine Schicht, hält die nächste.',
-    moduleIds: ['A4', 'G1'],
+    moduleIds: ['A4', 'G1', 'T3'],
   },
   {
     id: 'deterministisch',
@@ -223,14 +223,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   },
   {
     id: 'eu-ai-act',
-    term: 'EU AI Act Risikoklassen',
+    term: 'EU AI Act Risikoklassen (inkl. Digital Omnibus 2026)',
     letter: 'E',
     category: 'Governance & Sicherheit',
-    shortDefinition: 'Europäische KI-Verordnung mit abgestuften Pflichten je nach Schadensrisiko.',
+    shortDefinition: 'Europäische KI-Verordnung mit abgestuften Pflichten & Fristen (Art. 50/Aufsicht seit Aug. 2026, Anhang III ab Dez. 2027).',
     plainExplanation:
-      'Der EU AI Act unterscheidet verbotene Praktiken, Hochrisiko-KI (z. B. Recruiting, Kreditscoring, Personalbewertung), begrenzte Risiken (Transparenzpflicht bei Chatbots) und minimales Risiko. Dazu greifen in Deutschland DSGVO und Mitbestimmung des Betriebsrats (§ 87 BetrVG).',
+      'Der EU AI Act unterscheidet verbotene Praktiken, Hochrisiko-KI (z. B. Recruiting, Kreditscoring — Anhang-III-Frist durch den Digital Omnibus auf 2. Dez. 2027 verschoben; Anhang I ab 2. Aug. 2028), Transparenzpflichten nach Art. 50 (seit 2. Aug. 2026 inkl. Aufsicht; Deepfake-Verbot ab 2. Dez. 2026) und minimales Risiko. Dazu greifen DSGVO und § 87 BetrVG.',
     analogy: 'Wie im Straßenverkehr: Fahrradfahren erfordert kaum Papierkram, ein Gefahrgut-LKW braucht strengste Prüfplaketten, Fahrtenbuch und Sonderlizenzen.',
-    moduleIds: ['G1', 'A4', 'T2'],
+    moduleIds: ['W1', 'G1', 'A4', 'T2'],
   },
   {
     id: 'evals',
@@ -241,7 +241,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Statt auf „Bauchgefühl bei drei Beispiel-Prompts“ zu vertrauen, messen Evals Genauigkeit, Format-Treue, Halluzinationsrate und Kosten über Dutzende reale Testfälle — bei jeder Änderung an Prompt, Modell oder Datenquelle.',
     analogy: 'Wie der Crashtest und die Checkliste vor Auslieferung eines Fahrzeugs, nicht nur eine kurze Fahrt um den Block.',
-    moduleIds: ['W3', 'A3', 'A4'],
+    moduleIds: ['W3', 'W2', 'G2', 'A3', 'A4', 'T3'],
   },
   {
     id: 'fehlerkette',
@@ -274,7 +274,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Fine-Tuning verändert die Modellgewichte für konsistenten Tonfall, Fachsprache oder spezielle Klassifikationsmuster. Für tagesaktuelle Fakten ist es jedoch ungeeignet — dafür nutzt man RAG.',
     analogy: 'Ein mehrmonatiges Fachstudium: Danach beherrscht die Person den Jargon und die Denkweise, kennt aber trotzdem nicht die heutige Tageszeitung.',
-    moduleIds: ['B4', 'F3'],
+    moduleIds: ['B4'],
   },
   {
     id: 'fire-spaced-repetition',
@@ -285,7 +285,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Meisterst du ein anspruchsvolles Modul wie A3 (Multi-Agent-Orchestrierung), wendest du automatisch Voraussetzungen wie B4, F1 und A2 an. FIRe schreibt diesen Grundlagen deshalb automatisch +20 % Erinnerungskredit gut und spart unnötige Wiederholungen.',
     analogy: 'Wer regelmäßig komplette Projekt-Reviews moderiert, trainiert nebenbei auch Gesprächsführung und Priorisierung mit.',
-    moduleIds: ['B1', 'T3'],
+    moduleIds: ['T3'],
   },
   {
     id: 'golden-dataset',
@@ -307,7 +307,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Weil ein LLM auf sprachliche Plausibilität optimiert ist und nicht auf Wahrheit, füllt es Wissenslücken bei Unsicherheit manchmal mit glaubwürdig klingenden Zahlen, Paragrafen oder Quellenangaben.',
     analogy: 'Ein selbstbewusster Prüfling, der die Antwort nicht weiß, aber so eloquent formuliert, als stünde sie im Lehrbuch.',
-    moduleIds: ['B2', 'B4', 'W3'],
+    moduleIds: ['B1', 'B2', 'B4', 'W3'],
   },
   {
     id: 'handoff',
@@ -329,7 +329,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Bei HITL darf die KI erst nach expliziter menschlicher Freigabe handeln (z. B. Überweisung auslösen). Bei HOTL arbeitet der Prozess eigenständig, während Menschen Stichproben, Dashboards und Eskalationen überwachen.',
     analogy: 'HITL ist die Zwei-Schlüssel-Freigabe vor dem Start; HOTL ist der Autopilot im Cockpit mit wachsamer Crew.',
-    moduleIds: ['W2', 'G1', 'A4'],
+    moduleIds: ['W2', 'G1', 'T1'],
   },
   {
     id: 'hub-and-spoke-coe',
@@ -340,7 +340,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Der zentrale Hub liefert Plattform, Governance, Security-Standards und Eval-Tooling. Die dezentralen Spokes in Vertrieb, Einkauf oder HR entdecken echte Bottlenecks und betreiben Use Cases nah am Geschäft.',
     analogy: 'Ein zentraler Flughafen-Tower mit gemeinsamen Sicherheitsregeln und lokale Fluggesellschaften, die ihre eigenen Routen optimal fliegen.',
-    moduleIds: ['T2', 'T3'],
+    moduleIds: ['T1', 'T2', 'T3'],
   },
   {
     id: 'io-kontrakt',
@@ -424,11 +424,11 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     term: 'MCP (Model Context Protocol)',
     letter: 'M',
     category: 'Orchestrierung & Agenten',
-    shortDefinition: 'Offener Standard, der KI-Modelle einheitlich mit Tools, Datenquellen und Prompts verbindet.',
+    shortDefinition: 'Offener Standard (Spec 2026-07-28, stateless Streamable HTTP), der KI-Modelle einheitlich mit Tools und Daten verbindet.',
     plainExplanation:
-      'Statt für jedes KI-Modell und jedes Unternehmenstool (Jira, Confluence, CRM, Datenbank) eine eigene Sonderanbindung zu bauen, definiert MCP einen einheitlichen Stecker inklusive Rechte- und Tool-Beschreibung.',
+      'Statt für jedes KI-Modell und jedes Unternehmenstool (Jira, Confluence, CRM, Datenbank) eine eigene Sonderanbindung zu bauen, definiert MCP (Spec 2026-07-28) einen einheitlichen, zustandslosen Stecker inklusive OAuth-2.1-Delegation, Discovery und Tool-Beschreibung.',
     analogy: 'Wie USB-C für Enterprise-KI: Ein einheitlicher Anschluss statt eines Kabelsalats aus Spezialadaptern.',
-    moduleIds: ['A1', 'A2'],
+    moduleIds: ['A1', 'A2', 'T2'],
   },
   {
     id: 'multi-agent-patterns',
@@ -439,7 +439,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Statt einem überladenen Alleskönner-Agenten kombiniert man spezialisierte Rollen gezielt: sequenziell (Chaining), per Weiche (Routing), gleichzeitig (Parallelization), dynamisch delegiert (Orchestrator-Worker) oder in einer Prüfschleife (Evaluator-Optimizer).',
     analogy: 'Ein eingespieltes Projektteam aus Einkauf, Recht und Controlling statt einer Einzelperson, die alles gleichzeitig machen soll.',
-    moduleIds: ['A3', 'A4'],
+    moduleIds: ['A3'],
   },
   {
     id: 'nhi-agent-iam',
@@ -454,12 +454,12 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   },
   {
     id: 'observability',
-    term: 'Observability & Tracing',
+    term: 'Observability & Tracing (inkl. P95-Latenz)',
     letter: 'O',
     category: 'Governance & Sicherheit',
-    shortDefinition: 'Lückenlose Nachvollziehbarkeit aller Prompts, Tool-Aufrufe, Latenzen, Kosten und Fehler im Betrieb.',
+    shortDefinition: 'Lückenlose Nachvollziehbarkeit aller Prompts, Tool-Aufrufe, P95-Latenzen, Kosten und Fehler im Betrieb.',
     plainExplanation:
-      'Observability zeichnet jeden Schritt eines Agenten als Trace auf: Welches Dokument wurde geladen? Welches Tool gab einen Fehler zurück? Wie viele Tokens kostete die Anfrage? Nur so lässt sich Qualität im Alltag steuern.',
+      'Observability zeichnet jeden Schritt eines Agenten als Trace auf (z. B. nach den OpenTelemetry-GenAI-Konventionen im Status Development): Welches Dokument wurde geladen? Welches Tool gab einen Fehler zurück? Wie hoch liegt die P95-Latenz (95 % der Anfragen sind schneller als dieser Wert — viel aussagekräftiger als der Durchschnitt)? Nur so lässt sich Qualität im Alltag steuern.',
     analogy: 'Der Flugschreiber plus Cockpit-Instrumente: Du siehst nicht nur, ob der Flug ankam, sondern warum genau bei Minute 14 Gegenwind auftrat.',
     moduleIds: ['A4', 'W3'],
   },
@@ -549,7 +549,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Ohne Stop-Rules drehen Agenten bei widersprüchlichen API-Antworten endlos Schleifen und verbrennen Geld. Beispiele: max. 5 Schritte, max. 0,15 € Budget pro Fall, oder sofortige Eskalation bei zwei identischen Tool-Fehlern.',
     analogy: 'Die klare Regel im Kundenservice: Nach zwei fehlgeschlagenen Zustellversuchen geht das Paket zurück an die Disposition.',
-    moduleIds: ['A2', 'A4'],
+    moduleIds: ['A2', 'A3', 'A4'],
   },
   {
     id: 'structured-outputs',
@@ -578,11 +578,11 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     term: 'Temperatur (Temperature)',
     letter: 'T',
     category: 'Grundlagen',
-    shortDefinition: 'Regler für Kreativität vs. Berechenbarkeit bei der Wortwahl eines Sprachmodells.',
+    shortDefinition: 'Regler für Kreativität vs. Berechenbarkeit bei klassischen LLMs (2026 zunehmend von Reasoning-Effort & Schemas abgelöst).',
     plainExplanation:
-      'Bei niedriger Temperatur (0,0–0,2) wählt das LLM fast immer das wahrscheinlichste nächste Wort — ideal für Extraktion, JSON und Analyse. Hohe Temperatur (0,8–1,2) macht Antworten abwechslungsreicher, erhöht aber das Risiko für Abschweifungen.',
+      'Bei niedriger Temperatur (0,0–0,2) wählt ein klassisches LLM fast immer das wahrscheinlichste nächste Wort — ideal für Extraktion und Analyse. Moderne 2026-Reasoning-Modelle (Gemini 3.5+/4, Claude 4.7+/5.x, GPT-6.x) schränken den Parameter ein oder streichen ihn zugunsten von Reasoning-Effort und Structured Outputs.',
     analogy: 'Niedrige Temperatur ist ein strenger Steuerberater am Formular; hohe Temperatur ist ein Brainstorming-Moderator an der Pinnwand.',
-    moduleIds: ['B2', 'F2'],
+    moduleIds: ['B2'],
   },
   {
     id: 'token',
@@ -604,7 +604,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Unit Economics setzen KI-Betriebskosten (Tokens, Embeddings, Vektor-DB, Human-Review-Minuten) direkt ins Verhältnis zum Netto-Nutzen pro bearbeitetem Fall — inklusive Skaleneffekt und Wartungskosten.',
     analogy: 'Die Deckungsbeitragsrechnung für ein einzelnes Produktstück, bevor man 100.000 Stück produziert.',
-    moduleIds: ['G2', 'T2'],
+    moduleIds: ['W1', 'G2', 'T2'],
   },
   {
     id: 'zero-data-retention',
@@ -626,7 +626,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     plainExplanation:
       'Nach „The Math Academy Way“ vermeidet ZPD sowohl Langeweile durch zu leichte Inhalte als auch Überforderung durch fehlende Grundlagen. Sobald du die Voraussetzungen eines Knotens meisterst, rückt dieser exakt in deine ZPD.',
     analogy: 'Im Kletterpark immer die nächste Route mit genau einem Schritt höherem Anspruch — nicht gleich die Überhang-Wand am ersten Tag.',
-    moduleIds: ['B1', 'T3'],
+    moduleIds: ['T3'],
   },
 ];
 

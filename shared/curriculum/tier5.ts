@@ -171,7 +171,7 @@ export const TIER_5_MODULES: CurriculumModule[] = [
     shortTitle: 'Operating Model & CoE',
     subtitle: 'Wie man KI aus dem Einzelprojekt-Status in ein dauerhaftes, skalierendes Betriebsmodell überführt.',
     durationMinutes: 25,
-    prerequisites: ['G1', 'G2', 'T1'],
+    prerequisites: ['G1', 'G2', 'T1', 'A4'],
     layout: { x: 520, y: 2000 },
     labId: 'coe-allocator',
     labTitle: 'Interaktiver Sortierer: Hub-and-Spoke CoE Rollen-Check',

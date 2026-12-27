@@ -85,19 +85,18 @@ export function UseCaseTriageLab() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold">
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-mono font-semibold tabular-nums">
             Score: {score}/{PITCHES.length}
           </span>
-          {answered > 0 && (
-            <button
-              type="button"
-              onClick={() => setPicks({})}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={answered === 0}
+            onClick={() => setPicks({})}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Reset
+          </button>
         </div>
       </div>
 
@@ -143,6 +142,7 @@ export function UseCaseTriageLab() {
                     <button
                       key={opt}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setPicks((prev) => ({ ...prev, [item.id]: opt }))}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                         selected

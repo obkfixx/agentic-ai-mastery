@@ -88,22 +88,28 @@ export const api = {
 
   evaluateCoach(
     moduleId: ModuleId,
-    submission: string
+    submission: string,
+    signal?: AbortSignal
   ): Promise<{ evaluation: CoachEvaluation }> {
     return requestJson('/api/coach/evaluate', {
       method: 'POST',
       body: JSON.stringify({ moduleId, submission }),
+      signal,
     });
   },
 
-  socraticTurn(payload: {
-    moduleId: ModuleId;
-    messages: SocraticMessage[];
-    practiceDraft?: string;
-  }): Promise<{ turn: SocraticTurnResponse }> {
+  socraticTurn(
+    payload: {
+      moduleId: ModuleId;
+      messages: SocraticMessage[];
+      practiceDraft?: string;
+    },
+    signal?: AbortSignal
+  ): Promise<{ turn: SocraticTurnResponse }> {
     return requestJson('/api/tutor/socratic', {
       method: 'POST',
       body: JSON.stringify(payload),
+      signal,
     });
   },
 };

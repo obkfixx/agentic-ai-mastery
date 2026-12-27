@@ -233,6 +233,7 @@ export function MultiAgentArchitectLab() {
           <button
             key={c.id}
             type="button"
+            aria-pressed={c.id === activeCase.id}
             onClick={() => setSelectedCaseId(c.id)}
             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
               c.id === activeCase.id
@@ -250,7 +251,7 @@ export function MultiAgentArchitectLab() {
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Blocks selector */}
         <div className="lg:col-span-2 space-y-2.5">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
             <span>Bausteine anklicken (Patterns, Guardrails &amp; Fallen)</span>
             <button
               type="button"
@@ -301,7 +302,7 @@ export function MultiAgentArchitectLab() {
         </div>
 
         {/* Live telemetry */}
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3.5">
+        <div className="min-h-[18rem] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3.5">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
             <Layers className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             Live-Architektur-Bewertung
@@ -309,15 +310,15 @@ export function MultiAgentArchitectLab() {
 
           <div className="space-y-2.5">
             <div>
-              <div className="flex justify-between text-xs font-semibold">
+              <div className="flex justify-between text-xs font-semibold gap-2">
                 <span>Architektur-Score</span>
-                <span className="font-mono text-[var(--accent)]">{metrics.archScore}/100</span>
+                <span className="font-mono text-[var(--accent)] tabular-nums">{metrics.archScore}/100</span>
               </div>
               <div className="mt-1 h-2.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-[width] duration-200"
+                  className="h-full w-full origin-left rounded-full motion-safe:transition-[transform,background-color] duration-200"
                   style={{
-                    width: `${metrics.archScore}%`,
+                    transform: `scaleX(${metrics.archScore / 100})`,
                     backgroundColor:
                       metrics.archScore >= 80
                         ? 'var(--status-mastered)'
@@ -330,27 +331,27 @@ export function MultiAgentArchitectLab() {
             </div>
 
             <div>
-              <div className="flex justify-between text-xs">
+              <div className="flex justify-between text-xs gap-2">
                 <span className="text-[var(--text-secondary)]">Kosten-Index</span>
-                <span className="font-mono font-semibold">{metrics.costIndex} / 100</span>
+                <span className="font-mono font-semibold tabular-nums">{metrics.costIndex} / 100</span>
               </div>
               <div className="mt-1 h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[var(--status-review)] transition-[width] duration-200"
-                  style={{ width: `${metrics.costIndex}%` }}
+                  className="h-full w-full origin-left rounded-full bg-[var(--status-review)] motion-safe:transition-transform duration-200"
+                  style={{ transform: `scaleX(${metrics.costIndex / 100})` }}
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex justify-between text-xs">
+              <div className="flex justify-between text-xs gap-2">
                 <span className="text-[var(--text-secondary)]">Latenz-Index</span>
-                <span className="font-mono font-semibold">{metrics.latencyIndex} / 100</span>
+                <span className="font-mono font-semibold tabular-nums">{metrics.latencyIndex} / 100</span>
               </div>
               <div className="mt-1 h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[var(--status-open)] transition-[width] duration-200"
-                  style={{ width: `${metrics.latencyIndex}%` }}
+                  className="h-full w-full origin-left rounded-full bg-[var(--status-open)] motion-safe:transition-transform duration-200"
+                  style={{ transform: `scaleX(${metrics.latencyIndex / 100})` }}
                 />
               </div>
             </div>

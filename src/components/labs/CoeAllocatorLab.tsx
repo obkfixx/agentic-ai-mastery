@@ -107,7 +107,7 @@ export function CoeAllocatorLab() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-xs">
+        <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
           <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1">
             Hub: <strong>{hubCount}</strong> · Spoke: <strong>{spokeCount}</strong>
           </span>
@@ -135,6 +135,7 @@ export function CoeAllocatorLab() {
                 <div className="flex shrink-0 gap-1.5">
                   <button
                     type="button"
+                    aria-pressed={picked === 'hub'}
                     onClick={() => setOwners((p) => ({ ...p, [item.id]: 'hub' }))}
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                       picked === 'hub'
@@ -149,6 +150,7 @@ export function CoeAllocatorLab() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={picked === 'spoke'}
                     onClick={() => setOwners((p) => ({ ...p, [item.id]: 'spoke' }))}
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                       picked === 'spoke'

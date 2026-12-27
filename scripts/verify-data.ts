@@ -117,7 +117,12 @@ function main() {
     assert.ok(m.plainExplanation.length >= 2, `Modul ${m.id}: Zu kurze plainExplanation`);
     assert.ok(m.keyTerms.length >= 3, `Modul ${m.id}: Mindestens 3 keyTerms erforderlich`);
     for (const termId of m.keyTerms) {
-      assert.ok(GLOSSARY_MAP[termId], `Modul ${m.id}: Unbekannter keyTerm ${termId}`);
+      const term = GLOSSARY_MAP[termId];
+      assert.ok(term, `Modul ${m.id}: Unbekannter keyTerm ${termId}`);
+      assert.ok(
+        term.moduleIds.includes(m.id),
+        `Bidirektionale Glossar-Symmetrie verletzt: ${m.id}.keyTerms enthält ${termId}, aber Glossar listet ${m.id} nicht`
+      );
     }
     assert.ok(m.framework.pillars.length >= 3, `Modul ${m.id}: Framework braucht >=3 Säulen`);
     assert.ok(m.workedExample.steps.length >= 3, `Modul ${m.id}: Worked Example braucht >=3 Schritte`);
